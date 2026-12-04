@@ -1,0 +1,23 @@
+name: Prepare dev artwork and Season 2
+on:
+  push:
+    branches: [dev-artwork-season2]
+    paths: ['scripts/extract-artwork.py', '.github/workflows/prepare-dev-artwork.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Transform and verify existing artwork
+        run: python3 scripts/extract-artwork.py
+      - name: Commit prepared build to development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/artwork
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Build RC54.113 with external artwork and upcoming Season 2"
+          git push origin HEAD:dev-artwork-season2
