@@ -26,9 +26,10 @@ with sync_playwright() as p:
   c=page.locator('#creatures [data-species="Scorchhowl"]')
   second=page.locator('#creatures [data-species="Inferlupa"]')
   assert c.is_visible()
+  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000)
   for card in [c,second]:
    badge=card.locator('.showcase-source-badge')
-   assert badge.is_visible(),(engine.name,mode,'acquisition badge')
+   assert badge.is_visible(),(engine.name,mode,'acquisition badge',badge.evaluate('(e)=>{let a=[];for(let n=e;n&&a.length<6;n=n.parentElement)a.push([n.className,getComputedStyle(n).display,n.getBoundingClientRect().width,n.getBoundingClientRect().height]);return a}'))
    actual=card.evaluate('(el)=>({bg:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth,width:el.getBoundingClientRect().width,scroll:el.scrollWidth})')
    assert actual['width']>0 and actual['scroll']<=actual['width']+3,(mode,actual)
    assert actual['bg']!='none' and float(actual['border'].replace('px',''))>=1,(mode,actual)

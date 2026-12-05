@@ -55,6 +55,7 @@ def portrait(css):
 '''
 edit_block('companion-portrait-framing',portrait)
 def refinement(css):
+ css=css.replace('.showcase-source-badge{display:none}', '.showcase-source-badge{display:inline-flex!important;align-items:center}')
  return css+'''
 @layer showcase-state-layout {
  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc5424-showcase .showcase-source-badge{
