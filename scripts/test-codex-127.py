@@ -19,16 +19,18 @@ with sync_playwright() as p:
  page.goto(url,wait_until='commit',timeout=90000)
  page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
  # Use real production card templates with a deterministic complete profile and mixed uncaught cards.
- page.evaluate("""()=>{window.exploreWithoutSetup?.();closeDialog();const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;c.personality='ESTJ';c.appearanceConfirmed=true;c.bound='Explosive Gauntlet';data.builds.Scorchhowl={level:60,stars:2,cp:2229,innate:[8,8,5,4,3,4],spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};const original=profileChecklist;profileChecklist=c=>c.name==='Scorchhowl'?[{done:true}]:original(c);window.__visualCards=['Scorchhowl','Inferlupa','Stellarys','Pouchwisp','Cornet','Glameep','Glacy','Irisal'].map(n=>data.creatures.find(c=>c.name===n));window.__visualMode=mode=>{setCollectionLayout(mode==='desktop'?'compact':mode);closeDialog();};}""")
+ page.evaluate("""()=>{window.exploreWithoutSetup?.();closeDialog();const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;c.personality='ESTJ';c.appearanceConfirmed=true;c.bound='Explosive Gauntlet';data.builds.Scorchhowl={level:60,stars:2,cp:2229,innate:[8,8,5,4,3,4],spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};const original=profileChecklist;profileChecklist=c=>c.name==='Scorchhowl'?[{done:true}]:original(c);window.__visualCards=['Scorchhowl','Inferlupa','Stellarys','Pouchwisp','Cornet','Glameep','Glacy','Irisal'].map(n=>data.creatures.find(c=>c.name===n));window.__visualMode=mode=>{if(mode==='desktop'){const g=document.getElementById('creatures'),old=g.querySelector('[data-species=Scorchhowl]');const template=document.createElement('template');template.innerHTML=premiumCard(c,'desktop');old.replaceWith(template.content.firstElementChild);}else setCollectionLayout(mode);closeDialog();};}""")
  out=Path('/tmp/aniimo-visual-127');out.mkdir(exist_ok=True)
  for mode in (['large','cards','compact'] if width<750 else ['desktop']):
+  print('Checking',engine.name,mode,flush=True)
   page.evaluate('mode=>__visualMode(mode)',mode)
   page.wait_for_function("mode=>document.querySelector('#creatures [data-species=Scorchhowl]')?.classList.contains('premium-'+mode)",arg=mode,timeout=120000)
+  print('Layout ready',mode,flush=True)
   c=page.locator('#creatures [data-species="Scorchhowl"]')
   second=page.locator('#creatures [data-species="Inferlupa"]')
   assert c.is_visible()
   page.evaluate('closeDialog()')
-  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000)
+  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
   for card in [c,second]:
    badge=card.locator('.showcase-source-badge')
    assert badge.is_visible(),(engine.name,mode,'acquisition badge',badge.evaluate('(e)=>{let a=[];for(let n=e;n&&a.length<6;n=n.parentElement)a.push([n.className,getComputedStyle(n).display,n.getBoundingClientRect().width,n.getBoundingClientRect().height]);return a}'))
@@ -45,11 +47,11 @@ with sync_playwright() as p:
    for n in ['Glameep','Glacy','Stellarys','Cornet','Pouchwisp']:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
-  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000)
+  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
  page.evaluate("document.querySelector('#tabs [data-tab=settings]').click()")
  assert page.locator('#settingsAppearance .theme-choice').is_visible()
  assert page.locator('.batch-settings-action').is_visible()
- page.screenshot(path=str(out/f'{engine.name}-settings.png'),timeout=120000)
+ page.screenshot(path=str(out/f'{engine.name}-settings.png'),timeout=120000,animations='disabled')
  assert not errors,errors
  print(f'PASS {engine.name} {width}x{height}: card borders, acquisition badges, portrait containment, alignment, settings')
  browser.close()

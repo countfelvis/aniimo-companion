@@ -19,8 +19,8 @@ jobs:
           python scripts/prepare-codex-127.py
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: ANIIMO_TEST_ENGINE=webkit python scripts/test-codex-127.py
       - run: ANIIMO_TEST_ENGINE=chromium python scripts/test-codex-127.py
+      - run: ANIIMO_TEST_ENGINE=webkit python scripts/test-codex-127.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
