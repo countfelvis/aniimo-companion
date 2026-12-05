@@ -1,0 +1,42 @@
+name: Verify RC54.128 terrain and collection
+on:
+  push:
+    branches: [dev-codex-128]
+    paths: ['.github/workflows/codex-128.yml','scripts/prepare-codex-128.py','scripts/test-codex-128.py','scripts/bloom-atlas.js','styles/codex-bloom.css']
+permissions:
+  contents: write
+jobs:
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/prepare-codex-128.py
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: ANIIMO_TEST_ENGINE=${{ matrix.engine }} python scripts/test-codex-128.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-${{ matrix.engine }}
+          path: /tmp/aniimo-visual-128/
+  build:
+    needs: visual
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/prepare-codex-128.py
+      - run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.128 Refine collection toolbar and terrain Bloom atlas"
+          git push origin HEAD:dev-codex-128
