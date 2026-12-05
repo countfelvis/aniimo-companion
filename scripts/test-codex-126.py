@@ -14,7 +14,7 @@ with sync_playwright() as p:
   page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750,service_workers='block')
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
-  page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith('data:') else r.abort())
+  page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith(('data:','blob:')) else r.abort())
   page.goto(url,wait_until='commit',timeout=90000)
   page.wait_for_function("typeof window.aniimoBatchScanner?.appearanceMatch==='function' && document.querySelector('#creatures .creature')",timeout=90000)
   assert page.evaluate("()=>{const a=aniimoBatchScanner,c=data.creatures.find(c=>c.name==='Scorchhowl');return a.appearanceMatch('Sparkling Type VII',c)==='VII'&&a.appearanceMatch('Sparkling Type 7',c)==='VII'&&!a.appearanceMatch('Sparkling Type I Sparkling Type II',c)&&!a.appearanceMatch('Type VII',c)&&!a.appearanceMatch('Sparkling Umbral',c)&&a.personalityMatch('Personality: ESTJ',c)==='ESTJ'&&!a.personalityMatch('ESTJ',c)}")
