@@ -19,13 +19,15 @@ with sync_playwright() as p:
  page.goto(url,wait_until='commit',timeout=90000)
  page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
  # Use real production card templates with a deterministic complete profile and mixed uncaught cards.
- page.evaluate("""()=>{closeDialog();const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;c.personality='ESTJ';c.appearanceConfirmed=true;c.bound='Explosive Gauntlet';data.builds.Scorchhowl={level:60,stars:2,cp:2229,innate:[8,8,5,4,3,4],spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};const original=profileChecklist;profileChecklist=c=>c.name==='Scorchhowl'?[{done:true}]:original(c);window.__visualCards=['Scorchhowl','Inferlupa','Stellarys','Pouchwisp','Cornet','Glameep','Glacy','Irisal'].map(n=>data.creatures.find(c=>c.name===n));window.__visualMode=mode=>{const g=document.getElementById('creatures');g.dataset.layout=mode;g.innerHTML=__visualCards.map(c=>premiumCard(c,mode)).join('');};}""")
+ page.evaluate("""()=>{window.exploreWithoutSetup?.();closeDialog();const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;c.personality='ESTJ';c.appearanceConfirmed=true;c.bound='Explosive Gauntlet';data.builds.Scorchhowl={level:60,stars:2,cp:2229,innate:[8,8,5,4,3,4],spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};const original=profileChecklist;profileChecklist=c=>c.name==='Scorchhowl'?[{done:true}]:original(c);window.__visualCards=['Scorchhowl','Inferlupa','Stellarys','Pouchwisp','Cornet','Glameep','Glacy','Irisal'].map(n=>data.creatures.find(c=>c.name===n));window.__visualMode=mode=>{setCollectionLayout(mode==='desktop'?'compact':mode);closeDialog();};}""")
  out=Path('/tmp/aniimo-visual-127');out.mkdir(exist_ok=True)
- for mode in ['large','cards','compact']+(['desktop'] if width>=750 else []):
+ for mode in (['large','cards','compact'] if width<750 else ['desktop']):
   page.evaluate('mode=>__visualMode(mode)',mode)
+  page.wait_for_function("mode=>document.querySelector('#creatures [data-species=Scorchhowl]')?.classList.contains('premium-'+mode)",arg=mode,timeout=120000)
   c=page.locator('#creatures [data-species="Scorchhowl"]')
   second=page.locator('#creatures [data-species="Inferlupa"]')
   assert c.is_visible()
+  page.evaluate('closeDialog()')
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000)
   for card in [c,second]:
    badge=card.locator('.showcase-source-badge')
