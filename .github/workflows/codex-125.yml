@@ -1,0 +1,29 @@
+name: Verify Pathfinder and exploration atlas
+on:
+  push:
+    branches: [dev-codex-125]
+    paths: ['scripts/pathfinder.js','styles/pathfinder.css','scripts/prepare-codex-125.py','scripts/test-codex-125.py','.github/workflows/codex-125.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/prepare-codex-125.py
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python scripts/test-codex-125.py
+      - run: python scripts/test-codex-124.py
+      - run: python scripts/test-batch-scanner.py
+      - run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.125 Pathfinder journal and unified exploration atlas"
+          git push origin HEAD:dev-codex-125
