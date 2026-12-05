@@ -114,7 +114,8 @@
    q('[data-batch-files]').disabled=running;start.disabled=running||!rows.some(r=>r.state==='queued');q('[data-batch-cancel]').hidden=!running;
    const confirmed=rows.filter(r=>r.confirmed&&!r.saved&&!validate(r));
    const count=confirmed.length, duplicate=conflict(rows);
-   q('[data-batch-summary]').textContent=rows.length+' images · '+rows.filter(r=>r.saved).length+' applied · '+count+' confirmed'+(duplicate?' · Duplicate target — uncheck one':'');
+   const profiles=new Set(rows.filter(r=>r.target&&r.state!=='duplicate').map(r=>r.target)).size,waiting=rows.filter(r=>r.state==='review'&&!r.saved&&validate(r)).length;
+   q('[data-batch-summary]').textContent=rows.length+' images · '+profiles+' matched profile'+(profiles===1?'':'s')+' · '+rows.filter(r=>r.saved).length+' applied · '+count+' confirmed'+(waiting?' · '+waiting+' need review':'')+(duplicate?' · Same field twice — uncheck one':'');
    apply.disabled=running||!count||duplicate;apply.textContent='Apply '+(count?new Set(confirmed.map(r=>r.target)).size:'')+' confirmed profile'+(new Set(confirmed.map(r=>r.target)).size===1?'':'s');q('[data-batch-undo]').hidden=!undo;
   }
   function num(label,value,min,max,set){
@@ -132,13 +133,13 @@
    if(r.identity){const line=document.createElement('small');line.textContent='Detected label: '+r.identity.slice(0,100);card.append(line)}
    if(r.error){const line=document.createElement('small');line.textContent=r.error;card.append(line)}
    const mismatch=document.createElement('p');mismatch.className='batch-warning';card.append(mismatch);
-   const details=document.createElement('details');details.open=!r.confirmed&&!!validate(r);const sum=document.createElement('summary');sum.textContent='Review capabilities';details.append(sum);
+   const details=document.createElement('details');details.open=!r.confirmed&&!!validate(r);const sum=document.createElement('summary');sum.textContent='Review capability values';details.append(sum);
    const d=r.draft||(r.draft=draftFrom({})),meta=document.createElement('div');meta.className='batch-meta';
    const check=document.createElement('input');check.type='checkbox';const confirmed=document.createElement('label');confirmed.className='batch-confirm';confirmed.append(check,document.createTextNode(' Confirm these changes'));
-   function change(){r.confirmed=false;check.checked=false;const error=validate(r);mismatch.textContent=error||(profileOnly(r)?'Only selected profile details will change.':data.builds?.[r.target]?.userConfirmedBuild?'Existing capability readings will be replaced when confirmed.':'Ready to confirm');mismatch.dataset.ready=String(!error);check.disabled=!!error;refresh()}
-   const extra=document.createElement('div');extra.className='batch-extras';card.append(extra);
+   function change(){r.confirmed=false;check.checked=false;const error=validate(r);mismatch.textContent=error||(profileOnly(r)?'Only selected profile details will change.':data.builds?.[r.target]?.userConfirmedBuild?'Existing capability readings will be replaced when confirmed.':'Ready to confirm');mismatch.dataset.ready=String(!error);check.disabled=!!error;sum.textContent=error?'Review capability values':('Lv. '+d.level+' · Rank '+d.stars+(d.cp?' · '+d.cp.toLocaleString()+' CP':'')+' · Review capability values');refresh()}
+   const extraPanel=document.createElement('details');extraPanel.className='batch-extra-panel';const extraTitle=document.createElement('summary');extraTitle.textContent='Appearance & personality';extraPanel.append(extraTitle);const extra=document.createElement('div');extra.className='batch-extras';extraPanel.append(extra);card.append(extraPanel);
    function extras(){
-    extra.replaceChildren();const c=eligible().find(c=>c.name===r.target);if(!c)return;
+    extra.replaceChildren();const c=eligible().find(c=>c.name===r.target);extraPanel.hidden=!c;if(!c)return;extraPanel.open=profileOnly(r)||!!r.appearance||!!r.personality;
     const look=document.createElement('label');look.textContent='Appearance';const ls=document.createElement('select');ls.setAttribute('aria-label','Appearance');ls.append(new Option('Keep existing appearance',''));for(const v of appearanceOptionsFor(c))ls.append(new Option(appearanceLabel(v),v));ls.value=r.appearance||'';look.append(ls);extra.append(look);
     const preview=document.createElement('div');preview.className='batch-look-preview';extra.append(preview);
     function updatePreview(){preview.replaceChildren();if(!r.appearance)return;const src=artFor(c,r.appearance),im=document.createElement('img');if(src){im.src=src;im.alt=appearanceLabel(r.appearance);preview.append(im)}const label=document.createElement('span');label.textContent=appearanceLabel(r.appearance)+' · will unlock and activate';preview.append(label)}

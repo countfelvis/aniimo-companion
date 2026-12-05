@@ -22,9 +22,12 @@ with sync_playwright() as p:
   page.evaluate("""()=>{closeDialog();window.__before=JSON.stringify(data);window.__calls=0;scanAniimoScreenshot=async(img,progress,{session})=>{session.worker||={terminate:async()=>{}};return ++window.__calls===1?{identity:'Scorchhowl Prismana Sparkling Type VII',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:2229,arcs:[]}:{kind:'profile',identity:'Scorchhowl Prismana Personality: ESTJ'};};openAniimoBatchScanner()}""")
   files=list(Path('assets/artwork').glob('*.webp'))[:2]
   d=page.locator('#batchScannerDialog')
-  d.locator('[data-batch-files]').set_input_files([str(x) for x in files])
+  d.locator('[data-batch-files]').set_input_files([str(files[0]),str(files[1]),str(files[0])])
   d.locator('[data-batch-start]').click()
   page.wait_for_function("document.querySelectorAll('#batchScannerDialog .batch-confirm input').length===2",timeout=90000)
+  page.wait_for_function("document.querySelector('#batchScannerDialog [data-batch-status]').textContent.includes('Scan complete')",timeout=90000)
+  assert d.locator('.batch-row').filter(has_text='Duplicate screenshot').count()==1
+  assert page.evaluate('window.__calls===2')
   assert d.locator('select[aria-label="Appearance"]').first.input_value()=='VII'
   assert d.locator('select[aria-label="Personality"]').last.input_value()=='ESTJ'
   assert d.locator('.batch-look-preview img').count()==1

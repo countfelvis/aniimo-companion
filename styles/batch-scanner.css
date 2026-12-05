@@ -48,3 +48,5 @@
 #batchScannerDialog footer{padding:10px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #batchScannerDialog .batch-undo[hidden]{display:none}
 @media(max-width:480px){#batchScannerDialog{padding:12px}.batch-row-head img{max-width:85px}}
+
+#batchScannerDialog .batch-extra-panel{border:1px solid var(--line);border-radius:10px;padding:4px 9px}#batchScannerDialog .batch-extra-panel[hidden]{display:none}#batchScannerDialog .batch-extra-panel .batch-extras{padding-bottom:8px}
