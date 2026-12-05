@@ -24,3 +24,8 @@
 #batchScannerDialog .batch-row-head img{cursor:zoom-in}
 #batchScannerDialog .batch-row-head:has(img[data-zoom="yes"]){display:grid}
 #batchScannerDialog .batch-row-head img[data-zoom="yes"]{width:100%;height:auto;cursor:zoom-out}
+#batchScannerDialog .batch-progress{font-size:12px;color:var(--green);padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#batchScannerDialog .batch-row-head .batch-remove{margin-left:auto;padding:6px;font-size:11px;min-height:36px}
+#batchScannerDialog .batch-row-head:has(img[data-zoom="yes"]) .batch-remove{justify-self:end}
+#batchScannerDialog .batch-confirm:has(input:checked){color:var(--green)}
+#batchScannerDialog details summary{cursor:pointer;min-height:32px;padding:4px 0}

@@ -1,0 +1,31 @@
+name: Verify Codex scanning and encounter details
+on:
+  push:
+    branches: [dev-codex-121]
+    paths: ['scripts/prepare-codex-121.py','scripts/batch-scanner.js','scripts/wild-spawns.js','styles/batch-scanner.css','styles/codex-encounters.css','data/portrait-tones.js','scripts/test-batch-scanner.py','.github/workflows/codex-121.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/prepare-codex-121.py
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test-batch-scanner.py
+      - run: python scripts/test-codex-intake.py
+      - name: Check deployed size
+        run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
+      - name: Commit verified build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.121 Codex scanning and encounter details"
+          git push origin HEAD:dev-codex-121

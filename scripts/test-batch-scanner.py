@@ -56,13 +56,27 @@ with sync_playwright() as p:
         assert page.evaluate("aniimoBatchScanner.identify('Scorchhowl Prismana').target") == "Scorchhowl"
         assert page.evaluate("aniimoBatchScanner.identify('Scorchhowl').target") == ""
         assert page.evaluate("aniimoBatchScanner.identify('Not a known name').target") == ""
-        page.evaluate("""()=>{window.__batchCalls=0;scanAniimoScreenshot=async()=>({identity:++window.__batchCalls===1?'Scorchhowl Prismana':'Inferlupa Prismana',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:1234,arcs:[]});window.__beforeBatch=JSON.stringify(data);openAniimoBatchScanner()}""")
+        assert page.evaluate("Object.keys(ANIIMO_PORTRAIT_TONES).length") > 500
+        assert page.locator('.art-window[data-portrait-tone]').count()>0
+        page.evaluate("openAcquisition('Thornblade-thunderstorm')")
+        assert '-224, 618' in page.locator('.codex-coordinates').inner_text()
+        assert page.locator('[data-copy-spawn]').count()==1
+        assert 'Thunderstorm' in page.locator('.codex-encounter-chips').inner_text()
+        page.evaluate("closeDialog()")
+        page.evaluate("""()=>{window.__batchCalls=0;window.__workerCreated=0;window.__workerTerminated=0;scanAniimoScreenshot=async(img,progress,{session})=>{if(!session.worker){window.__workerCreated++;session.worker={terminate:async()=>{window.__workerTerminated++}}}return ({identity:++window.__batchCalls===1?'Scorchhowl Prismana':'Inferlupa Prismana',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:1234,arcs:[]})};window.__beforeBatch=JSON.stringify(data);openAniimoBatchScanner()}""")
         sample = next(Path("assets/artwork").glob("*.webp"))
         page.locator("#batchScannerDialog [data-batch-files]").set_input_files([str(sample),str(next(p for p in Path("assets/artwork").glob("*.webp") if p!=sample))])
+        assert page.locator("#batchScannerDialog .batch-row").count() == 2
+        page.locator('.batch-remove').last.evaluate('(b)=>b.click()')
+        assert page.locator("#batchScannerDialog .batch-row").count() == 1
+        page.locator("#batchScannerDialog [data-batch-files]").set_input_files([str(next(p for p in Path("assets/artwork").glob("*.webp") if p!=sample))])
         assert page.locator("#batchScannerDialog .batch-row").count() == 2
         page.locator("[data-batch-start]").click()
         page.wait_for_function("document.querySelectorAll('#batchScannerDialog .batch-confirm input').length===2", timeout=30000)
         assert page.evaluate("JSON.stringify(data)===window.__beforeBatch")
+        page.wait_for_function("window.__workerTerminated===1", timeout=30000)
+        assert page.evaluate("window.__workerCreated===1")
+        assert '2 images' in page.locator('[data-batch-summary]').inner_text()
         targets=page.locator("#batchScannerDialog select")
         assert targets.nth(0).input_value()=="Scorchhowl"
         assert targets.nth(1).input_value()=="Inferlupa"
@@ -72,6 +86,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('[data-batch-status]').textContent.includes('2 builds applied')", timeout=30000)
         assert page.evaluate("data.builds.Scorchhowl.cp===1234 && data.builds.Inferlupa.cp===1234")
         assert page.evaluate("rc392Persisted()")
+        assert page.evaluate("()=>{try{aniimoBatchScanner.commit([{target:'Scorchhowl',saved:true},{target:'Scorchhowl',confirmed:true}]);return false}catch(e){return /same form/.test(e.message)}}")
         # Closing schedules a collection refresh; assert the dialog closes before that expensive redraw.
         page.locator("[data-batch-close]").evaluate("(button)=>button.click()")
         assert page.evaluate("!document.querySelector(\'#batchScannerDialog\')?.open")
