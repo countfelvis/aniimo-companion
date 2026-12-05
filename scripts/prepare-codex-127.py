@@ -31,7 +31,17 @@ edit_block('elemental-portrait-scenes',frames)
 def toolbar(css):
  # Preserve the second badge row on both cards, instead of collapsing the header when personality is absent.
  assert 'flex-wrap:nowrap!important;min-height:0!important;align-items:center!important;' in css
- return css.replace('flex-wrap:nowrap!important;min-height:0!important;align-items:center!important;','flex-wrap:wrap!important;min-height:42px!important;align-items:flex-start!important;align-content:flex-start!important;')
+ return css.replace('flex-wrap:nowrap!important;min-height:0!important;align-items:center!important;','flex-wrap:wrap!important;min-height:52px!important;align-items:flex-start!important;align-content:flex-start!important;')+'''
+@layer collection-card-art{
+ @media(max-width:749px){
+  #collection .creature.premium-card.premium-cards .rc5420-bottom{min-height:52px!important;align-items:flex-start!important}
+  #collection .creature.premium-card.premium-cards .rc5420-attributes{min-height:52px!important;align-content:flex-start!important}
+  #collection .creature.premium-card.premium-cards .rc5420-attributes :is(.collection-form-badge,.showcase-source-badge){
+   font-size:9px!important;padding:3px 4px!important;gap:3px!important;min-height:21px!important;
+  }
+ }
+}
+'''
 edit_block('collection-toolbar-finish',toolbar)
 def portrait(css):
  # The full silhouette remains inside the frame, including feet and tall ears.
