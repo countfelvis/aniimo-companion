@@ -53,7 +53,7 @@
     Object.assign(b,{stars:d.stars,level:d.level,inputMode:'after',innate:d.vals.map((v,i)=>v-d.gold[i]),spent:[...d.gold],bonuses:[...d.bonus],observedSpent:d.spent,userConfirmedBuild:true,buildConfirmedAt:new Date().toISOString()});
     if(d.cp!==null)b.cp=d.cp;
     if(Array.isArray(d.preferred)&&d.preferred.length===6)b.recommended=d.preferred.flatMap((v,i)=>v?[i]:[]);
-    delete b.verifiedNote;c.caught=true;
+    delete b.verifiedNote;c.caught=true;if(!isStarter(c)&&formFor(c.name)&&!formFor(c.name)?.prismana){data.collectionView ||= {};data.collectionView.formVisibility ||= {};data.collectionView.formVisibility[c.name]=true;}
    }
    save();if(!rc392Persisted())throw Error('The collection could not be saved. All batch changes were rolled back.');
   }catch(e){rc392RestoreObject(data,snap);throw e;}
@@ -63,6 +63,7 @@
  const api={identify,draftFrom,validate,commit};window.aniimoBatchScanner=api;
  function open(){
   if(document.getElementById('batchScannerDialog'))return;
+  const intake=!!document.querySelector('#dialog [data-quick-start="1"]');const intakeSelected=intake?[...document.querySelectorAll("#bulklist input:checked")].map(i=>i.dataset.name):[];
   const rows=[];let running=false,closed=false,cancel=false;
   const dialog=document.createElement('dialog');dialog.id='batchScannerDialog';dialog.setAttribute('aria-labelledby','batchScannerTitle');
   dialog.innerHTML='<header><div><small>COLLECTION · CAPABILITIES</small><h2 id="batchScannerTitle">Batch screenshot scan</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Select up to 20 full landscape Capability Awakening screenshots. Scans stay on this device. Confirm the exact form and readings before applying; existing builds are not changed until you save.</p><label class="btn batch-upload">Choose screenshots<input type="file" accept="image/*" multiple hidden data-batch-files></label><div class="batch-actions"><button class="btn primary" data-batch-start disabled>Scan queued images</button><button class="btn" data-batch-cancel hidden>Stop after current</button></div><p data-batch-status role="status" aria-live="polite">No screenshots selected.</p><div data-batch-rows></div><footer><button class="btn primary" data-batch-apply disabled>Apply confirmed builds</button><small>Unconfirmed, ambiguous and duplicate targets are never applied.</small></footer>';
@@ -110,7 +111,7 @@
   apply.onclick=()=>{try{const n=commit(rows);rows.filter(r=>r.saved).forEach(draw);status.textContent='✓ '+n+' builds applied. Other rows remain unchanged.';refresh()}catch(e){status.textContent=e.message}};
   function close(){if(running){status.textContent='Stop after current before closing.';return}if(rows.some(r=>!r.saved)&&!confirm('Discard unsaved batch screenshots?'))return;closed=true;dialog.close()}
   q('[data-batch-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
-  dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove();if(rows.some(r=>r.saved))setTimeout(()=>{try{render()}catch(e){console.error('Batch saved; refresh failed',e)}},200)},{once:true});document.body.append(dialog);dialog.showModal();
+  dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove();if(rows.some(r=>r.saved))setTimeout(()=>{try{render();if(intake){rc485Write("collection",{caught:[...new Set([...intakeSelected,...rows.filter(r=>r.saved).map(r=>r.target)])]});openCaughtChecklist(true)}}catch(e){console.error('Batch saved; refresh failed',e)}},200)},{once:true});document.body.append(dialog);dialog.showModal();
  }
  window.openAniimoBatchScanner=open;
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-batch-scan]')){e.preventDefault();open()}});
