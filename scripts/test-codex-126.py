@@ -11,12 +11,12 @@ url=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as p:
  for width,height,engine in [(390,844,p.webkit),(1440,900,p.chromium)]:
   browser=engine.launch()
-  page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750)
+  page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750,service_workers='block')
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith('data:') else r.abort())
-  page.goto(url,wait_until='domcontentloaded',timeout=90000)
-  page.wait_for_function("typeof aniimoBatchScanner?.appearanceMatch==='function' && document.querySelector('#creatures .creature')",timeout=90000)
+  page.goto(url,wait_until='commit',timeout=90000)
+  page.wait_for_function("typeof window.aniimoBatchScanner?.appearanceMatch==='function' && document.querySelector('#creatures .creature')",timeout=90000)
   assert page.evaluate("()=>{const a=aniimoBatchScanner,c=data.creatures.find(c=>c.name==='Scorchhowl');return a.appearanceMatch('Sparkling Type VII',c)==='VII'&&a.appearanceMatch('Sparkling Type 7',c)==='VII'&&!a.appearanceMatch('Sparkling Type I Sparkling Type II',c)&&!a.appearanceMatch('Type VII',c)&&!a.appearanceMatch('Sparkling Umbral',c)&&a.personalityMatch('Personality: ESTJ',c)==='ESTJ'&&!a.personalityMatch('ESTJ',c)}")
   assert page.evaluate("aniimoBatchScanner.identify('Scorchhowl Prismana Sparkling Type VII').target==='Scorchhowl'")
   page.evaluate("""()=>{closeDialog();window.__before=JSON.stringify(data);window.__calls=0;scanAniimoScreenshot=async(img,progress,{session})=>{session.worker||={terminate:async()=>{}};return ++window.__calls===1?{identity:'Scorchhowl Prismana Sparkling Type VII',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:2229,arcs:[]}:{kind:'profile',identity:'Scorchhowl Prismana Personality: ESTJ'};};openAniimoBatchScanner()}""")
