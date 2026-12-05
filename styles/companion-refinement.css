@@ -41,7 +41,7 @@ html[data-portrait-focus="on"] #collection .premium-card:is([data-species="Pouch
 #settings .refine-portrait-choices button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:5px;min-width:0;display:grid;gap:5px;text-align:center;font-size:12px}
 #settings .refine-portrait-choices button[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 #settings .refine-style-preview{height:60px;display:block;border-radius:5px;background:#243244;position:relative;overflow:hidden}
-#settings .refine-style-preview::after{content:"";position:absolute;inset:4px;background:url("../assets/artwork/606aa9dba38f892cde3402097ef6c9ac7db013b6c892c2e5d5fcac8a0da55bf6.webp") center/contain no-repeat}
+#settings .refine-style-preview::after{content:"";position:absolute;inset:4px;background:url("../assets/portraits-hd/606aa9dba38f892cde3402097ef6c9ac7db013b6c892c2e5d5fcac8a0da55bf6.webp") center/contain no-repeat}
 #settings .refine-style-preview.thematic,#settings .refine-style-preview.focus{background:linear-gradient(120deg,#6b3a32,#382c36 60%,#1b2634)}
 #settings .refine-style-preview.focus{background:radial-gradient(ellipse,#695c5e,#1d2936 78%)}
 #settings .settings-card{margin-block:8px!important}
