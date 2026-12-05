@@ -25,7 +25,7 @@ with sync_playwright() as p:
   assert page.evaluate("JSON.stringify(data)===window.__beforePF")
   assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='bloom').length===36")
   assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='wild').some(r=>r.title.includes('Thornblade'))")
-  assert page.evaluate("pathfinderAtlasRows().some(r=>r.kind==='alpha'&&r.title==='Alpha Minespine')")
+  assert page.evaluate("pathfinderAtlasRows().some(r=>r.kind==='alpha'&&r.title==='Alpha Minespine'&&r.world==='plains')")
   assert page.evaluate("pathfinderAtlasRows().some(r=>r.kind==='gear'&&r.title==='Auspicious Bell')")
   assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='hunt'&&r.status==='ended').every(r=>!document.querySelector('#pathfinderDialog').innerText.includes('Hunt '+r.title))")
   d.locator('[data-pf-tab=atlas]').click()

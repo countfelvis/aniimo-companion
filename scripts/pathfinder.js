@@ -20,7 +20,7 @@
  }
  function atlasRows(s){
   const rows=[];
-  for(const p of s.blooms)rows.push({id:'b:'+bloomKey(p),kind:'bloom',title:p.name,region:p.region,world:p.world,detail:p.entrance?'Entrance only · '+p.note:p.world==='isles'?'Recorded map position':'Community game coordinates',done:s.done.has(bloomKey(p)),favorite:window.bloomRegionTargets(p,true).length>0,weather:false,source:p.source,action:()=>window.openBloomAtlas(p.world,p.name)});
+  for(const p of s.blooms)rows.push({id:'b:'+bloomKey(p),kind:'bloom',title:p.name,region:p.region,world:p.world,detail:p.entrance?'Entrance only · '+p.note:p.world==='isles'?'Recorded map position':'Community game coordinates',done:s.done.has(bloomKey(p)),favorite:false,weather:false,source:p.source,action:()=>window.openBloomAtlas(p.world,p.name)});
   for(const c of data.creatures.filter(c=>!isAlpha(c)&&!hiddenStarter(c))){
    for(const [i,r] of acquisitionFor(c.name).entries()){
     if(r.personal||!r.location||!['habitat','permanent-bloom','event-bloom'].includes(r.kind))continue;
@@ -28,16 +28,17 @@
     rows.push({id:'c:'+c.name+':'+i,kind,title:displayName(c),region:r.location,world,detail:r.detail,done:!!c.caught,favorite:wish(c),weather:/\brain\b|rainfall|storm|snow|night/i.test(r.detail),status,source:r.source,action:()=>openAcquisition(c.name)});
    }
   }
+  for(const b of rows.filter(r=>r.kind==='bloom'))b.favorite=rows.some(r=>r.kind==='hunt'&&!r.done&&r.favorite&&r.world===b.world&&normalize(r.region).replace(/^the /,'')===normalize(b.region).replace(/^the /,''));
   const bosses=new Map();
   for(const [item,r] of Object.entries(alphaFarmingSources)){
    if(!r?.boss)continue;const e=bosses.get(r.boss)||{boss:r.boss,region:r.region||alphaMapPhotos[r.boss]?.region||'Location not recorded',items:[]};e.items.push(item);bosses.set(r.boss,e);
   }
   for(const r of bosses.values()){
-   const missing=s.needs.filter(n=>n.short>0&&r.items.includes(n.item));rows.push({id:'a:'+r.boss,kind:'alpha',title:'Alpha '+r.boss,region:r.region,world:worldOf(r.region),detail:r.items.join(' · '),done:missing.length===0,favorite:missing.some(n=>n.creatures.some(wish)),weather:false,missing:missing.reduce((n,x)=>n+x.short,0),action:()=>alphaMapPhotos[r.boss]?.image?openAlphaMapPhoto(r.boss):openEquipmentDetail(encodeURIComponent(r.items[0]))});
+   const missing=s.needs.filter(n=>n.short>0&&r.items.includes(n.item));rows.push({id:'a:'+r.boss,kind:'alpha',title:'Alpha '+r.boss,region:r.region,world:worldOf(alphaMapPhotos[r.boss]?.region||r.region),detail:r.items.join(' · '),done:missing.length===0,favorite:missing.some(n=>n.creatures.some(wish)),weather:false,missing:missing.reduce((n,x)=>n+x.short,0),action:()=>alphaMapPhotos[r.boss]?.image?openAlphaMapPhoto(r.boss):openEquipmentDetail(encodeURIComponent(r.items[0]))});
   }
   for(const item of Object.keys(data.items)){
    const r=s.needs.find(n=>n.item===item)||{item,creatures:[],available:Math.max(0,available(item)),short:0};
-   const src=alphaFarmingSources[r.item];rows.push({id:'e:'+r.item,kind:'gear',title:r.item,region:src?.region||'Source not recorded',world:worldOf(src?.region),detail:r.short?r.short+' more needed'+(src?.boss?' · Alpha '+src.boss:''):r.creatures.length+' suggested bindings · '+r.available+' available',done:r.short===0,favorite:r.creatures.some(wish),weather:false,missing:r.short,action:()=>openEquipmentDetail(encodeURIComponent(r.item))});
+   const src=alphaFarmingSources[r.item];rows.push({id:'e:'+r.item,kind:'gear',title:r.item,region:src?.region||'Source not recorded',world:worldOf(alphaMapPhotos[src?.boss]?.region||src?.region),detail:r.short?r.short+' more needed'+(src?.boss?' · Alpha '+src.boss:''):r.creatures.length+' suggested bindings · '+r.available+' available',done:r.short===0,favorite:r.creatures.some(wish),weather:false,missing:r.short,action:()=>openEquipmentDetail(encodeURIComponent(r.item))});
   }
   return rows;
  }
@@ -108,7 +109,7 @@
   d=node('dialog','pf-dialog');d.id='pathfinderDialog';d.setAttribute('aria-labelledby','pfTitle');
   const h=node('header','pf-header'),copy=node('div');copy.append(node('small','','ANIIMO COMPANION · FIELD GUIDE'),node('h2','','Pathfinder’s Journal'));copy.lastChild.id='pfTitle';const close=button('×',()=>d.close());close.setAttribute('aria-label','Close Pathfinder');close.autofocus=true;h.append(copy,close);
   const tabs=node('div','pf-tabs');for(const [id,label] of [['journal','My objectives'],['atlas','Exploration atlas']]){const b=button(label,()=>show(id));b.dataset.pfTab=id;tabs.append(b)}
-  body=node('div','pf-body');d.append(h,tabs,body);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);show(tab);d.showModal();
+  body=node('div','pf-body');d.append(h,tabs,body);const opened=d;d.addEventListener('close',()=>opened.remove(),{once:true});document.body.append(d);show(tab);d.showModal();
  };
  window.pathfinderSnapshot=snapshot;window.pathfinderAtlasRows=()=>atlasRows(snapshot());
  document.addEventListener('click',e=>{const b=e.target.closest('[data-open-pathfinder]');if(!b)return;e.preventDefault();openPathfinder(b.dataset.openPathfinder||'journal')});
