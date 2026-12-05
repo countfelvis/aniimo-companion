@@ -1,0 +1,37 @@
+name: Verify visual restoration
+on:
+  push:
+    branches: [dev-codex-127]
+    paths: ['scripts/prepare-codex-127.py','scripts/test-codex-127.py','styles/codex-bloom.css','.github/workflows/codex-127.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          git fetch --depth 1 origin 73deb68a662ae7fda50ece06045ec955b753a4e4
+          python scripts/prepare-codex-127.py
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: ANIIMO_TEST_ENGINE=webkit python scripts/test-codex-127.py
+      - run: ANIIMO_TEST_ENGINE=chromium python scripts/test-codex-127.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-review
+          path: /tmp/aniimo-visual-127/
+      - run: ANIIMO_TEST_ENGINE=chromium python scripts/test-codex-126.py
+      - run: python scripts/test-codex-124.py
+      - run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.127 Restore original styling and refine collection cards"
+          git push origin HEAD:dev-codex-127

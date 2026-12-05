@@ -1,0 +1,53 @@
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+import os,threading
+from playwright.sync_api import sync_playwright
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(Path.cwd())))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+with sync_playwright() as p:
+ engine=p.webkit if os.environ.get('ANIIMO_TEST_ENGINE')=='webkit' else p.chromium
+ width,height=(390,844) if engine.name=='webkit' else (1440,900)
+ browser=engine.launch()
+ page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750,service_workers='block')
+ page.set_default_timeout(120000)
+ errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith(('data:','blob:')) else r.abort())
+ page.goto(url,wait_until='commit',timeout=90000)
+ page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
+ # Use real production card templates with a deterministic complete profile and mixed uncaught cards.
+ page.evaluate("""()=>{closeDialog();const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;c.personality='ESTJ';c.appearanceConfirmed=true;c.bound='Explosive Gauntlet';data.builds.Scorchhowl={level:60,stars:2,cp:2229,innate:[8,8,5,4,3,4],spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};const original=profileChecklist;profileChecklist=c=>c.name==='Scorchhowl'?[{done:true}]:original(c);window.__visualCards=['Scorchhowl','Inferlupa','Stellarys','Pouchwisp','Cornet','Glameep','Glacy','Irisal'].map(n=>data.creatures.find(c=>c.name===n));window.__visualMode=mode=>{const g=document.getElementById('creatures');g.dataset.layout=mode;g.innerHTML=__visualCards.map(c=>premiumCard(c,mode)).join('');};}""")
+ out=Path('/tmp/aniimo-visual-127');out.mkdir(exist_ok=True)
+ for mode in ['large','cards','compact']+(['desktop'] if width>=750 else []):
+  page.evaluate('mode=>__visualMode(mode)',mode)
+  c=page.locator('#creatures [data-species="Scorchhowl"]')
+  second=page.locator('#creatures [data-species="Inferlupa"]')
+  assert c.is_visible()
+  for card in [c,second]:
+   badge=card.locator('.showcase-source-badge')
+   assert badge.is_visible(),(engine.name,mode,'acquisition badge')
+   actual=card.evaluate('(el)=>({bg:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderTopWidth,width:el.getBoundingClientRect().width,scroll:el.scrollWidth})')
+   assert actual['width']>0 and actual['scroll']<=actual['width']+3,(mode,actual)
+   assert actual['bg']!='none' and float(actual['border'].replace('px',''))>=1,(mode,actual)
+  if width<750 and mode=='large':
+   rank=c.locator('.battle631-rank').bounding_box();level=c.locator('.battle631-level').bounding_box()
+   assert abs((rank['y']+rank['height']/2)-(level['y']+level['height']/2))<12,(rank,level)
+  if width<750 and mode=='cards':
+   a=c.locator('.premium-art').bounding_box();b=second.locator('.premium-art').bounding_box()
+   assert abs(a['y']-b['y'])<=4,(a,b)
+  if mode in ['cards','compact']:
+   for n in ['Glameep','Glacy','Stellarys','Cornet','Pouchwisp']:
+    img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
+    assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
+  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000)
+ page.evaluate("document.querySelector('#tabs [data-tab=settings]').click()")
+ assert page.locator('#settingsAppearance .theme-choice').is_visible()
+ assert page.locator('.batch-settings-action').is_visible()
+ page.screenshot(path=str(out/f'{engine.name}-settings.png'),timeout=120000)
+ assert not errors,errors
+ print(f'PASS {engine.name} {width}x{height}: card borders, acquisition badges, portrait containment, alignment, settings')
+ browser.close()
+server.shutdown()

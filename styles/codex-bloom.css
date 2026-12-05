@@ -1,13 +1,13 @@
 #settings .settings-card:has(.batch-settings-action) .batch-settings-action{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-height:44px!important;grid-template-columns:none!important;white-space:normal!important;text-align:left!important;overflow-wrap:normal!important;word-break:normal!important;padding:12px!important}
 #settings .batch-settings-action>span:last-child{display:block!important;min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 #settings .batch-settings-action small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-#collection .batch-collection-action{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 8px}
-#collection .batch-collection-action .btn{padding:7px 9px;font-size:12px;min-height:40px;white-space:nowrap}
+#collection .batch-collection-action{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin:3px 0 10px;padding:3px 0 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#collection .batch-collection-action .btn{padding:7px 10px;font-size:12px;min-height:40px;white-space:nowrap;background:transparent;border:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:9px;color:var(--muted)}#collection .batch-collection-action .btn:first-child{color:var(--yellow)}
 #collection .codex-card-bloom{width:100%;min-height:40px;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:12px;margin-top:6px}
 #collection .premium-location .bloom-acquisition-sublink{font-weight:700}
 #collection .premium-card.premium-compact .art-window>img.creature-art{object-fit:contain!important;clip-path:none!important}
 @layer portrait-preference{
-#collection .premium-card.premium-compact .art-window>img.creature-art{object-fit:contain!important;object-position:center!important;max-width:100%!important;max-height:100%!important;transform:none!important;scale:1!important;translate:none!important;padding:7% 5% 4%!important;clip-path:none!important}
+#collection .premium-card.premium-compact .art-window>img.creature-art{object-fit:contain!important;object-position:center!important;max-width:100%!important;max-height:100%!important;transform:none!important;scale:1!important;translate:none!important;padding:6% 4% 5%!important;clip-path:none!important}
 }
 #bloomAtlasDialog{box-sizing:border-box;width:min(740px,94vw);max-height:90dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;font:15px system-ui}
 #bloomAtlasDialog::backdrop{background:#060b15c8;backdrop-filter:blur(3px)}
@@ -29,3 +29,5 @@
 @media(max-width:749px){.team-pick-dialog{max-height:calc(100dvh - 32px);margin:auto;padding:12px}.team-pick-dialog header{padding:0 0 6px!important}.team-picker-choice strong{font-size:14px}.team-picker-choice small{font-size:11px}.team-picker-results{max-height:45dvh;overflow:auto}}
 .bloom-atlas-progress{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.bloom-atlas-progress strong{font-size:13px;color:var(--green)}#bloomAtlasDialog .bloom-atlas-progress label,#bloomAtlasDialog .bloom-hunt-filter{display:flex;align-items:center;gap:6px;font-size:12px}#bloomAtlasDialog input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--green);margin:0}.bloom-atlas-pin[data-discovered=true]{background:#25483f;color:#b3efda}.bloom-discovered{min-height:44px;color:var(--green)}.bloom-hunt-targets{margin-top:4px;border-top:1px solid var(--line);padding-top:8px}.bloom-hunt-targets summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--green);padding:6px 0}.bloom-hunt-list{display:grid;gap:5px;margin-top:6px}.bloom-hunt-row{display:grid;text-align:left;gap:2px;min-height:44px}.bloom-hunt-row small{font-size:11px;color:var(--muted)}
 .bloom-region-progress{font-size:12px;color:var(--muted);line-height:1.4;padding:7px 0;border-top:1px solid var(--line)}
+
+#settings #settingsAppearance .theme-choice button{display:grid;justify-items:stretch;gap:5px}#settings .codex-showcase-setting{font-size:13px;line-height:1.35;display:flex;align-items:center;gap:8px}#settings .codex-showcase-setting input{flex:none;accent-color:var(--green)}
