@@ -93,12 +93,12 @@ html[data-portrait-focus="on"] #collection .premium-card:is([data-species="Pouch
  #items #itemlist .equipment-tile .equipment-icon{width:58px!important;height:58px!important}
 }
 ''')
-Path('scripts/companion-refinement.js').write_text('''(()=>{const root=document.documentElement;const settings=document.getElementById('settings');const btns=[...settings.querySelectorAll('[data-portrait-choice]')];const bg=document.getElementById('portraitBackgrounds'),focus=document.getElementById('portraitFocus');function updatePortrait(){const active=!bg.checked?'basic':focus.checked?'focus':'thematic';btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portraitChoice===active)))}for(const b of btns)b.addEventListener('click',()=>{const v=b.dataset.portraitChoice;bg.checked=v!=='basic';focus.checked=v==='focus';bg.dispatchEvent(new Event('change',{bubbles:true}));focus.dispatchEvent(new Event('change',{bubbles:true}));updatePortrait()});bg.addEventListener('change',updatePortrait);focus.addEventListener('change',updatePortrait);updatePortrait();
+Path('scripts/companion-refinement.js').write_text('''(()=>{const root=document.documentElement;const settings=document.getElementById('settings');const btns=[...settings.querySelectorAll('[data-portrait-choice]')];const bg=document.getElementById('portraitBackgrounds'),focus=document.getElementById('portraitFocus');function updatePortrait(){const active=!bg.checked?'basic':focus.checked?'focus':'thematic';btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portraitChoice===active)))}for(const b of btns)b.addEventListener('click',()=>{const v=b.dataset.portraitChoice;bg.checked=v!=='basic';focus.checked=v==='focus';root.dataset.portraitBackgrounds=bg.checked?'on':'off';try{localStorage.setItem('aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-backgrounds',root.dataset.portraitBackgrounds)}catch{}bg.dispatchEvent(new Event('change',{bubbles:true}));focus.dispatchEvent(new Event('change',{bubbles:true}));updatePortrait()});bg.addEventListener('change',updatePortrait);focus.addEventListener('change',updatePortrait);updatePortrait();
 // Keep the original workflow and data intact; remove only duplicated visual summaries.
 const footer=settings.querySelector('.pathfinder-footer');if(footer)settings.append(footer);
 })();''')
 s=s.replace('</head>','<link rel="stylesheet" href="styles/companion-refinement.css"></head>',1)
-s=s.replace('</body>','<script src="scripts/companion-refinement.js"></script></body>',1)
+s=s.replace('<script>\nconst STAR_REF_KEY','<script src="scripts/companion-refinement.js"></script><script>\nconst STAR_REF_KEY',1)
 p.write_text(s)
 assert sum(x.stat().st_size for x in Path('.').rglob('*') if x.is_file() and '.git' not in x.parts)<25_000_000
 print('Refinement generated')
