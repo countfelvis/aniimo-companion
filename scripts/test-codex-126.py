@@ -23,12 +23,12 @@ with sync_playwright() as p:
   files=list(Path('assets/artwork').glob('*.webp'))[:2]
   d=page.locator('#batchScannerDialog')
   d.locator('[data-batch-files]').set_input_files([str(files[0]),str(files[1])])
-  d.locator('[data-batch-files]').set_input_files(str(files[0]))
+  d.locator('[data-batch-files]').set_input_files({'name':'duplicate.webp','mimeType':'image/webp','buffer':files[0].read_bytes()})
   assert d.locator('.batch-row').count()==3
   d.locator('[data-batch-start]').click()
   page.wait_for_function("document.querySelectorAll('#batchScannerDialog .batch-confirm input').length===2",timeout=90000)
   page.wait_for_function("document.querySelector('#batchScannerDialog [data-batch-status]').textContent.includes('Scan complete')",timeout=90000)
-  assert d.locator('.batch-row').filter(has_text='Duplicate screenshot').count()==1
+  assert d.locator('.batch-row').filter(has_text='Duplicate screenshot').count()==1,(d.locator('.batch-row').all_inner_texts(),page.evaluate('window.__calls'))
   assert page.evaluate('window.__calls===2')
   assert d.locator('select[aria-label="Appearance"]').first.input_value()=='VII'
   assert d.locator('select[aria-label="Personality"]').last.input_value()=='ESTJ'

@@ -1,6 +1,7 @@
 /* Local-only batch scanning. Uses the existing calibrated scanner; never writes a draft. */
 (()=>{
  const MAX=20, MB=20*1024*1024;
+ const readBytes=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('Could not read screenshot'));r.readAsArrayBuffer(file)});
  const norm=v=>String(v||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const matches=(text,word)=>word&&(' '+text+' ').includes(' '+word+' ');
  const eligible=()=>data.creatures.filter(c=>speciesRules(c).buildEligible!==false&&!isIrisForm(c.name));
@@ -162,7 +163,7 @@
   start.onclick=async()=>{if(running)return;running=true;cancel=false;refresh();
    try{for(const [i,r] of rows.entries()){if(cancel||closed)break;if(r.state!=='queued')continue;r.state='reading';draw(r);status.textContent='Scanning '+(i+1)+' of '+rows.length+'…';
     try{const previous=rows.filter(x=>x!==r&&x.file.size===r.file.size&&(['review','saved'].includes(x.state)||x.saved));
-     if(previous.length){const bytes=new Uint8Array(await r.file.arrayBuffer());let duplicate=false;for(const x of previous){const prior=new Uint8Array(await x.file.arrayBuffer());if(bytes.length===prior.length&&bytes.every((v,i)=>v===prior[i])){duplicate=true;break}}if(duplicate){r.state='duplicate';r.error='Repeated screenshot · skipped';draw(r);continue}}
+     if(previous.length){const bytes=new Uint8Array(await readBytes(r.file));let duplicate=false;for(const x of previous){const prior=new Uint8Array(await readBytes(x.file));if(bytes.length===prior.length&&bytes.every((v,i)=>v===prior[i])){duplicate=true;break}}if(duplicate){r.state='duplicate';r.error='Repeated screenshot · skipped';draw(r);continue}}
      const img=new Image();img.src=r.url;await img.decode();const d=await scanAniimoScreenshot(img,msg=>{if(!closed)status.textContent=(i+1)+' / '+rows.length+' · '+msg},{identify:true,session});if(closed)break;r.identity=d.identity||'';r.profileText=d.profileText||r.identity;let m=identify(r.identity);if(!m.candidates.length&&r.profileText!==r.identity)m=identify(r.profileText);r.target=m.target;r.candidates=m.candidates;r.kind=d.kind==='profile'?'profile':'capabilities';r.draft=draftFrom(d);Object.assign(r,suggestions(r));r.state='review'}catch(e){if(closed)break;r.error=e.message||'Scan unavailable';r.state='error';r.draft=draftFrom({})}draw(r)
    }}finally{if(session.worker){try{await session.worker.terminate()}catch{}session.worker=null}running=false;for(const r of rows){const button=r.card.querySelector('.batch-remove');if(button)button.disabled=false}if(!closed){status.textContent=cancel?'Stopped. Review scanned rows or resume queued images.':'Scan complete. Review and confirm each result.';refresh()}}
   };
