@@ -41,8 +41,8 @@ with sync_playwright() as p:
         page.evaluate("document.querySelector('[data-portrait-choice=focus]').click()")
         assert page.evaluate("document.documentElement.dataset.portraitBackgrounds") == "on"
         assert page.evaluate("document.documentElement.dataset.portraitFocus") == "on"
-        assert page.locator("#creatures [data-species=Inferlupa] .premium-location button").count() >= 1
-        assert page.locator("#creatures [data-species=Inferlupa] .premium-next-step").count() == 0
+        # Exercise each detailed card template regardless of the default layout or initial filters.
+        assert page.evaluate("""()=>{const c=data.creatures.find(c=>c.name==='Inferlupa');if(!c)return false;return ['large','cards','desktop'].every(mode=>{const el=document.createElement('div');el.innerHTML=premiumCard({...c,caught:false},mode);return !!el.querySelector('.premium-location button')&&!el.querySelector('.premium-next-step')})}""")
         assert page.locator("#upgradeFocusSelect option").count() == 6
         assert not errors, errors
         assert not missing, missing
