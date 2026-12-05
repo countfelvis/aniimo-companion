@@ -58,7 +58,6 @@
    save();if(!rc392Persisted())throw Error('The collection could not be saved. All batch changes were rolled back.');
   }catch(e){rc392RestoreObject(data,snap);throw e;}
   selected.forEach(r=>{r.saved=true;r.confirmed=false});
-  try{render()}catch(e){console.error('Batch saved; refresh failed',e)}
   return selected.length;
  }
  const api={identify,draftFrom,validate,commit};window.aniimoBatchScanner=api;
@@ -111,7 +110,7 @@
   apply.onclick=()=>{try{const n=commit(rows);rows.filter(r=>r.saved).forEach(draw);status.textContent='✓ '+n+' builds applied. Other rows remain unchanged.';refresh()}catch(e){status.textContent=e.message}};
   function close(){if(running){status.textContent='Stop after current before closing.';return}if(rows.some(r=>!r.saved)&&!confirm('Discard unsaved batch screenshots?'))return;closed=true;dialog.close()}
   q('[data-batch-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
-  dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove()},{once:true});document.body.append(dialog);dialog.showModal();
+  dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove();if(rows.some(r=>r.saved))setTimeout(()=>{try{render()}catch(e){console.error('Batch saved; refresh failed',e)}},200)},{once:true});document.body.append(dialog);dialog.showModal();
  }
  window.openAniimoBatchScanner=open;
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-batch-scan]')){e.preventDefault();open()}});
