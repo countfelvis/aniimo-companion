@@ -24,10 +24,12 @@ with sync_playwright() as p:
   assert d.locator('.pf-row').count()>=2
   assert page.evaluate("JSON.stringify(data)===window.__beforePF")
   assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='bloom').length===36")
+  assert page.evaluate("Object.keys(ANIIMO_PORTRAITS_HD).length===154")
+  assert page.evaluate("Object.values(ANIIMO_PORTRAITS_HD).every(x=>x.startsWith('assets/portraits-hd/'))")
   assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='wild').some(r=>r.title.includes('Thornblade'))")
   assert page.evaluate("pathfinderAtlasRows().some(r=>r.kind==='alpha'&&r.title==='Alpha Minespine'&&r.world==='plains')")
   assert page.evaluate("pathfinderAtlasRows().some(r=>r.kind==='gear'&&r.title==='Auspicious Bell')")
-  assert page.evaluate("pathfinderAtlasRows().filter(r=>r.kind==='hunt'&&r.status==='ended').every(r=>!document.querySelector('#pathfinderDialog').innerText.includes('Hunt '+r.title))")
+  assert page.evaluate("[...document.querySelectorAll('#pathfinderDialog .pf-row-copy strong')].filter(n=>n.textContent.startsWith('Hunt ')).every(n=>pathfinderAtlasRows().some(r=>r.kind==='hunt'&&['active','permanent'].includes(r.status)&&'Hunt '+r.title===n.textContent))")
   d.locator('[data-pf-tab=atlas]').click()
   d.locator('input[type=search]').fill('Beast Fang Ridge')
   d.locator('select[aria-label="Location type"]').select_option('bloom')
