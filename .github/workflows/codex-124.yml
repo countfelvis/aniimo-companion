@@ -1,0 +1,32 @@
+name: Verify Bloom progress and release readiness
+on:
+  push:
+    branches: [dev-codex-124]
+    paths: ['scripts/prepare-codex-124.py','scripts/bloom-atlas.js','styles/codex-bloom.css','scripts/test-codex-124.py','.github/workflows/codex-124.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 rcssmin==1.1.2
+      - run: python scripts/prepare-codex-124.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/test-codex-124.py
+      - run: python scripts/test-codex-123.py
+      - run: python scripts/test-batch-scanner.py
+      - name: Check deployed size
+        run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
+      - name: Commit verified build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.124 Bloom discovery and regional planning"
+          git push origin HEAD:dev-codex-124
