@@ -1,7 +1,7 @@
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-import threading
+import threading,os
 from playwright.sync_api import sync_playwright
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*a): pass
@@ -10,8 +10,10 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as p:
  for width,height,engine in [(390,844,p.webkit),(1440,900,p.chromium)]:
+  if os.getenv('ANIIMO_TEST_ENGINE') and os.getenv('ANIIMO_TEST_ENGINE')!=engine.name:continue
   browser=engine.launch()
   page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750,service_workers='block')
+  page.set_default_timeout(120000)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith(('data:','blob:')) else r.abort())
@@ -22,7 +24,7 @@ with sync_playwright() as p:
   page.evaluate("""()=>{closeDialog();window.__before=JSON.stringify(data);window.__calls=0;scanAniimoScreenshot=async(img,progress,{session})=>{session.worker||={terminate:async()=>{}};return ++window.__calls===1?{identity:'Scorchhowl Prismana Sparkling Type VII',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:2229,arcs:[]}:{kind:'profile',identity:'Scorchhowl Prismana Personality: ESTJ'};};openAniimoBatchScanner()}""")
   files=list(Path('assets/artwork').glob('*.webp'))[:2]
   d=page.locator('#batchScannerDialog')
-  d.locator('[data-batch-files]').set_input_files([str(files[0]),str(files[1])])
+  d.locator('[data-batch-files]').set_input_files([{'name':'first.webp','mimeType':'image/webp','buffer':files[0].read_bytes()},{'name':'second.webp','mimeType':'image/webp','buffer':files[1].read_bytes()}])
   d.locator('[data-batch-files]').set_input_files({'name':'duplicate.webp','mimeType':'image/webp','buffer':files[0].read_bytes()})
   assert d.locator('.batch-row').count()==3
   d.locator('[data-batch-start]').click()

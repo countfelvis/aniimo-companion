@@ -17,7 +17,8 @@ jobs:
       - run: python scripts/prepare-codex-126.py
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python scripts/test-codex-126.py
+      - run: ANIIMO_TEST_ENGINE=chromium python scripts/test-codex-126.py
+      - run: ANIIMO_TEST_ENGINE=webkit python scripts/test-codex-126.py
       - run: python scripts/test-batch-scanner.py
       - run: python scripts/test-codex-125.py
       - run: python -c "from pathlib import Path; files=[Path('index.html'),Path('sw.js')]+[p for d in ('assets','data','styles','scripts') for p in Path(d).rglob('*') if p.is_file()]; n=sum(p.stat().st_size for p in files); print(n); assert n<25000000"
