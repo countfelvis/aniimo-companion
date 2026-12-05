@@ -72,7 +72,9 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('[data-batch-status]').textContent.includes('2 builds applied')", timeout=30000)
         assert page.evaluate("data.builds.Scorchhowl.cp===1234 && data.builds.Inferlupa.cp===1234")
         assert page.evaluate("rc392Persisted()")
-        page.locator("[data-batch-close]").click()
+        # Closing schedules a collection refresh; assert the dialog closes before that expensive redraw.
+        page.locator("[data-batch-close]").evaluate("(button)=>button.click()")
+        assert page.evaluate("!document.querySelector(\'#batchScannerDialog\')?.open")
         assert not errors,errors
         print(f"PASS {width}x{height}: Collection rendered; upcoming list; local artwork loaded.")
         page.close()
