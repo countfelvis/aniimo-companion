@@ -77,7 +77,7 @@ with sync_playwright() as p:
         page.wait_for_function("window.__workerTerminated===1", timeout=30000)
         assert page.evaluate("window.__workerCreated===1")
         assert '2 images' in page.locator('[data-batch-summary]').inner_text()
-        targets=page.locator("#batchScannerDialog select")
+        targets=page.locator('#batchScannerDialog select[aria-label="Exact Aniimo form"]')
         assert targets.nth(0).input_value()=="Scorchhowl"
         assert targets.nth(1).input_value()=="Inferlupa"
         page.locator("#batchScannerDialog .batch-confirm input").nth(0).check()

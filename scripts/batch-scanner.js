@@ -5,7 +5,7 @@
  const matches=(text,word)=>word&&(' '+text+' ').includes(' '+word+' ');
  const eligible=()=>data.creatures.filter(c=>speciesRules(c).buildEligible!==false&&!isIrisForm(c.name));
  function identify(text,list=eligible()){
-  const t=norm(text);if(!t)return {target:'',candidates:[]};
+  const t=norm(String(text||'').replace(/\b(?:sparkling\s+(?:type\s*)?|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s+)?(?:type\s*)?)(?:VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi,''));if(!t)return {target:'',candidates:[]};
   let found=list.filter(c=>matches(t,norm(formFor(c.name)?.species||c.name)));
   // A nickname must never override conflicting canonical species evidence.
   const nick=list.filter(c=>c.customName&&matches(t,norm(c.customName)));
@@ -20,6 +20,38 @@
   // Never guess a form when the name is shared.
   return {target:found.length===1?found[0].name:'',candidates:found.map(c=>c.name)};
  }
+ function appearanceMatch(text,c){
+  if(!c)return '';
+  const raw=String(text||'').normalize('NFKC'), options=appearanceOptionsFor(c);
+  const found=new Set();
+  for(const m of raw.matchAll(/\b(?:sparkling\s+(?:type\s*)?|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s+)?(?:type\s*)?)(VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi)){
+   const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+   const token=m[1],v=/^\d+$/.test(token)?roman[Number(token)]:/^(default|basic)$/i.test(token)?'Basic':/^(dazzling|shadow|umbral)$/i.test(token)?token[0].toUpperCase()+token.slice(1).toLowerCase():token.toUpperCase();
+   if(options.includes(v))found.add(v);
+  }
+  // Irisalis names must include the exact set and colour, not a partial colour match.
+  const t=norm(raw);
+  if(/\b(?:active|current|equipped)\s+(?:appearance|look)\b/i.test(raw)){
+   for(const v of options.filter(v=>v.includes(' · ')))if(matches(t,norm(v)))found.add(v);
+  }
+  return found.size===1?[...found][0]:'';
+ }
+ function personalityMatch(text,c){
+  if(!c||isStarter(c))return '';
+  const values=new Set([...String(text||'').matchAll(/\b(?:personality(?:\s+type)?|nature)\s*[:·-]?\s*([IE][NS][TF][JP])\b/gi)].map(m=>m[1].toUpperCase()).filter(v=>personalityTypes.includes(v)));
+  return values.size===1?[...values][0]:'';
+ }
+ function suggestions(row){
+  const c=eligible().find(c=>c.name===row.target);
+  return {appearance:appearanceMatch(row.profileText||row.identity,c),personality:personalityMatch(row.profileText||row.identity,c)};
+ }
+ const profileOnly=r=>r.kind==='profile';
+ function fields(r){return [...(!profileOnly(r)?['capabilities']:[]),...(r.appearance?['appearance']:[]),...(r.personality?['personality']:[])]}
+ function conflict(rows){
+  const seen=new Set();
+  for(const r of rows.filter(r=>r.confirmed||r.saved))for(const f of fields(r)){const key=r.target+'::'+f;if(seen.has(key))return true;seen.add(key)}
+  return false;
+ }
  function draftFrom(d){
   const vals=Array.from({length:6},(_,i)=>d.values?.[i]??null);
   const gold=Array.from({length:6},(_,i)=>d.spent===0?0:d.arcs?.[i]?.value!=null&&(d.arcs[i].verifiedTotal||d.arcs[i].confidence>=.90)?d.arcs[i].value:null);
@@ -31,6 +63,9 @@
   const c=eligible().find(c=>c.name===row.target);
   if(!c)return 'This form cannot receive capability stats.';
   if(isStarter(c)&&(!c.caught||!hasBinding(c,starterFang)))return 'Set up your starter and its bound Fang in the normal editor first.';
+  if(row.appearance&&!appearanceOptionsFor(c).includes(row.appearance))return 'Choose a valid appearance for this form.';
+  if(row.personality&&(isStarter(c)||!personalityTypes.includes(row.personality)))return 'Choose a valid personality.';
+  if(profileOnly(row))return row.appearance||row.personality?'':'Select an appearance or personality to record.';
   const d=row.draft;if(!d)return 'Scan or enter the values first.';
   if(!int(d.level,1,70)||!int(d.stars,1,7)||!int(d.spent,0,82))return 'Confirm level, rank and spent Awakening Points.';
   if(d.cp!==null&&!int(d.cp,1,99999999))return 'Combat power must be a positive whole number.';
@@ -47,61 +82,75 @@
  function commit(rows){
   const selected=rows.filter(r=>r.confirmed&&!r.saved);
   if(!selected.length)throw Error('Confirm at least one screenshot.');
-  if(new Set(selected.map(r=>r.target)).size!==selected.length||selected.some(r=>rows.some(x=>x.saved&&x.target===r.target)))throw Error('Two confirmed screenshots target the same form. Confirm only one.');
+  if(conflict(rows))throw Error('Two confirmed screenshots update the same form and field. Confirm only one.');
   for(const r of selected){const e=validate(r);if(e)throw Error(e);}
   const before=JSON.stringify(data),snap=JSON.parse(before);
   try{
    for(const r of selected){
-    const c=data.creatures.find(c=>c.name===r.target),b=buildFor(c.name),d=r.draft;
+    const c=data.creatures.find(c=>c.name===r.target),d=r.draft;
+    if(!profileOnly(r)){const b=buildFor(c.name);
     Object.assign(b,{stars:d.stars,level:d.level,inputMode:'after',innate:d.vals.map((v,i)=>v-d.gold[i]),spent:[...d.gold],bonuses:[...d.bonus],observedSpent:d.spent,userConfirmedBuild:true,buildConfirmedAt:new Date().toISOString()});
     if(d.cp!==null)b.cp=d.cp;
     if(Array.isArray(d.preferred)&&d.preferred.length===6)b.recommended=d.preferred.flatMap((v,i)=>v?[i]:[]);
-    delete b.verifiedNote;c.caught=true;if(!isStarter(c)&&formFor(c.name)&&!formFor(c.name)?.prismana){data.collectionView ||= {};data.collectionView.formVisibility ||= {};data.collectionView.formVisibility[c.name]=true;}
+    delete b.verifiedNote;}
+    if(r.appearance){const owned=unlockedLooks(c);c.appearance||={};c.appearance.unlocked=[...new Set([...owned,r.appearance])];c.appearance.variant=r.appearance;c.appearanceReviewed=true;c.appearanceConfirmed=true;}
+    if(r.personality)c.personality=r.personality;
+    c.caught=true;if(!isStarter(c)&&formFor(c.name)&&!formFor(c.name)?.prismana){data.collectionView ||= {};data.collectionView.formVisibility ||= {};data.collectionView.formVisibility[c.name]=true;}
    }
    save();if(!rc392Persisted())throw Error('The collection could not be saved. All batch changes were rolled back.');
   }catch(e){rc392RestoreObject(data,snap);throw e;}
   selected.forEach(r=>{r.saved=true;r.confirmed=false});
   return selected.length;
  }
- const api={identify,draftFrom,validate,commit};window.aniimoBatchScanner=api;
+ const api={identify,draftFrom,validate,commit,appearanceMatch,personalityMatch,conflict};window.aniimoBatchScanner=api;
  function open(){
   if(document.getElementById('batchScannerDialog'))return;
   const intake=!!document.querySelector('#dialog [data-quick-start="1"]');const intakeSelected=intake?[...document.querySelectorAll("#bulklist input:checked")].map(i=>i.dataset.name):[];
-  const rows=[];const session={worker:null};let running=false,closed=false,cancel=false;
+  const rows=[];let undo=null;const session={worker:null};let running=false,closed=false,cancel=false;
   const dialog=document.createElement('dialog');dialog.id='batchScannerDialog';dialog.setAttribute('aria-labelledby','batchScannerTitle');
-  dialog.innerHTML='<header><div><small>COLLECTION · CAPABILITIES</small><h2 id="batchScannerTitle">Batch screenshot scan</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Select up to 20 full landscape Capability Awakening screenshots. Scans stay on this device. Confirm the exact form and readings before applying; existing builds are not changed until you save.</p><label class="btn batch-upload">Choose screenshots<input type="file" accept="image/*" multiple hidden data-batch-files></label><div class="batch-actions"><button class="btn primary" data-batch-start disabled>Scan queued images</button><button class="btn" data-batch-cancel hidden>Stop after current</button></div><div class="batch-progress" aria-live="polite" data-batch-summary></div><p data-batch-status role="status" aria-live="polite">No screenshots selected.</p><div data-batch-rows></div><footer><button class="btn primary" data-batch-apply disabled>Apply confirmed builds</button><small>Unconfirmed, ambiguous and duplicate targets are never applied.</small></footer>';
+  dialog.innerHTML='<header><div><small>COLLECTION · GUIDED IMPORT</small><h2 id="batchScannerTitle">Import screenshots</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Add up to 20 screenshots from your game. Capability Awakening, clearly labelled appearances and personalities are supported. Review the matches, then update your collection. Screenshots stay on this device.</p><label class="btn batch-upload"><span class="batch-upload-icon" aria-hidden="true">▣</span><strong>Add screenshots</strong><small>Choose one or many images</small><input type="file" accept="image/*" multiple hidden data-batch-files></label><div class="batch-actions"><button class="btn primary" data-batch-start disabled>Scan screenshots</button><button class="btn" data-batch-cancel hidden>Stop after current</button></div><div class="batch-progress" aria-live="polite" data-batch-summary></div><p data-batch-status role="status" aria-live="polite">No screenshots selected.</p><div data-batch-rows></div><footer><button class="btn primary" data-batch-apply disabled>Apply confirmed profiles</button><button class="btn batch-undo" data-batch-undo hidden>Undo last import</button><small>Only confirmed fields change. Other information stays as it is.</small></footer>';
   const q=s=>dialog.querySelector(s),list=q('[data-batch-rows]'),status=q('[data-batch-status]'),start=q('[data-batch-start]'),apply=q('[data-batch-apply]');
   function refresh(){
    q('[data-batch-files]').disabled=running;start.disabled=running||!rows.some(r=>r.state==='queued');q('[data-batch-cancel]').hidden=!running;
    const confirmed=rows.filter(r=>r.confirmed&&!r.saved&&!validate(r));
-   const count=confirmed.length, duplicate=new Set(confirmed.map(r=>r.target)).size!==count||confirmed.some(r=>rows.some(x=>x.saved&&x.target===r.target));
+   const count=confirmed.length, duplicate=conflict(rows);
    q('[data-batch-summary]').textContent=rows.length+' images · '+rows.filter(r=>r.saved).length+' applied · '+count+' confirmed'+(duplicate?' · Duplicate target — uncheck one':'');
-   apply.disabled=running||!count||duplicate;apply.textContent='Apply '+(count||'')+' confirmed build'+(count===1?'':'s');
+   apply.disabled=running||!count||duplicate;apply.textContent='Apply '+(count?new Set(confirmed.map(r=>r.target)).size:'')+' confirmed profile'+(new Set(confirmed.map(r=>r.target)).size===1?'':'s');q('[data-batch-undo]').hidden=!undo;
   }
   function num(label,value,min,max,set){
    const l=document.createElement('label');l.textContent=label;const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.min=min;inp.max=max;inp.step=1;inp.value=value??'';inp.oninput=()=>set(inp.value===''?null:Number(inp.value));l.append(inp);return l;
   }
   function draw(r){
-   const card=r.card;card.replaceChildren();const h=document.createElement('div');h.className='batch-row-head';const img=document.createElement('img');img.src=r.url;img.alt='Selected Awakening screenshot';img.loading='lazy';img.onclick=()=>{img.dataset.zoom=img.dataset.zoom==='yes'?'no':'yes'};const title=document.createElement('div');const n=document.createElement('strong');n.textContent=r.file.name;const st=document.createElement('small');st.textContent=r.saved?'✓ Applied':r.state==='queued'?'Waiting to scan':r.state==='reading'?'Scanning…':r.state==='error'?'Manual review needed':'Review readings';title.append(n,st);h.append(img,title);
+   const card=r.card;card.replaceChildren();const h=document.createElement('div');h.className='batch-row-head';const img=document.createElement('img');img.src=r.url;img.alt='Selected Awakening screenshot';img.loading='lazy';img.onclick=()=>{img.dataset.zoom=img.dataset.zoom==='yes'?'no':'yes'};const title=document.createElement('div');const n=document.createElement('strong');n.textContent=r.file.name;const st=document.createElement('small');st.textContent=r.saved?'✓ Applied':r.state==='queued'?'Waiting to scan':r.state==='reading'?'Scanning…':r.state==='error'?'Manual review needed':r.state==='duplicate'?'Duplicate screenshot · skipped':profileOnly(r)?'Appearance / personality':'Capability Awakening';title.append(n,st);h.append(img,title);
    if(!r.saved&&r.state!=='reading'){const remove=document.createElement('button');remove.type='button';remove.className='btn batch-remove';remove.textContent='Remove';remove.disabled=running;remove.setAttribute('aria-label','Remove '+r.file.name);remove.onclick=()=>{if(running)return;rows.splice(rows.indexOf(r),1);URL.revokeObjectURL(r.url);card.remove();refresh()};h.append(remove)}
    card.append(h);
-   if(r.saved||r.state==='queued'||r.state==='reading')return;
+   if(r.saved||r.state==='queued'||r.state==='reading'||r.state==='duplicate')return;
    const sel=document.createElement('select');sel.setAttribute('aria-label','Exact Aniimo form');sel.append(new Option('Choose exact Aniimo / form',''));
    const sorted=eligible().sort((a,b)=>Number(r.candidates?.includes(b.name))-Number(r.candidates?.includes(a.name))||displayName(a).localeCompare(displayName(b)));
    for(const c of sorted)sel.append(new Option(displayName(c)+(c.customName?' · '+c.customName:'')+(c.caught?' · caught':''),c.name));sel.value=r.target||'';
    const targetLabel=document.createElement('label');targetLabel.textContent=r.target?'Suggested target — verify form':'Choose exact target';targetLabel.append(sel);card.append(targetLabel);
-   if(r.identity){const line=document.createElement('small');line.textContent='Read name: '+r.identity.slice(0,160);card.append(line)}
+   if(r.identity){const line=document.createElement('small');line.textContent='Detected label: '+r.identity.slice(0,100);card.append(line)}
    if(r.error){const line=document.createElement('small');line.textContent=r.error;card.append(line)}
    const mismatch=document.createElement('p');mismatch.className='batch-warning';card.append(mismatch);
-   const details=document.createElement('details');details.open=!r.confirmed;const sum=document.createElement('summary');sum.textContent='Review capabilities';details.append(sum);
+   const details=document.createElement('details');details.open=!r.confirmed&&!!validate(r);const sum=document.createElement('summary');sum.textContent='Review capabilities';details.append(sum);
    const d=r.draft||(r.draft=draftFrom({})),meta=document.createElement('div');meta.className='batch-meta';
-   const check=document.createElement('input');check.type='checkbox';const confirmed=document.createElement('label');confirmed.className='batch-confirm';confirmed.append(check,document.createTextNode(' I verified the Aniimo form and all readings'));
-   function change(){r.confirmed=false;check.checked=false;const error=validate(r);mismatch.textContent=error||((data.builds?.[r.target]?.userConfirmedBuild)?'Existing build will be replaced when confirmed.':'Ready to confirm');check.disabled=!!error;refresh()}
-   sel.onchange=()=>{r.target=sel.value;change()};
+   const check=document.createElement('input');check.type='checkbox';const confirmed=document.createElement('label');confirmed.className='batch-confirm';confirmed.append(check,document.createTextNode(' Confirm these changes'));
+   function change(){r.confirmed=false;check.checked=false;const error=validate(r);mismatch.textContent=error||(profileOnly(r)?'Only selected profile details will change.':data.builds?.[r.target]?.userConfirmedBuild?'Existing capability readings will be replaced when confirmed.':'Ready to confirm');mismatch.dataset.ready=String(!error);check.disabled=!!error;refresh()}
+   const extra=document.createElement('div');extra.className='batch-extras';card.append(extra);
+   function extras(){
+    extra.replaceChildren();const c=eligible().find(c=>c.name===r.target);if(!c)return;
+    const look=document.createElement('label');look.textContent='Appearance';const ls=document.createElement('select');ls.setAttribute('aria-label','Appearance');ls.append(new Option('Keep existing appearance',''));for(const v of appearanceOptionsFor(c))ls.append(new Option(appearanceLabel(v),v));ls.value=r.appearance||'';look.append(ls);extra.append(look);
+    const preview=document.createElement('div');preview.className='batch-look-preview';extra.append(preview);
+    function updatePreview(){preview.replaceChildren();if(!r.appearance)return;const src=artFor(c,r.appearance),im=document.createElement('img');if(src){im.src=src;im.alt=appearanceLabel(r.appearance);preview.append(im)}const label=document.createElement('span');label.textContent=appearanceLabel(r.appearance)+' · will unlock and activate';preview.append(label)}
+    ls.onchange=()=>{r.appearance=ls.value;updatePreview();change()};updatePreview();
+    if(!isStarter(c)){const pl=document.createElement('label');pl.textContent='Personality';const ps=document.createElement('select');ps.setAttribute('aria-label','Personality');ps.append(new Option('Keep existing personality',''));for(const v of personalityTypes)ps.append(new Option(v,v));ps.value=r.personality||'';pl.append(ps);ps.onchange=()=>{r.personality=ps.value;change()};extra.append(pl)}
+   }
+   extras();
+   sel.onchange=()=>{r.target=sel.value;Object.assign(r,suggestions(r));extras();change()};
    for(const [key,label,min,max] of [['level','Level',1,70],['stars','Rank',1,7],['spent','Spent',0,82],['cp','CP (optional)',1,99999999]])meta.append(num(label,d[key],min,max,v=>{d[key]=v;change()}));
    details.append(meta);const grid=document.createElement('div');grid.className='batch-stat-grid';
    for(const name of ['Capability','Circle','Gold','Cyan']){const e=document.createElement('small');e.textContent=name;grid.append(e)}
-   for(const i of capabilityDisplayOrder){const e=document.createElement('strong');e.textContent=attrs[i];grid.append(e);for(const [key,max] of [['vals',20],['gold',20],['bonus',30]]){const input=num(attrs[i]+' '+key,d[key][i],0,max,v=>{d[key][i]=v;change()});input.firstChild.remove();input.querySelector('input').setAttribute('aria-label',attrs[i]+' '+key);grid.append(input)}}details.append(grid);card.append(details,confirmed);
+   for(const i of capabilityDisplayOrder){const e=document.createElement('strong');e.textContent=attrs[i];grid.append(e);for(const [key,max] of [['vals',20],['gold',20],['bonus',30]]){const input=num(attrs[i]+' '+key,d[key][i],0,max,v=>{d[key][i]=v;change()});input.firstChild.remove();input.querySelector('input').setAttribute('aria-label',attrs[i]+' '+key);grid.append(input)}}details.append(grid);if(!profileOnly(r))card.append(details);card.append(confirmed);
    check.onchange=()=>{r.confirmed=check.checked&&!validate(r);if(r.confirmed)details.open=false;refresh()};change();
   }
   q('[data-batch-files]').onchange=e=>{
@@ -111,12 +160,14 @@
   };
   start.onclick=async()=>{if(running)return;running=true;cancel=false;refresh();
    try{for(const [i,r] of rows.entries()){if(cancel||closed)break;if(r.state!=='queued')continue;r.state='reading';draw(r);status.textContent='Scanning '+(i+1)+' of '+rows.length+'…';
-    try{const img=new Image();img.src=r.url;await img.decode();const d=await scanAniimoScreenshot(img,msg=>{if(!closed)status.textContent=(i+1)+' / '+rows.length+' · '+msg},{identify:true,session});if(closed)break;r.identity=d.identity||'';const m=identify(r.identity);r.target=m.target;r.candidates=m.candidates;r.draft=draftFrom(d);r.state='review'}catch(e){if(closed)break;r.error=e.message||'Scan unavailable';r.state='error';r.draft=draftFrom({})}draw(r)
+    try{if(window.crypto?.subtle){const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',await r.file.arrayBuffer()));r.digest=Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');if(rows.some(x=>x!==r&&x.digest===r.digest&&['review','saved'].includes(x.state))){r.state='duplicate';r.error='Repeated screenshot · skipped';draw(r);continue}}
+     const img=new Image();img.src=r.url;await img.decode();const d=await scanAniimoScreenshot(img,msg=>{if(!closed)status.textContent=(i+1)+' / '+rows.length+' · '+msg},{identify:true,session});if(closed)break;r.identity=d.identity||'';r.profileText=d.profileText||r.identity;let m=identify(r.identity);if(!m.candidates.length&&r.profileText!==r.identity)m=identify(r.profileText);r.target=m.target;r.candidates=m.candidates;r.kind=d.kind==='profile'?'profile':'capabilities';r.draft=draftFrom(d);Object.assign(r,suggestions(r));r.state='review'}catch(e){if(closed)break;r.error=e.message||'Scan unavailable';r.state='error';r.draft=draftFrom({})}draw(r)
    }}finally{if(session.worker){try{await session.worker.terminate()}catch{}session.worker=null}running=false;for(const r of rows){const button=r.card.querySelector('.batch-remove');if(button)button.disabled=false}if(!closed){status.textContent=cancel?'Stopped. Review scanned rows or resume queued images.':'Scan complete. Review and confirm each result.';refresh()}}
   };
   q('[data-batch-cancel]').onclick=()=>{cancel=true;status.textContent='Stopping after this screenshot…'};
-  apply.onclick=()=>{try{const n=commit(rows);rows.filter(r=>r.saved).forEach(draw);status.textContent='✓ '+n+' builds applied. Other rows remain unchanged.';refresh()}catch(e){status.textContent=e.message}};
-  function close(){if(running){status.textContent='Stop after current before closing.';return}if(rows.some(r=>!r.saved)&&!confirm('Discard unsaved batch screenshots?'))return;closed=true;dialog.close()}
+  apply.onclick=()=>{try{const before=JSON.stringify(data),selected=rows.filter(r=>r.confirmed&&!r.saved),n=commit(rows);undo={before,after:JSON.stringify(data),selected};rows.filter(r=>r.saved).forEach(draw);status.textContent='✓ '+n+(selected.every(r=>!profileOnly(r))?' builds applied.':' screenshots applied.')+' Other fields remain unchanged.';refresh()}catch(e){status.textContent=e.message}};
+  q('[data-batch-undo]').onclick=()=>{if(!undo)return;if(JSON.stringify(data)!==undo.after||!rc392Persisted()){status.textContent='Collection changed since import. Use Backup & recovery instead.';return}const current=JSON.parse(undo.after);try{rc392RestoreObject(data,JSON.parse(undo.before));save();if(!rc392Persisted())throw Error('Undo could not be saved.');for(const r of undo.selected){r.saved=false;r.confirmed=false;draw(r)}undo=null;status.textContent='Last import undone.';refresh()}catch(e){rc392RestoreObject(data,current);status.textContent=e.message}};
+  function close(){if(running){status.textContent='Stop after current before closing.';return}if(rows.some(r=>!r.saved&&r.state!=='duplicate')&&!confirm('Discard unsaved batch screenshots?'))return;closed=true;dialog.close()}
   q('[data-batch-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
   dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove();if(rows.some(r=>r.saved))setTimeout(()=>{try{render();if(intake){rc485Write("collection",{caught:[...new Set([...intakeSelected,...rows.filter(r=>r.saved).map(r=>r.target)])]});openCaughtChecklist(true)}}catch(e){console.error('Batch saved; refresh failed',e)}},200)},{once:true});document.body.append(dialog);dialog.showModal();
  }

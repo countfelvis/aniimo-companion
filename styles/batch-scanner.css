@@ -29,3 +29,22 @@
 #batchScannerDialog .batch-row-head:has(img[data-zoom="yes"]) .batch-remove{justify-self:end}
 #batchScannerDialog .batch-confirm:has(input:checked){color:var(--green)}
 #batchScannerDialog details summary{cursor:pointer;min-height:32px;padding:4px 0}
+/* Guided import: quiet surfaces and a single confirmation path. */
+#batchScannerDialog{padding:18px;border-radius:20px;box-shadow:0 18px 80px #0005}
+#batchScannerDialog header small{font-size:10px;letter-spacing:.12em;font-weight:700;color:var(--green)}
+#batchScannerDialog header h2{font-size:clamp(24px,6vw,32px);color:var(--text)}
+#batchScannerDialog header button{min-width:44px;min-height:44px}
+#batchScannerDialog .batch-upload{display:grid;justify-items:center;gap:4px;padding:16px;border:1px dashed var(--green);border-radius:14px;background:color-mix(in srgb,var(--green) 8%,var(--panel2));color:var(--green)}
+#batchScannerDialog .batch-upload-icon{font-size:24px}#batchScannerDialog .batch-upload small{font-weight:400}
+#batchScannerDialog .batch-actions .btn{min-height:44px;flex:1}
+#batchScannerDialog .batch-row{border-radius:14px;padding:12px;gap:10px}
+#batchScannerDialog .batch-row-head img{border-radius:9px}
+#batchScannerDialog .batch-extras{display:grid;gap:8px}
+#batchScannerDialog .batch-look-preview{display:flex;align-items:center;gap:10px;color:var(--green);font-size:12px}
+#batchScannerDialog .batch-look-preview:empty{display:none}
+#batchScannerDialog .batch-look-preview img{width:66px;height:66px;object-fit:contain;background:var(--bg);border-radius:10px}
+#batchScannerDialog .batch-warning[data-ready=true]{color:var(--green)}
+#batchScannerDialog .batch-confirm{min-height:44px;border-top:1px solid var(--line);padding-top:8px}
+#batchScannerDialog footer{padding:10px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#batchScannerDialog .batch-undo[hidden]{display:none}
+@media(max-width:480px){#batchScannerDialog{padding:12px}.batch-row-head img{max-width:85px}}
