@@ -23,7 +23,7 @@ with sync_playwright() as p:
   assert '-1285.95, 1224.32' in d.locator('.bloom-atlas-detail').text_content()
   d.locator('[data-bloom-world=isles]').evaluate('(b)=>b.click()')
   assert d.locator('.bloom-atlas-pin').count()==9
-  d.locator('input').fill('Wildwater')
+  d.locator('input[type=search]').fill('Wildwater')
   assert d.locator('.bloom-atlas-row').count()==1
   assert '15.32% across' in d.locator('.bloom-atlas-detail').text_content()
   d.locator('header button').evaluate('(b)=>b.click()')

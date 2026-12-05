@@ -2,7 +2,7 @@ name: Verify Bloom progress and release readiness
 on:
   push:
     branches: [dev-codex-124]
-    paths: ['scripts/prepare-codex-124.py','scripts/bloom-atlas.js','styles/codex-bloom.css','scripts/test-codex-124.py','.github/workflows/codex-124.yml']
+    paths: ['scripts/prepare-codex-124.py','scripts/bloom-atlas.js','styles/codex-bloom.css','scripts/test-codex-124.py','scripts/test-codex-123.py','.github/workflows/codex-124.yml']
   workflow_dispatch:
 permissions:
   contents: write

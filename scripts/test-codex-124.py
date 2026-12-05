@@ -13,7 +13,8 @@ with sync_playwright() as p:
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith('data:') else r.abort())
-  page.goto(url,wait_until='commit')
+  page.goto(url,wait_until='domcontentloaded',timeout=90000)
+  page.locator('#creatures .creature').first.wait_for(state='attached',timeout=90000)
   page.locator('#codex-showcase').wait_for(state='attached',timeout=90000)
   page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
   d=page.locator('#bloomAtlasDialog')
