@@ -80,7 +80,7 @@
    for(const path of paths){if(!offline.isConnected)break;try{const response=await fetch(path);if(response.ok&&await caches.match(new URL(path,location.href).href))saved++}catch{}offlineStatus.textContent=saved+' / '+paths.length+' portraits cached';}
    prepare.disabled=false;
   });offline.append(prepare,offlineStatus);body.append(offline);
-  const summary=node('div','pf-season');summary.append(node('strong','','Season 2 · Preview'),node('small','','Announced entries are kept separate from verified collectible forms.'));summary.append(button('See upcoming Aniimo',()=>closeThen(()=>{const el=document.getElementById('season2Preview');if(el){el.open=true;el.scrollIntoView({block:'center'})}})));body.append(summary);
+  const summary=node('div','pf-season pf-season-callout');summary.append(node('strong','','Season 2 · Echoes of the Singing Sea'),node('small','','December 10 · 69 new Aniimo announced. Prepare your collection.'));summary.append(button('Season 2 field guide ›',()=>show('season')));body.insertBefore(summary,body.firstChild);
  }
  function atlas(){
   const s=snapshot(),all=atlasRows(s);body.replaceChildren();
@@ -90,8 +90,8 @@
   const kind=select('Location type',[['all','All sources'],...Object.entries(kindLabel)]);
   const status=select('Objective filter',[['all','All records'],['todo','Not completed / shortage'],['favorite','Favorites & wishlist'],['weather','Weather / time encounters'],['missing','Missing equipment']]);
   const filterGrid=node('div','pf-filter-grid');filterGrid.append(world,kind,status);controls.append(search,filterGrid);body.append(controls);
-  const links=node('div','pf-map-links');links.append(button('Breezy Plains Bloom map',()=>closeThen(()=>openBloomAtlas('plains'))),button('Whisperwake Isles Bloom map',()=>closeThen(()=>openBloomAtlas('isles'))));body.append(links);
-  const note=node('p','pf-muted','Search all recorded sources. Map links open existing location diagrams or community terrain maps; regional habitats are not exact spawn pins.');body.append(note);
+  const links=node('div','pf-map-links');links.append(button('Open terrain atlas ›',()=>closeThen(()=>openBloomAtlas('plains')),'btn pf-primary'));body.prepend(links);
+  const note=node('p','pf-muted','Search all recorded sources. Regional habitats are not exact spawn pins. The terrain atlas offers documented waypoint references.');body.append(note);
   const count=node('p','pf-count');count.setAttribute('aria-live','polite');const list=node('div','pf-list');body.append(count,list);
   let limit=40;
   function draw(reset=true){
@@ -103,12 +103,24 @@
   }
   search.addEventListener('input',()=>draw());for(const e of [world,kind,status])e.onchange=()=>draw();draw();
  }
- function show(tab){for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():journal()}
+ function seasonGuide(){
+  const season=globalThis.ANIIMO_SEASONS?.seasons?.find(x=>x.id==='season-2');body.replaceChildren();if(!season)return;
+  const hero=node('section','pf-season-hero');hero.append(node('small','','SEASON 2 · ANNOUNCED'),node('h3','',season.name),node('p','','December 10 · '+season.announcedCount+' new Aniimo announced'));body.append(hero);
+  const notice=node('p','pf-muted','Preview only. Dates are subject to change; check your game server. Announced forms will not affect collection totals until catalog data is verified.');body.append(notice);
+  body.append(node('h3','','Announced rewards'));
+  const fmt=v=>v?new Date(v+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'';
+  for(const e of season.entries){const n=node('article','pf-season-entry');n.append(node('strong','',e.name),node('small','',e.label),node('small','',e.start?fmt(e.start)+' – '+fmt(e.end):'Availability dates not announced'));if(e.regions?.length)n.append(node('small','',e.regions.join(' · ')));body.append(n)}
+  body.append(node('h3','','New areas'));
+  const regions=node('div','pf-season-regions');for(const r of season.regions||[]){const n=node('div','pf-season-entry');n.append(node('strong','',r.name),node('small','',r.aliases?.length?'Also announced as '+r.aliases.join(', ')+' · map pending verification':'Map and encounters pending verification'));regions.append(n)}body.append(regions);
+  const links=node('div','pf-season');for(const [key,label] of [['announcement','Official season announcement ↗'],['preview','Official update preview ↗'],['guide','Community release dates ↗']]){if(!season.sources?.[key])continue;const a=node('a','btn',label);a.href=season.sources[key];a.target='_blank';a.rel='noopener noreferrer';links.append(a)}body.append(links);
+  body.append(button('Export collection backup',()=>exportBackup(),'btn pf-primary'));
+ }
+ function show(tab){for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():tab==='season'?seasonGuide():journal()}
  window.openPathfinder=function(tab='journal'){
   if(document.getElementById('pathfinderDialog'))return;
   d=node('dialog','pf-dialog');d.id='pathfinderDialog';d.setAttribute('aria-labelledby','pfTitle');
   const h=node('header','pf-header'),copy=node('div');copy.append(node('small','','ANIIMO COMPANION · FIELD GUIDE'),node('h2','','Pathfinder’s Journal'));copy.lastChild.id='pfTitle';const close=button('×',()=>d.close());close.setAttribute('aria-label','Close Pathfinder');close.autofocus=true;h.append(copy,close);
-  const tabs=node('div','pf-tabs');for(const [id,label] of [['journal','My objectives'],['atlas','Exploration atlas']]){const b=button(label,()=>show(id));b.dataset.pfTab=id;tabs.append(b)}
+  const tabs=node('div','pf-tabs');for(const [id,label] of [['journal','Journal'],['atlas','Atlas'],['season','Season 2']]){const b=button(label,()=>show(id));b.dataset.pfTab=id;tabs.append(b)}
   body=node('div','pf-body');d.append(h,tabs,body);const opened=d;d.addEventListener('close',()=>opened.remove(),{once:true});document.body.append(d);show(tab);d.showModal();
  };
  window.pathfinderSnapshot=snapshot;window.pathfinderAtlasRows=()=>atlasRows(snapshot());

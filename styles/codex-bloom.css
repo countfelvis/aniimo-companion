@@ -63,3 +63,23 @@
 }
 .bloom-map-scene .bloom-atlas-pin{transform:translate(-50%,-50%) scale(var(--pin-scale,1))}
 .bloom-atlas-detail>a.btn{min-height:40px;display:grid;place-items:center;text-decoration:none;color:var(--green);font-size:13px}
+/* Map-first atlas: terrain is the primary surface, details are contextual. */
+#bloomAtlasDialog{width:min(1100px,96vw);max-height:94dvh;padding:12px;background:var(--panel);border-radius:18px}
+#bloomAtlasDialog header h2{color:var(--yellow)}
+#bloomAtlasDialog header small{color:var(--green);font-size:10px;letter-spacing:.11em;font-weight:700}
+.atlas-layout{display:grid;gap:12px;align-items:start}
+.atlas-map-shell{position:relative;min-width:0}.atlas-side{display:grid;gap:8px;min-width:0}
+#bloomAtlasDialog .bloom-atlas-plot{margin:0}
+#bloomAtlasDialog .bloom-map-controls{position:absolute;top:6px;right:6px;display:grid;grid-template-columns:38px;gap:5px;margin:0;z-index:4}
+#bloomAtlasDialog .bloom-map-controls .btn{background:#142c39ee;color:#e8f5ef;min-height:38px;padding:4px;font-size:11px;border:1px solid #839eaa;border-radius:8px}
+#bloomAtlasDialog .bloom-map-controls [data-map-zoom]{font-size:21px}
+#bloomAtlasDialog .bloom-atlas-caption{font-size:11px;margin:6px 0 0}
+#bloomAtlasDialog .bloom-atlas-detail{background:var(--panel2);padding:12px;border:1px solid var(--line);border-radius:13px}
+#bloomAtlasDialog .bloom-atlas-detail>strong{font:700 21px Georgia,serif;color:var(--yellow)}
+#bloomAtlasDialog .bloom-atlas-progress{margin:0}
+#bloomAtlasDialog .bloom-progress-track{margin:0}
+#bloomAtlasDialog .bloom-discovered{border-color:var(--green)}
+#bloomAtlasDialog .bloom-atlas-pin{width:23px;height:23px;font-size:13px}
+.atlas-directory{border-top:1px solid var(--line);padding-top:9px}.atlas-directory summary{font-weight:650;color:var(--green);cursor:pointer;padding:8px 0}.atlas-directory .bloom-atlas-list{max-height:290px;overflow:auto}
+@media(min-width:760px){.atlas-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr)}}
+@media(max-width:759px){#bloomAtlasDialog{width:100vw;max-width:100vw;max-height:96dvh;margin:auto 0 0;border-radius:18px 18px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom))}#bloomAtlasDialog .bloom-atlas-plot{aspect-ratio:1.2727}#bloomAtlasDialog .bloom-atlas-plot[data-world=isles]{aspect-ratio:1}}

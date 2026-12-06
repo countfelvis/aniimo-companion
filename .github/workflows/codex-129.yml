@@ -1,0 +1,44 @@
+name: Verify RC54.129 Season 2 readiness
+on:
+  push:
+    branches: [dev-codex-129]
+    paths: ['.github/workflows/codex-129.yml','scripts/prepare-codex-129.py','scripts/test-codex-129.py','scripts/audit-catalog.cjs','scripts/pathfinder.js','scripts/bloom-atlas.js','styles/pathfinder.css','styles/codex-bloom.css','data/seasons.js']
+permissions:
+  contents: write
+jobs:
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/prepare-codex-129.py
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: ANIIMO_TEST_ENGINE=${{ matrix.engine }} python scripts/test-codex-129.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-${{ matrix.engine }}
+          path: /tmp/aniimo-visual-129/
+  build:
+    needs: visual
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: python scripts/prepare-codex-129.py
+      - run: node scripts/audit-catalog.cjs c1218af27e4fe4fd43f170e7a259973999cb134c
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "RC54.129 Season 2 field guide, map-first atlas and catalog release gate"
+          git push origin HEAD:dev-codex-129
