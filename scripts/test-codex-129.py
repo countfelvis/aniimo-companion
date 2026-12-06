@@ -1,4 +1,6 @@
 from pathlib import Path
+from PIL import Image
+from io import BytesIO
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 import os,threading
@@ -76,6 +78,13 @@ with sync_playwright() as p:
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-atlas-pin').count()==9
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.webp')
+ page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")
+ page.wait_for_timeout(500)
+ assert d.locator('.bloom-map-scene img').is_visible()
+ assert d.locator('.bloom-map-scene').evaluate("(e)=>getComputedStyle(e).backgroundImage.includes('webp')")
+ terrain=Image.open(BytesIO(d.locator('.bloom-atlas-plot').screenshot(animations='disabled'))).convert('RGB')
+ green=sum(1 for r,g,b in terrain.getdata() if g>r+12 and g>b+12)
+ assert green>terrain.width*terrain.height*.012,('Terrain is not visibly painted',green,terrain.size)
  page.screenshot(path=str(out/f'{engine.name}-atlas.png'),timeout=120000,animations='disabled')
  d.locator('header button').click()
  assert page.locator('.layout-toolbar [data-open-batch-scan]').count()==1

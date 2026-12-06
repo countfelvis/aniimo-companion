@@ -83,3 +83,8 @@
 .atlas-directory{border-top:1px solid var(--line);padding-top:9px}.atlas-directory summary{font-weight:650;color:var(--green);cursor:pointer;padding:8px 0}.atlas-directory .bloom-atlas-list{max-height:290px;overflow:auto}
 @media(min-width:760px){.atlas-layout{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr)}}
 @media(max-width:759px){#bloomAtlasDialog{width:100vw;max-width:100vw;max-height:96dvh;margin:auto 0 0;border-radius:18px 18px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom))}#bloomAtlasDialog .bloom-atlas-plot{aspect-ratio:1.2727}#bloomAtlasDialog .bloom-atlas-plot[data-world=isles]{aspect-ratio:1}}
+#bloomAtlasDialog .bloom-map-scene{background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+#bloomAtlasDialog .bloom-map-scene>img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;visibility:visible!important;opacity:1!important;z-index:0;transform:none!important}
+#bloomAtlasDialog .bloom-map-scene .bloom-atlas-pin{z-index:1}
+#bloomAtlasDialog .bloom-map-scene .bloom-atlas-pin[aria-pressed=true]{z-index:3}
+#bloomAtlasDialog .bloom-map-controls :is([data-map-fit],[data-map-center]){font-size:21px}

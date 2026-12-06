@@ -1,7 +1,7 @@
 name: Verify RC54.129 Season 2 readiness
 on:
   push:
-    branches: [dev-codex-129]
+    branches: [dev-codex-129-final]
     paths: ['.github/workflows/codex-129.yml','scripts/prepare-codex-129.py','scripts/test-codex-129.py','scripts/audit-catalog.cjs','scripts/pathfinder.js','scripts/bloom-atlas.js','styles/pathfinder.css','styles/codex-bloom.css','data/seasons.js']
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/prepare-codex-129.py
-      - run: pip install playwright==1.51.0
+      - run: pip install playwright==1.51.0 pillow
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: ANIIMO_TEST_ENGINE=${{ matrix.engine }} python scripts/test-codex-129.py
       - uses: actions/upload-artifact@v4
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - run: python scripts/prepare-codex-129.py
       - run: node scripts/audit-catalog.cjs c1218af27e4fe4fd43f170e7a259973999cb134c
       - run: |
@@ -41,4 +41,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html sw.js
           git commit -m "RC54.129 Season 2 field guide, map-first atlas and catalog release gate"
-          git push origin HEAD:dev-codex-129
+          git push origin HEAD:dev-codex-129-final
