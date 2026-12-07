@@ -6,7 +6,7 @@
  const matches=(text,word)=>word&&(' '+text+' ').includes(' '+word+' ');
  const eligible=()=>data.creatures.filter(c=>speciesRules(c).buildEligible!==false&&!isIrisForm(c.name));
  function identify(text,list=eligible()){
-  const t=norm(String(text||'').replace(/\b(?:sparkling\s+(?:type\s*)?|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s+)?(?:type\s*)?)(?:VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi,''));if(!t)return {target:'',candidates:[]};
+  const t=norm(String(text||'').replace(/\b(?:sparkling\s*(?:type\s*)?[:·-]?\s*|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s*)?(?:type\s*)?[:·-]?\s*)(?:VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi,''));if(!t)return {target:'',candidates:[]};
   let found=list.filter(c=>matches(t,norm(formFor(c.name)?.species||c.name)));
   // A nickname must never override conflicting canonical species evidence.
   const nick=list.filter(c=>c.customName&&matches(t,norm(c.customName)));
@@ -25,7 +25,7 @@
   if(!c)return '';
   const raw=String(text||'').normalize('NFKC'), options=appearanceOptionsFor(c);
   const found=new Set();
-  for(const m of raw.matchAll(/\b(?:sparkling\s+(?:type\s*)?|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s+)?(?:type\s*)?)(VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi)){
+  for(const m of raw.matchAll(/\b(?:sparkling\s*(?:type\s*)?[:·-]?\s*|(?:active|current|equipped)\s+(?:appearance|look)\s*[:·-]?\s*(?:sparkling\s*)?(?:type\s*)?[:·-]?\s*)(VIII|VII|III|VI|IV|IX|II|X|V|I|10|[1-9]|Dazzling|Shadow|Umbral|Default|Basic)\b/gi)){
    const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
    const token=m[1],v=/^\d+$/.test(token)?roman[Number(token)]:/^(default|basic)$/i.test(token)?'Basic':/^(dazzling|shadow|umbral)$/i.test(token)?token[0].toUpperCase()+token.slice(1).toLowerCase():token.toUpperCase();
    if(options.includes(v))found.add(v);
