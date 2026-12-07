@@ -7,7 +7,6 @@
  const eligible=c=>!isAlpha(c)&&!hiddenStarter(c)&&!hiddenNova(c);
  const wish=c=>!!(c.favorite||plannerWish.has(c.name));
  const bloomKey=p=>p.world+':'+p.name;
- function progress(){try{return new Set(validateExtras34({'bloom-progress-v1':JSON.parse(localStorage.getItem(SAVE_KEY+'::bloom-progress-v1')||'[]')})['bloom-progress-v1'])}catch{return new Set()}}
  function inventoryNeeds(){
   const groups=new Map();
   for(const c of data.creatures){if(!eligible(c)||!c.caught||!c.ideal||isIrisForm(c.name)||hasBinding(c,c.ideal))continue;
@@ -15,8 +14,8 @@
   return [...groups.values()].map(r=>({...r,short:Math.max(0,r.creatures.length-r.available)})).sort((a,b)=>b.short-a.short||a.item.localeCompare(b.item));
  }
  function snapshot(){
-  const done=progress(),blooms=Object.values(window.bloomAtlasEntries||{}).flat(),creatures=data.creatures.filter(eligible),prism=creatures.filter(c=>formFor(c.name)?.prismana),needs=inventoryNeeds(),profiles=creatures.filter(c=>c.caught).map(c=>({c,pending:profileChecklist(c).filter(t=>!t.done)})).filter(r=>r.pending.length);
-  return {done,blooms,creatures,prism,needs,profiles};
+  const blooms=Object.values(window.bloomAtlasEntries||{}).flat(),creatures=data.creatures.filter(eligible),prism=creatures.filter(c=>formFor(c.name)?.prismana),needs=inventoryNeeds(),profiles=creatures.filter(c=>c.caught).map(c=>({c,pending:profileChecklist(c).filter(t=>!t.done)})).filter(r=>r.pending.length);
+  return {done:new Set(blooms.map(bloomKey)),blooms,creatures,prism,needs,profiles};
  }
  function atlasRows(s){
   const rows=[];
@@ -44,7 +43,7 @@
  }
  const kindLabel={bloom:'Bloom waypoint',wild:'Wild encounter',hunt:'Prismana hunt',alpha:'Alpha boss',gear:'Equipment'};
  const kindIcon={bloom:'✦',wild:'⌖',hunt:'◇',alpha:'⚔',gear:'◆',profile:'✓'};
- const statusText=r=>r.kind==='bloom'?(r.done?'Activated':'Undiscovered'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
+ const statusText=r=>r.kind==='bloom'?(r.detail.startsWith('Entrance only')?'Entrance':'Map reference'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
  let d,body;
  const closeThen=fn=>{d.close();fn()};
  function row(r,desc=r.detail){
@@ -55,13 +54,11 @@
  function metric(value,label){const n=node('div','pf-metric');n.append(node('strong','',value),node('span','',label));return n}
  function journal(){
   const s=snapshot(),all=atlasRows(s);body.replaceChildren();
-  const metrics=node('div','pf-metrics');metrics.append(metric(s.prism.filter(c=>c.caught).length+'/'+s.prism.length,'Prismana caught'),metric(s.blooms.filter(p=>s.done.has(bloomKey(p))).length+'/'+s.blooms.length,'Waypoints tracked'),metric(s.needs.reduce((n,r)=>n+r.short,0),'Gear copies needed'));body.append(metrics);
-  const intro=node('p','pf-muted','Your next steps are based on your recorded collection, not predicted game progress.');body.append(intro);
+  const metrics=node('div','pf-metrics');metrics.append(metric(s.prism.filter(c=>c.caught).length+'/'+s.prism.length,'Prismana caught'),metric(s.needs.reduce((n,r)=>n+r.short,0),'Gear copies needed'));body.append(metrics);
+  const intro=node('p','pf-muted','Explore known locations and find available encounters. Collection objectives use your recorded data.');body.append(intro);
   const heading=node('h3','','Recommended objectives');body.append(heading);
   const candidates=[];
   const activeHunts=all.filter(r=>r.kind==='hunt'&&!r.done&&['permanent','active'].includes(r.status)).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.title.localeCompare(b.title));
-  const bloom=all.filter(r=>r.kind==='bloom'&&!r.done).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.title.localeCompare(b.title))[0];
-  if(bloom)candidates.push({...bloom,title:'Discover '+bloom.title});
   if(activeHunts[0])candidates.push({...activeHunts[0],title:'Hunt '+activeHunts[0].title});
   const gear=all.filter(r=>r.kind==='gear'&&r.missing>0).sort((a,b)=>b.missing-a.missing)[0];if(gear)candidates.push({...gear,title:'Obtain '+gear.title});
   const bind=s.needs.find(r=>r.short===0);if(bind){const gearRow=all.find(r=>r.id==='e:'+bind.item);if(gearRow)candidates.push({...gearRow,title:'Review '+gearRow.title+' bindings'})}
@@ -119,7 +116,7 @@
  window.openPathfinder=function(tab='journal'){
   if(document.getElementById('pathfinderDialog'))return;
   d=node('dialog','pf-dialog');d.id='pathfinderDialog';d.setAttribute('aria-labelledby','pfTitle');
-  const h=node('header','pf-header'),copy=node('div');copy.append(node('small','','ANIIMO COMPANION · FIELD GUIDE'),node('h2','','Pathfinder’s Journal'));copy.lastChild.id='pfTitle';const close=button('×',()=>d.close());close.setAttribute('aria-label','Close Pathfinder');close.autofocus=true;h.append(copy,close);
+  const h=node('header','pf-header'),copy=node('div');copy.append(node('small','','ANIIMO COMPANION · FIELD GUIDE'),node('h2','','Pathfinder'));copy.lastChild.id='pfTitle';const close=button('×',()=>d.close());close.setAttribute('aria-label','Close Pathfinder');close.autofocus=true;h.append(copy,close);
   const tabs=node('div','pf-tabs');for(const [id,label] of [['journal','Journal'],['atlas','Atlas'],['season','Season 2']]){const b=button(label,()=>show(id));b.dataset.pfTab=id;tabs.append(b)}
   body=node('div','pf-body');d.append(h,tabs,body);const opened=d;d.addEventListener('close',()=>opened.remove(),{once:true});document.body.append(d);show(tab);d.showModal();
  };

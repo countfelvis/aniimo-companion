@@ -22,6 +22,11 @@ with sync_playwright() as p:
  page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
  page.evaluate("window.exploreWithoutSetup?.();closeDialog()")
  assert page.evaluate("""()=>{const first=portableSnapshot36();checkPortableSchema36(first);const absent=first.creatures.at(-1);const older=structuredClone(first);older.creatures.pop();const restored=prepareBackup(older);return restored.next.creatures.length===first.creatures.length&&restored.next.creatures.some(c=>c.name===absent.name&&c.caught===absent.caught)&&!data.creatures.some(c=>['Tempestra','Malevsera','Conchkid','Frostwingel'].includes(c.name))}""")
+ page.evaluate("openPathfinder('journal')")
+ journal=page.locator('#pathfinderDialog')
+ assert 'Waypoints tracked' not in journal.inner_text() and 'Discover ' not in journal.inner_text()
+ journal.locator('.pf-header button').click()
+ page.wait_for_function("!document.getElementById('pathfinderDialog')")
  page.evaluate("openPathfinder('season')")
  d=page.locator('#pathfinderDialog')
  assert d.locator('.pf-season-entry').count()==16
@@ -63,7 +68,8 @@ with sync_playwright() as p:
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==2
- assert d.locator('[data-bloom-progress]').text_content()=='0 / 27 Blooms activated'
+ assert d.locator('[data-bloom-progress], [data-bloom-unvisited], .bloom-discovered').count()==0
+ assert d.locator('.bloom-atlas-pin').count()==2
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.jpg')
  page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")
@@ -74,8 +80,7 @@ with sync_playwright() as p:
  assert 'scale(1.4)' in d.locator('.bloom-map-scene').get_attribute('style')
  d.locator('[data-map-fit]').click()
  assert 'scale(1)' in d.locator('.bloom-map-scene').get_attribute('style')
- d.locator('.bloom-discovered').click()
- assert d.locator('[data-bloom-progress]').text_content()=='1 / 27 Blooms activated'
+ assert d.locator('.bloom-discovered').count()==0
  assert d.locator('.bloom-atlas-detail > a').first.get_attribute('href').endswith('idyll-bloom-beast-fang-ridge-01fe46b4b551/')
  d.locator('[data-bloom-world=isles]').click()
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")

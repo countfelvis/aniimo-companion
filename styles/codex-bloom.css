@@ -92,3 +92,11 @@
 /* Preserve explicit plot sizing without overriding map-first mobile layout. */
 #bloomAtlasDialog .bloom-atlas-plot{display:block;width:100%;height:auto;box-sizing:border-box;flex:none;min-width:0}
 #bloomAtlasDialog .bloom-map-scene{display:block;position:absolute;inset:0;width:auto;height:auto;will-change:auto}
+
+/* Map-first navigation, no player discovery bookkeeping. */
+#bloomAtlasDialog .bloom-atlas-pin{background:#142a36;color:#b3efda;border-color:#a5e0cc}
+#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]{border-color:#e8ce91;color:#e8ce91;outline:2px solid #e8ce91}
+#bloomAtlasDialog .bloom-atlas-caption{font-size:12px;line-height:1.45}
+#bloomAtlasDialog .bloom-map-controls .btn{min-height:44px;min-width:44px}
+#bloomAtlasDialog .bloom-map-controls{grid-template-columns:44px}
+#pathfinderDialog .pf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
