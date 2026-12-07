@@ -1,7 +1,7 @@
 name: Verify development candidate
 on:
   push:
-    branches: [dev-atlas-simplification-130]
+    branches: ['dev-*']
 permissions:
   contents: read
 jobs:
@@ -34,4 +34,5 @@ jobs:
         with:
           fetch-depth: 0
       - run: python scripts/prepare-codex-129.py
+      - run: node --check scripts/batch-scanner.js
       - run: node scripts/audit-catalog.cjs c1218af27e4fe4fd43f170e7a259973999cb134c
