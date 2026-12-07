@@ -88,3 +88,7 @@
 #bloomAtlasDialog .bloom-map-scene .bloom-atlas-pin{z-index:1}
 #bloomAtlasDialog .bloom-map-scene .bloom-atlas-pin[aria-pressed=true]{z-index:3}
 #bloomAtlasDialog .bloom-map-controls :is([data-map-fit],[data-map-center]){font-size:21px}
+
+/* Preserve explicit plot sizing without overriding map-first mobile layout. */
+#bloomAtlasDialog .bloom-atlas-plot{display:block;width:100%;height:auto;box-sizing:border-box;flex:none;min-width:0}
+#bloomAtlasDialog .bloom-map-scene{display:block;position:absolute;inset:0;width:auto;height:auto;will-change:auto}

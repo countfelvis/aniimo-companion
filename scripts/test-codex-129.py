@@ -66,6 +66,9 @@ with sync_playwright() as p:
  assert d.locator('[data-bloom-progress]').text_content()=='0 / 27 Blooms activated'
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.jpg')
+ page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")
+ terrain=Image.open(BytesIO(d.locator('.bloom-atlas-plot').screenshot(animations='disabled'))).convert('RGB')
+ assert len(set(terrain.resize((64,64)).getdata()))>100, 'Plains terrain lacks rendered color variation'
  d.locator('[data-map-fit]').click()
  d.locator('[data-map-zoom=\"1\"]').click()
  assert 'scale(1.4)' in d.locator('.bloom-map-scene').get_attribute('style')

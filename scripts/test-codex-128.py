@@ -54,6 +54,21 @@ with sync_playwright() as p:
  assert d.locator('[data-bloom-progress]').text_content()=='0 / 27 Blooms activated'
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.jpg')
+ def assert_terrain_visible():
+  image=d.locator('.bloom-map-scene img')
+  image.scroll_into_view_if_needed()
+  page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+  metrics=image.evaluate("""e=>{const r=e.getBoundingClientRect(),p=e.closest('.bloom-atlas-plot').getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,plotWidth:p.width,plotHeight:p.height,opacity:s.opacity,visibility:s.visibility,display:s.display,naturalWidth:e.naturalWidth}}""")
+  assert metrics['naturalWidth']>0 and metrics['width']>=metrics['plotWidth']-4 and metrics['height']>=metrics['plotHeight']-4,metrics
+  assert metrics['opacity']=='1' and metrics['visibility']=='visible' and metrics['display']!='none',metrics
+  assert image.is_visible(),metrics
+  import io
+  from PIL import Image
+  pixels=Image.open(io.BytesIO(d.locator('.bloom-atlas-plot').screenshot())).convert('RGB')
+  sample=pixels.crop((int(pixels.width*.1),int(pixels.height*.1),int(pixels.width*.9),int(pixels.height*.9))).resize((64,64))
+  assert len(set(sample.getdata()))>100, 'Terrain screenshot lacks expected color variation'
+ assert_terrain_visible()
+
  d.locator('[data-map-zoom=\"1\"]').click()
  assert 'scale(1.4)' in d.locator('.bloom-map-scene').get_attribute('style')
  d.locator('[data-map-fit]').click()
@@ -65,6 +80,7 @@ with sync_playwright() as p:
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-atlas-pin').count()==9
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.webp')
+ assert_terrain_visible()
  page.screenshot(path=str(out/f'{engine.name}-atlas.png'),timeout=120000,animations='disabled')
  d.locator('header button').click()
  assert page.locator('.layout-toolbar [data-open-batch-scan]').count()==1
