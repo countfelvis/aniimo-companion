@@ -11,18 +11,20 @@ globalThis.ANIIMO_SEASONS = {
         {
           "id": "frostwingel",
           "name": "Frostwingel",
-          "label": "Prismana \u00b7 Companion Handbook",
+          "label": "Prismana · Companion Handbook",
           "status": "announced",
           "start": "2026-12-10",
-          "end": "2027-01-20"
+          "end": "2027-01-20",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "malevsera-prismana",
           "name": "Malevsera",
-          "label": "Prismana \u00b7 Season Achievement",
+          "label": "Prismana · Season Achievement",
           "status": "announced",
           "start": "2026-12-10",
-          "end": "2027-01-20"
+          "end": "2027-01-20",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "conchkid",
@@ -30,7 +32,8 @@ globalThis.ANIIMO_SEASONS = {
           "label": "Starfrost Wishes",
           "status": "announced",
           "start": "2026-12-18",
-          "end": "2027-01-20"
+          "end": "2027-01-20",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "tempestra",
@@ -38,79 +41,88 @@ globalThis.ANIIMO_SEASONS = {
           "label": "Legendary Journey",
           "status": "announced",
           "start": "2026-12-18",
-          "end": "2027-03-03"
+          "end": "2027-03-03",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "squashel-prismana",
           "name": "Squashel",
-          "label": "Prismana \u00b7 Nurture ecosystem",
-          "status": "announced"
+          "label": "Prismana · Nurture ecosystem",
+          "status": "announced",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "eklue-prismana",
           "name": "Eklue",
-          "label": "Prismana \u00b7 Nurture ecosystem",
-          "status": "announced"
+          "label": "Prismana · Nurture ecosystem",
+          "status": "announced",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "wavwal-prismana",
           "name": "Wavwal",
-          "label": "Prismana \u00b7 Nurture ecosystem",
-          "status": "announced"
+          "label": "Prismana · Nurture ecosystem",
+          "status": "announced",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "streap-prismana",
           "name": "Streap",
-          "label": "Prismana \u00b7 Nurture ecosystem",
-          "status": "announced"
+          "label": "Prismana · Nurture ecosystem",
+          "status": "announced",
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "scrubbit-prismana",
           "name": "Scrubbit",
-          "label": "Prismana \u00b7 Vein Abundance",
+          "label": "Prismana · Vein Abundance",
           "status": "announced",
           "start": "2026-12-14",
           "end": "2026-12-20",
           "regions": [
             "Rosy Mirelands",
             "Nimbus Fields"
-          ]
+          ],
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "jartillary-prismana",
           "name": "Jartillary",
-          "label": "Prismana \u00b7 Vein Abundance",
+          "label": "Prismana · Vein Abundance",
           "status": "announced",
           "start": "2026-12-21",
           "end": "2026-12-27",
           "regions": [
             "Tidehaze Isle",
             "Zephyrus Landbridge"
-          ]
+          ],
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "stashix-prismana",
           "name": "Stashix",
-          "label": "Prismana \u00b7 Vein Abundance",
+          "label": "Prismana · Vein Abundance",
           "status": "announced",
           "start": "2026-12-28",
           "end": "2027-01-03",
           "regions": [
             "Sunset Shoals",
             "The Argent Strait"
-          ]
+          ],
+          "collectionEligibility": "pending-verification"
         },
         {
           "id": "stromp-prismana",
           "name": "Stromp",
-          "label": "Prismana \u00b7 Vein Abundance",
+          "label": "Prismana · Vein Abundance",
           "status": "announced",
           "start": "2027-01-04",
           "end": "2027-01-10",
           "regions": [
             "Frostbound Reaches",
             "Beast Fang Ridge"
-          ]
+          ],
+          "collectionEligibility": "pending-verification"
         }
       ],
       "sources": {
@@ -146,7 +158,12 @@ globalThis.ANIIMO_SEASONS = {
             "Rimefrost Reach"
           ]
         }
-      ]
+      ],
+      "collectionPolicy": {
+        "eligibleStage": "nova",
+        "exceptions": "existing explicitly supported exceptions only",
+        "requireReleasedVerification": true
+      }
     }
   ]
 };
