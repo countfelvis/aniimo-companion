@@ -65,6 +65,7 @@ with sync_playwright() as p:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
+ page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==2
@@ -95,6 +96,7 @@ with sync_playwright() as p:
  assert green>terrain.width*terrain.height*.012,('Terrain is not visibly painted',green,terrain.size)
  page.screenshot(path=str(out/f'{engine.name}-atlas.png'),timeout=120000,animations='disabled')
  d.locator('header button').click()
+ assert page.evaluate("localStorage.getItem(SAVE_KEY+'::bloom-progress-v1')")=='["plains:Beast Fang Ridge"]'
  assert page.locator('.layout-toolbar [data-open-batch-scan]').count()==1
  assert page.locator('.layout-toolbar [data-open-pathfinder]').count()==0
  assert page.locator('.layout-toolbar .signature-explore').count()==1
