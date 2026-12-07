@@ -63,3 +63,11 @@
 }
 .bloom-map-scene .bloom-atlas-pin{transform:translate(-50%,-50%) scale(var(--pin-scale,1))}
 .bloom-atlas-detail>a.btn{min-height:40px;display:grid;place-items:center;text-decoration:none;color:var(--green);font-size:13px}
+
+/* Explicit terrain layout: avoid percentage-height resolution against an auto-height dialog on WebKit. */
+#bloomAtlasDialog .bloom-atlas-plot{display:block;width:100%;height:auto;box-sizing:border-box;flex:none;min-width:0}
+#bloomAtlasDialog .bloom-map-scene{display:block;position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;will-change:auto}
+#bloomAtlasDialog .bloom-map-scene>img{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;opacity:1!important;visibility:visible!important;z-index:0;pointer-events:none}
+#bloomAtlasDialog .bloom-map-scene>.bloom-atlas-pin{z-index:1}
+#bloomAtlasDialog .bloom-map-scene>.bloom-atlas-pin[aria-pressed=true]{z-index:3}
+@media(max-width:749px){#bloomAtlasDialog{width:calc(100vw - 20px);max-width:none;padding:12px}#bloomAtlasDialog .bloom-atlas-plot{min-height:220px}#bloomAtlasDialog .bloom-map-controls .btn{min-height:44px}#bloomAtlasDialog .bloom-atlas-caption{line-height:1.5}}
