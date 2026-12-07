@@ -43,39 +43,76 @@ globalThis.ANIIMO_SEASONS = {
         {
           "id": "squashel-prismana",
           "name": "Squashel",
-          "label": "Prismana · Whisperwake Isles",
+          "label": "Prismana · Nurture in Whisperwake Isles",
           "status": "announced"
         },
         {
           "id": "eklue-prismana",
           "name": "Eklue",
-          "label": "Prismana · Whisperwake Isles",
+          "label": "Prismana · Nurture in Whisperwake Isles",
           "status": "announced"
         },
         {
-          "id": "wawwal-prismana",
-          "name": "Wawwal",
-          "label": "Prismana · Whisperwake Isles",
+          "id": "wavwal-prismana",
+          "name": "Wavwal",
+          "label": "Prismana · Nurture in Whisperwake Isles",
           "status": "announced"
         },
         {
           "id": "streap-prismana",
           "name": "Streap",
-          "label": "Prismana · Whisperwake Isles",
+          "label": "Prismana · Nurture in Whisperwake Isles",
+          "status": "announced"
+        },
+        {
+          "id": "scrubbit-prismana",
+          "name": "Scrubbit",
+          "label": "Prismana · Vein Abundance",
+          "status": "announced",
+          "startDate": "2026-12-14",
+          "endDate": "2026-12-20"
+        },
+        {
+          "id": "jartillary-prismana",
+          "name": "Jartillary",
+          "label": "Prismana · Vein Abundance",
+          "status": "announced",
+          "startDate": "2026-12-21",
+          "endDate": "2026-12-27"
+        },
+        {
+          "id": "stashix-prismana",
+          "name": "Stashix",
+          "label": "Prismana · Vein Abundance",
+          "status": "announced",
+          "startDate": "2026-12-28",
+          "endDate": "2027-01-03"
+        },
+        {
+          "id": "stromp-prismana",
+          "name": "Stromp",
+          "label": "Prismana · Vein Abundance",
           "status": "announced"
         }
       ],
       "sources": [
         "https://www.aniimo.com/newslist/detail/100342",
         "https://www.aniimo.com/",
-        "https://aniimogames.wiki/events/aniimo-season-echoes-of-the-singing-sea-2026-12-10/"
+        "https://aniimogames.wiki/events/aniimo-season-echoes-of-the-singing-sea-2026-12-10/",
+        "https://aniimoguide.com/news/aniimo-season-2-new-aniimo-list",
+        "https://www.aniimopocket.com/patch-notes/2026-12-10/"
       ],
       "regions": [
         "Sunset Shoals",
         "Tidehaze Isle",
         "Icewind Coast",
-        "Rimefrost Reach"
-      ]
+        "Frostbound Reaches"
+      ],
+      "regionAliases": {
+        "Frostbound Reaches": [
+          "Rimefrost Reach"
+        ]
+      }
     }
   ]
 };
