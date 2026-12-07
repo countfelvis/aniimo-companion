@@ -2,6 +2,8 @@ name: Verify Atlas simplification
 on:
   push:
     branches: [dev-atlas-simplification-130]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
