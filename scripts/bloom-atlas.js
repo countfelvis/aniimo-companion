@@ -36,9 +36,11 @@
   function position(p){return p.world==='isles'?[p.x,p.z]:[.0337043054*p.x+68.9722582,92.7995174-.0426633281*p.z]}
   q('[data-map-fit]').onclick=fit;q('[data-map-center]').onclick=()=>{if(!selected)return;const [x,y]=position(selected);scale=Math.max(scale,2.5);dx=(50-x)/100*plot.clientWidth*scale;dy=(50-y)/100*plot.clientHeight*scale;clamp()};
   for(const b of d.querySelectorAll('[data-map-zoom]'))b.onclick=()=>zoom(scale*(b.dataset.mapZoom==='1'?1.4:1/1.4));
-  plot.addEventListener('pointerdown',e=>{if(!pointers.size)moved=false;pointers.set(e.pointerId,[e.clientX,e.clientY]);});
-  plot.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),other=[...pointers.entries()].find(([id])=>id!==e.pointerId);const deltaX=e.clientX-old[0],deltaY=e.clientY-old[1];if(Math.abs(deltaX)+Math.abs(deltaY)>2)moved=true;if(other){const a=other[1],before=Math.hypot(old[0]-a[0],old[1]-a[1]),after=Math.hypot(e.clientX-a[0],e.clientY-a[1]);if(before>0)zoom(scale*after/before);}else if(scale>1){dx+=deltaX;dy+=deltaY;clamp()}pointers.set(e.pointerId,[e.clientX,e.clientY]);});
-  for(const event of ['pointerup','pointercancel','pointerleave'])plot.addEventListener(event,e=>pointers.delete(e.pointerId));
+  plot.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(!pointers.size)moved=false;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size>1)moved=true;});
+  plot.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),other=[...pointers.entries()].find(([id])=>id!==e.pointerId);const deltaX=e.clientX-old[0],deltaY=e.clientY-old[1];if(Math.abs(deltaX)+Math.abs(deltaY)>2)moved=true;if(moved&&e.isTrusted&&!plot.hasPointerCapture(e.pointerId)){try{plot.setPointerCapture(e.pointerId)}catch{}}
+   if(other){const a=other[1],before=Math.hypot(old[0]-a[0],old[1]-a[1]),after=Math.hypot(e.clientX-a[0],e.clientY-a[1]);if(before>0){const rect=plot.getBoundingClientRect(),cx=(old[0]+a[0])/2-rect.left-rect.width/2,cy=(old[1]+a[1])/2-rect.top-rect.height/2,next=Math.max(1,Math.min(5,scale*after/before)),ratio=next/scale;dx=cx+deltaX/2-(cx-dx)*ratio;dy=cy+deltaY/2-(cy-dy)*ratio;scale=next;clamp()}}else if(scale>1){dx+=deltaX;dy+=deltaY;clamp()}pointers.set(e.pointerId,[e.clientX,e.clientY]);});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])plot.addEventListener(event,e=>pointers.delete(e.pointerId));
+  plot.addEventListener('pointerleave',e=>{if(!plot.hasPointerCapture(e.pointerId))pointers.delete(e.pointerId)});
   plot.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
   input.value=region||'';let initialRegion=normalize(region);directory.open=Boolean(region);
   const coords=p=>p.world==='isles'?p.x.toFixed(2)+'% across · '+p.z.toFixed(2)+'% down':p.x+', '+p.z;

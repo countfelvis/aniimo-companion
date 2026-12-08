@@ -11,3 +11,5 @@ December 7 composition candidate: elemental face shading, inset frame detail, co
 December 8: candidate regression traced to initial region being discarded from search and terrain fallback background being cleared unconditionally. Restore initial region filtering and directory visibility; retain same-source terrain background with existing error fallback. Existing two-location and terrain pixel tests unchanged. Await browser gate.
 
 December 8 release gate: live dev composition/Atlas deployed; add scanner appearance ambiguity and draft independence assertions to both browser engines. Beta remains gated on verification. Official announcement still dates Season 2 to December 10; no released catalogue data added.
+
+December 8 Atlas gesture candidate: anchor pinch to moving midpoint, capture active drag pointers, retain pin tap behavior; add browser regression. No coordinate or save changes. Await Chromium/WebKit gate before main promotion.

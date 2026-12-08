@@ -83,6 +83,9 @@ with sync_playwright() as p:
  assert 'scale(1.4)' in d.locator('.bloom-map-scene').get_attribute('style')
  d.locator('[data-map-fit]').click()
  assert 'scale(1)' in d.locator('.bloom-map-scene').get_attribute('style')
+ # Off-center pinch should translate the terrain as well as scale it.
+ assert page.evaluate("""()=>{const p=document.querySelector('.bloom-atlas-plot'),r=p.getBoundingClientRect(),x=r.left+r.width*.7,y=r.top+r.height*.6;const emit=(type,id,a,b)=>p.dispatchEvent(new PointerEvent(type,{pointerId:id,clientX:a,clientY:b,button:0,pointerType:'touch',bubbles:true}));emit('pointerdown',1,x-20,y);emit('pointerdown',2,x+20,y);emit('pointermove',2,x+60,y);const m=new DOMMatrix(getComputedStyle(p.querySelector('.bloom-map-scene')).transform);emit('pointerup',1,x-20,y);emit('pointerup',2,x+60,y);return m.a>1.9&&m.e<0&&m.f<0}"""), 'Pinch must anchor at gesture midpoint'
+ d.locator('[data-map-fit]').click()
  assert d.locator('.bloom-discovered').count()==0
  assert d.locator('.bloom-atlas-detail > a').first.get_attribute('href').endswith('idyll-bloom-beast-fang-ridge-01fe46b4b551/')
  d.locator('[data-bloom-world=isles]').click()
