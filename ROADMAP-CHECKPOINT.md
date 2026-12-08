@@ -9,3 +9,5 @@ Gate: candidate Chromium/WebKit screenshot and interaction tests, catalogue audi
 December 7 composition candidate: elemental face shading, inset frame detail, compact mobile headers, acquisition surface hierarchy and smaller unselected Atlas pins. No data or coordinate changes. Browser verification required before promotion; location accuracy and gesture improvements remain open.
 
 December 8: candidate regression traced to initial region being discarded from search and terrain fallback background being cleared unconditionally. Restore initial region filtering and directory visibility; retain same-source terrain background with existing error fallback. Existing two-location and terrain pixel tests unchanged. Await browser gate.
+
+December 8 release gate: live dev composition/Atlas deployed; add scanner appearance ambiguity and draft independence assertions to both browser engines. Beta remains gated on verification. Official announcement still dates Season 2 to December 10; no released catalogue data added.
