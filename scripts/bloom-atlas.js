@@ -26,7 +26,7 @@
   const searchLabel=d.querySelector('label'),controls=d.querySelector('.bloom-map-controls'),map=d.querySelector('.bloom-atlas-plot'),caption=d.querySelector('.bloom-atlas-caption'),panel=d.querySelector('.bloom-atlas-detail'),rows=d.querySelector('.bloom-atlas-list');
   const mapShell=document.createElement('section');mapShell.className='atlas-map-shell';map.before(mapShell);mapShell.append(map,controls,caption);
   const sidebar=document.createElement('section');sidebar.className='atlas-side';mapShell.after(sidebar);sidebar.append(panel);
-  const directory=document.createElement('details');directory.className='atlas-directory';directory.open=!!region;directory.innerHTML='<summary>Browse and search Blooms</summary>';directory.append(searchLabel,rows);sidebar.append(directory);
+  const directory=document.createElement('details');directory.className='atlas-directory';directory.open=false;directory.innerHTML='<summary>All Bloom locations</summary>';directory.append(rows);sidebar.append(directory);mapShell.before(searchLabel);searchLabel.className='atlas-search';
   const layout=document.createElement('div');layout.className='atlas-layout';mapShell.before(layout);layout.append(mapShell,sidebar);
   const q=s=>d.querySelector(s),input=q('input[type=search]'),plot=q('.bloom-atlas-plot'),detail=q('.bloom-atlas-detail'),list=q('.bloom-atlas-list');let selected=null;const scene=q('.bloom-map-scene');let scale=1,dx=0,dy=0;const pointers=new Map();let moved=false;
   function paint(){scene.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';scene.style.setProperty('--pin-scale',1/scale)}
@@ -40,17 +40,17 @@
   plot.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),other=[...pointers.entries()].find(([id])=>id!==e.pointerId);const deltaX=e.clientX-old[0],deltaY=e.clientY-old[1];if(Math.abs(deltaX)+Math.abs(deltaY)>2)moved=true;if(other){const a=other[1],before=Math.hypot(old[0]-a[0],old[1]-a[1]),after=Math.hypot(e.clientX-a[0],e.clientY-a[1]);if(before>0)zoom(scale*after/before);}else if(scale>1){dx+=deltaX;dy+=deltaY;clamp()}pointers.set(e.pointerId,[e.clientX,e.clientY]);});
   for(const event of ['pointerup','pointercancel','pointerleave'])plot.addEventListener(event,e=>pointers.delete(e.pointerId));
   plot.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
-  input.value=entries[world].some(p=>normalize(p.name+' '+p.region).includes(normalize(region)))?region:'';
+  input.value='';let initialRegion=normalize(region);
   const coords=p=>p.world==='isles'?p.x.toFixed(2)+'% across · '+p.z.toFixed(2)+'% down':p.x+', '+p.z;
   function select(p){selected=p;detail.replaceChildren();const title=document.createElement('strong');title.textContent=normalize(p.name)===normalize(p.region)?p.name:p.name+' · '+p.region;const desc=document.createElement('p');desc.textContent=(p.entrance?'Approximate entrance coordinates: ':p.world==='isles'?'Approximate map image position: ':'Historical community coordinates (July snapshot): ')+coords(p);detail.append(title);if(p.note){const n=document.createElement('p');n.textContent=p.note;detail.append(n)}
-   const links=document.createElement('div');links.className='bloom-atlas-links';const a=document.createElement('a');a.className='btn';a.href=pointLinks[p.name]||atlasUrl(world);a.target='_blank';a.rel='noopener noreferrer';a.textContent=pointLinks[p.name]?'Open location ↗':'Open terrain map ↗';detail.append(a);
+   const links=document.createElement('div');links.className='bloom-atlas-links';const a=document.createElement('a');a.className='btn';a.href=pointLinks[p.name]||atlasUrl(world);a.target='_blank';a.rel='noopener noreferrer';a.textContent=pointLinks[p.name]?'Open reference location ↗':'Open interactive reference map ↗';detail.append(a);
    const source=document.createElement('a');source.href=p.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Source ↗';links.append(source);
    if(p.world==='plains'){const b=document.createElement('button');b.className='btn';b.textContent='Copy '+(p.entrance?'entrance':'coordinates');b.onclick=async()=>{try{await navigator.clipboard.writeText(coords(p));b.textContent='Copied ✓'}catch{b.textContent=coords(p)}};links.append(b)}
    const info=document.createElement("details");info.className="bloom-map-info";info.innerHTML="<summary>Location details & sources</summary>";info.append(desc,links);detail.append(info);
-   const regional=data.creatures.filter(c=>formFor(c.name)?.prismana&&acquisitionFor(c.name).some(r=>!r.personal&&normalize(r.location)===normalize(p.region)&&(/whisperwake/i.test(r.event||catalogFor(c)[1]||'')===(p.world==='isles'))));
-   const recorded=regional.filter(c=>c.caught);
-   const stats=document.createElement('div');stats.className='bloom-region-progress';stats.textContent=recorded.length+' / '+regional.length+' recorded regional Prismana caught';detail.append(stats);
-   const targets=document.createElement('details');targets.className='bloom-hunt-targets';const summary=document.createElement('summary');const allTargets=regionTargets(p);summary.textContent='Regional hunt targets · '+allTargets.length;targets.append(summary);
+
+   
+   
+   const targets=document.createElement('details');targets.className='bloom-hunt-targets';const summary=document.createElement('summary');const allTargets=regionTargets(p);summary.textContent='Uncaught regional Prismana · '+allTargets.length;targets.append(summary);
    const wish=document.createElement('label');wish.className='bloom-hunt-filter';const wc=document.createElement('input');wc.type='checkbox';wish.append(wc,document.createTextNode(' Wishlist only'));targets.append(wish);
    const targetList=document.createElement('div');targetList.className='bloom-hunt-list';targets.append(targetList);
    function drawTargets(){const rows=regionTargets(p,wc.checked);targetList.replaceChildren();if(!rows.length){targetList.textContent='No matching uncaught Prismana targets.';return}for(const {c,source} of rows){const b=document.createElement('button');b.type='button';b.className='btn bloom-hunt-row';const label=document.createElement('strong');label.textContent=(plannerWish.has(c.name)?'★ ':'')+displayName(c);const meta=document.createElement('small');meta.textContent=(source.kind==='event-bloom'?'Limited Bloom · '+acquisitionLiveStatus(source):'Permanent Bloom')+(c.ideal?' · '+c.ideal:'');b.append(label,meta);b.onclick=()=>{d.close();openAcquisition(c.name)};targetList.append(b)}}
@@ -63,7 +63,7 @@
     const row=document.createElement('button');row.type='button';row.className='btn bloom-atlas-row';row.dataset.bloomName=p.name;const name=document.createElement('strong');name.textContent=p.name+(p.entrance?' · entrance':'');const sub=document.createElement('small');sub.textContent=p.region;row.append(name,sub);row.onclick=()=>select(p);list.append(row);
    }
    if(!visible.length){detail.textContent='No Blooms match. Clear search or choose another world.';return}
-   select(visible.find(p=>normalize(p.name)===terms)||visible.find(p=>p===selected)||visible[0]);
+   select((initialRegion&&visible.find(p=>normalize(p.name)===initialRegion))||(initialRegion&&visible.find(p=>normalize(p.region)===initialRegion))||visible.find(p=>normalize(p.name)===terms)||visible.find(p=>p===selected)||visible[0]);initialRegion='';
   }
   for(const b of d.querySelectorAll('[data-bloom-world]'))b.onclick=()=>{world=b.dataset.bloomWorld;input.value='';selected=null;fit();render()};
   input.addEventListener('input',render);q('header button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);render();d.showModal();fit();
