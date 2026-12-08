@@ -31,3 +31,97 @@ html body :is(button,a,input,select,textarea,summary):focus-visible{outline:2px 
 #universalSearch30 .us30-result:hover{border-color:var(--green)}
 @media(max-width:520px){#dialog .inventory-rc2-row .intake-stepper{min-width:102px}#dialog .inventory-rc2-row .intake-stepper button{min-width:32px;padding:6px!important}#dialog .inventory-rc2-row .intake-stepper input{min-width:38px;width:42px!important}#dialog .pc-compare-table :is(td,th){padding:7px 5px!important;font-size:11px}#dialog .pc-compare-table select{font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Collectible finish: shared card framing and neutral workbench surfaces.
+   Keep portrait preference, type colours, acquisition badges and geometry intact. */
+@layer collection-card-art {
+ #collection article.creature.premium-card:is(.premium-large,.premium-cards,.premium-desktop,.premium-compact){
+  --card-rim-primary:var(--showcase-foil-primary,var(--secondary-rule,var(--line)));
+  --card-rim-secondary:var(--showcase-foil-secondary,var(--card-rim-primary));
+  --card-rim-face:var(--collection-card-face,var(--secondary-surface,var(--panel)));
+  --card-rim-start:color-mix(in srgb,var(--card-rim-primary) 72%,var(--line));
+  --card-rim-end:color-mix(in srgb,var(--card-rim-secondary) 72%,var(--line));
+  border:4px solid transparent!important;
+  border-radius:16px!important;
+  background:linear-gradient(var(--card-rim-face),var(--card-rim-face)) padding-box,
+   linear-gradient(145deg,var(--card-rim-start) 0 42%,var(--card-rim-end) 88%) border-box!important;
+  box-shadow:0 4px 14px #0002!important;
+ }
+ #collection article.creature.premium-card.premium-compact{
+  border-width:2px!important;border-radius:10px!important;
+ }
+ #collection article.creature.premium-card:is(.premium-large,.premium-cards,.premium-desktop)>.premium-art{
+  border-radius:9px!important;
+  border:1px solid color-mix(in srgb,var(--card-rim-start) 72%,var(--line))!important;
+ }
+ #collection article.creature.premium-card:is(.premium-large,.premium-cards,.premium-desktop) .rc5420-name h3{
+  font-weight:750!important;letter-spacing:-.022em!important;
+ }
+ #collection article.creature.premium-card .rc5420-divider{
+  background:color-mix(in srgb,var(--card-rim-start) 55%,transparent)!important;
+ }
+ #collection article.creature.premium-card :is(.premium-cp,.premium-item-copy strong,.comparison-stat strong){
+  font-variant-numeric:tabular-nums;
+ }
+ #collection article.creature.premium-card .premium-info{
+  min-width:0;
+ }
+ @media(max-width:370px){
+  #collection article.creature.premium-card.premium-cards{border-width:3px!important;}
+ }
+}
+/* A neutral graphite base, keeping gold/jade accents and the Prismana backdrop. */
+html[data-aniimo-theme="dark"] body{
+ --bg:#17181b;--panel:#222428;--panel2:#2c2f34;--line:#484b52;
+ --text:#f1f2f4;--muted:#b9bdc5;
+ background-color:var(--bg)!important;
+}
+html[data-aniimo-theme="dark"] body :is(#battle,#items,#upgrades,#settings){
+ --ink-panel:#222428;--ink-control:#2c2f34;--ink-line:#484b52;
+ --panel:#222428;--panel2:#2c2f34;--line:#484b52;--text:#f1f2f4;--muted:#b9bdc5;
+}
+html[data-aniimo-theme="dark"] #modal #dialog.dialog{
+ --panel:#222428;--panel2:#2c2f34;--line:#484b52;
+ background:#222428!important;border-color:#484b52!important;color:#f1f2f4!important;
+}
+html[data-aniimo-theme="dark"] #modal #dialog.dialog :is(.rc52-loadout,.sg-skill,.multi-bind-list,.binding619,.appearance-gallery-card,.profile-summary){
+ background:#2c2f34!important;border-color:#484b52!important;
+}
+html[data-aniimo-theme="dark"] :is(#settings .settings-card,#upgrades .panel,#battle .bh-body,#items .equipment-tile){
+ background-color:var(--panel);
+}
+/* Atlas: keep original terrain pixels and coordinate transforms untouched. */
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world{
+ gap:6px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world .btn{
+ min-height:44px;border-radius:8px;font-weight:650;white-space:normal;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world .btn[aria-pressed=true]{
+ background:color-mix(in srgb,var(--green) 12%,var(--panel));border-color:var(--green)!important;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-plot{
+ border:1px solid color-mix(in srgb,var(--green) 30%,var(--line));border-radius:13px;
+ box-shadow:0 3px 12px #0002;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin{
+ box-shadow:0 1px 3px #000a,0 0 0 1px #142a36;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]{
+ box-shadow:0 0 0 3px #142a36,0 3px 8px #0009;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin:focus-visible{
+ z-index:4;outline-offset:3px!important;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-detail{
+ gap:8px;border-radius:12px;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-row{
+ padding:9px 10px;line-height:1.35;border-radius:8px;min-height:44px;
+}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-caption{
+ line-height:1.5;overflow-wrap:anywhere;
+}
+#pathfinderDialog#pathfinderDialog .pf-season-hero h3{line-height:1.15;}
+#pathfinderDialog#pathfinderDialog .pf-season-entry{line-height:1.35;}
