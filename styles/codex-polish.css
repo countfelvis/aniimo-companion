@@ -148,9 +148,10 @@ html[data-aniimo-theme="dark"] :is(#settings .settings-card,#upgrades .panel,#ba
   --card-rim-start:var(--edition-rim-a);--card-rim-end:var(--edition-rim-b);
   border:5px solid transparent!important;
   border-radius:15px!important;
-  background:linear-gradient(var(--edition-face),var(--edition-face)) padding-box,
+  background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--edition-primary) 13%,var(--edition-face)),transparent 58%) padding-box,
+   linear-gradient(155deg,var(--edition-face),color-mix(in srgb,var(--edition-secondary) 7%,var(--edition-face))) padding-box,
    linear-gradient(145deg,var(--edition-rim-a) 0 42%,var(--edition-rim-b) 58% 100%) border-box!important;
-  box-shadow:0 3px 9px #0004!important;
+  box-shadow:inset 0 0 0 1px #ffffff24,inset 0 0 0 3px #0002,0 4px 12px #0004!important;
  }
  html[data-aniimo-theme="light"] body #collection#collection#collection#collection#collection#collection#collection#collection :is(#creatures,#otherFullCardGrid) article.creature.premium-card{
   --edition-face:#f8f6f0;
@@ -267,3 +268,17 @@ html:not([data-aniimo-theme="light"]):not([data-aniimo-theme="rainbow"]) body na
 }
 #modal #dialog#dialog .codex-bloom-links>small{font-size:11px!important}
 @media(max-width:380px){#modal #dialog#dialog:has(.guide611){padding:10px!important}#modal #dialog#dialog .guide611-header{grid-template-columns:52px minmax(0,1fr) 44px!important}#modal #dialog#dialog .guide611-portrait{width:52px!important;height:64px!important}}
+
+/* Composition refinement: keep aligned portrait rows, reduce empty header space. */
+@layer collection-card-art {
+ html body #collection#collection#collection#collection#collection#collection#collection#collection :is(#creatures,#otherFullCardGrid) article.creature.premium-card:not(.premium-compact) .rc5420-header{padding-block:4px!important;}
+ html body #collection#collection#collection#collection#collection#collection#collection#collection :is(#creatures,#otherFullCardGrid) article.creature.premium-card .premium-art{box-shadow:inset 0 0 0 1px #ffffff18,0 2px 5px #0003!important;}
+}
+@media(max-width:749px){
+ #collection#collection .premium-card.premium-cards .rc5420-header{min-height:78px!important;}
+ #collection#collection .premium-card.premium-cards .rc5420-attributes{min-height:32px!important;}
+}
+#modal #dialog#dialog .guide611-entry{background:linear-gradient(145deg,color-mix(in srgb,var(--guide-tone,var(--green)) 7%,var(--panel)),var(--panel))!important;}
+#modal #dialog#dialog .guide611-method{border-bottom:0!important;padding-bottom:2px!important;}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin{scale:.82;}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]{scale:1;}

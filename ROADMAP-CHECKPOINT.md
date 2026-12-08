@@ -5,3 +5,5 @@ Base: c712512956f21102aaa2ed1b6c0b8ebce82597ed (RC54.129). Candidate removes Blo
 Season 2: official announcement https://www.aniimo.com/newslist/detail/100342 confirms December 10; https://www.aniimopocket.com/patch-notes/2026-12-10/ corroborates announced events. These are previews, not released data. No new collection cards until stage and form are verified; coordinate with existing release task.
 
 Gate: candidate Chromium/WebKit screenshot and interaction tests, catalogue audit; no beta until migration, scanner and size checks pass. Next: independently verify markers; scanner appearance and manual correction tests; artwork separation; coherent collectible card design; acquisition and secondary menus. No save schema changes in this pass.
+
+December 7 composition candidate: elemental face shading, inset frame detail, compact mobile headers, acquisition surface hierarchy and smaller unselected Atlas pins. No data or coordinate changes. Browser verification required before promotion; location accuracy and gesture improvements remain open.
