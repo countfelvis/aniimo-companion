@@ -125,3 +125,14 @@ html[data-aniimo-theme="dark"] :is(#settings .settings-card,#upgrades .panel,#ba
 }
 #pathfinderDialog#pathfinderDialog .pf-season-hero h3{line-height:1.15;}
 #pathfinderDialog#pathfinderDialog .pf-season-entry{line-height:1.35;}
+
+/* Uncaught showcase cards: use a compact catalogue layout, not an empty build dossier. */
+#collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete>.rc5431-portrait{
+ aspect-ratio:1/1!important;
+}
+#collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete>.premium-info{
+ align-self:start!important;justify-content:flex-start!important;min-height:0!important;gap:10px!important;
+}
+#collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete .rc5432-side-equipment{
+ margin-top:0!important;
+}
