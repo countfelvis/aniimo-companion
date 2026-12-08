@@ -100,3 +100,24 @@
 #bloomAtlasDialog .bloom-map-controls .btn{min-height:44px;min-width:44px}
 #bloomAtlasDialog .bloom-map-controls{grid-template-columns:44px}
 #pathfinderDialog .pf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Collectible edition Atlas: accessible search, unobstructed terrain, concise location sheet. */
+#bloomAtlasDialog#bloomAtlasDialog{padding:14px!important;border-radius:15px!important;box-sizing:border-box}
+#bloomAtlasDialog#bloomAtlasDialog header{padding:0 0 10px!important;gap:8px}
+#bloomAtlasDialog#bloomAtlasDialog header h2{font-size:26px!important;margin:2px 0!important;letter-spacing:-.025em}
+#bloomAtlasDialog#bloomAtlasDialog header button{width:44px;min-width:44px;min-height:44px;padding:0!important;border-radius:8px}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-search{display:grid;gap:4px;margin:8px 0 10px;font-size:11px;color:var(--muted);font-weight:650}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-search input{width:100%;min-height:44px;padding:10px 12px;font-size:16px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-map-shell{display:grid;gap:5px}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-map-controls{position:static!important;display:flex!important;gap:5px!important;justify-content:center;grid-template-columns:none;margin:0!important}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-map-controls .btn{flex:1;min-height:44px;background:var(--panel2);color:var(--text);border-color:var(--line);border-radius:8px}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-map-controls [data-map-zoom]{flex:1}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-caption{font-size:11px;line-height:1.4;margin:0}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-detail{padding:12px!important;gap:8px!important;border-radius:10px!important;background:var(--panel2)}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-detail>strong{font:700 21px/1.2 Georgia,serif}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-detail>a.btn{background:color-mix(in srgb,var(--green) 9%,var(--panel));border-color:var(--green);min-height:44px}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin{width:23px;height:23px;border-radius:50%;font-size:13px}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-directory summary{min-height:44px;display:flex;align-items:center;gap:6px}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-directory summary::before{content:"▸"}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-directory[open] summary::before{content:"▾"}
+@media(max-width:759px){#bloomAtlasDialog#bloomAtlasDialog{border-radius:15px 15px 0 0!important;padding:12px 12px max(12px,env(safe-area-inset-bottom))!important}}
