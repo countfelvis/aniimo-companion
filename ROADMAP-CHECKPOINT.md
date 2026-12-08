@@ -7,3 +7,5 @@ Season 2: official announcement https://www.aniimo.com/newslist/detail/100342 co
 Gate: candidate Chromium/WebKit screenshot and interaction tests, catalogue audit; no beta until migration, scanner and size checks pass. Next: independently verify markers; scanner appearance and manual correction tests; artwork separation; coherent collectible card design; acquisition and secondary menus. No save schema changes in this pass.
 
 December 7 composition candidate: elemental face shading, inset frame detail, compact mobile headers, acquisition surface hierarchy and smaller unselected Atlas pins. No data or coordinate changes. Browser verification required before promotion; location accuracy and gesture improvements remain open.
+
+December 8: candidate regression traced to initial region being discarded from search and terrain fallback background being cleared unconditionally. Restore initial region filtering and directory visibility; retain same-source terrain background with existing error fallback. Existing two-location and terrain pixel tests unchanged. Await browser gate.
