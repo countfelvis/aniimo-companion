@@ -1,5 +1,5 @@
 /* Same-origin static resources only. Never intercept authentication or cloud data. */
-const VERSION='aniimo-codex-129-visual2',PREFIX='aniimo-codex-';
+const VERSION='aniimo-codex-129-visual3',PREFIX='aniimo-codex-';
 const CORE=['index.html','data/acquisition.js','data/aniimo.js','data/artwork.js','data/forms.js','data/held-items.js','data/personalities.js','data/portrait-quality.js','data/portrait-tones.js','data/seasons.js','data/skills.js','scripts/batch-scanner.js','scripts/companion-refinement.js','scripts/wild-spawns.js','scripts/codex-polish.js','styles/batch-scanner.css','styles/companion-refinement.css','styles/codex-intake.css','styles/codex-polish.css','scripts/codex-planning.js','styles/codex-planning.css','styles/codex-encounters.css','scripts/bloom-atlas.js','styles/codex-bloom.css','scripts/pathfinder.js','styles/pathfinder.css'];
 const scope=new URL(self.registration.scope);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(VERSION);await c.addAll(CORE.map(p=>new Request(new URL(p,scope),{cache:'reload'})));await self.skipWaiting()})()));
