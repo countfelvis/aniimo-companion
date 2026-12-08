@@ -22,6 +22,9 @@ with sync_playwright() as p:
  page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
  page.evaluate("window.exploreWithoutSetup?.();closeDialog()")
  assert page.evaluate("""()=>{const first=portableSnapshot36();checkPortableSchema36(first);const absent=first.creatures.at(-1);const older=structuredClone(first);older.creatures.pop();const restored=prepareBackup(older);return restored.next.creatures.length===first.creatures.length&&restored.next.creatures.some(c=>c.name===absent.name&&c.caught===absent.caught)&&!data.creatures.some(c=>['Tempestra','Malevsera','Conchkid','Frostwingel'].includes(c.name))}""")
+ # Scanner label recognition and draft isolation, on both browser engines.
+ assert page.evaluate("""()=>{const c=data.creatures.find(c=>c.name==='Scorchhowl'),a=aniimoBatchScanner;return a.appearanceMatch('Sparkling Type: VII',c)==='VII'&&a.appearanceMatch('Current appearance: Sparkling Type - 4',c)==='IV'&&a.appearanceMatch('Rank VII',c)===''&&a.appearanceMatch('Sparkling Type: VII Sparkling Type: IV',c)===''}""")
+ assert page.evaluate("""()=>{const a=aniimoBatchScanner,source={values:[8,7,6,5,4,3],bonus:[1,2,0,0,0,0],level:60,stars:2,spent:2,arcs:[{value:2,confidence:1}]},d=a.draftFrom(source),before=JSON.stringify(data);d.gold[0]=1;return d.vals.join(',')==='8,7,6,5,4,3'&&d.bonus.join(',')==='1,2,0,0,0,0'&&source.arcs[0].value===2&&JSON.stringify(data)===before}""")
  page.evaluate("openPathfinder('journal')")
  journal=page.locator('#pathfinderDialog')
  assert 'Waypoints tracked' not in journal.inner_text() and 'Discover ' not in journal.inner_text()
