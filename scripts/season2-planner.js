@@ -4,7 +4,7 @@
  if(!season)return;
  const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
  const date=(v)=>new Date(v+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
- const today=()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day')};
+ const today=()=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Etc/GMT+4',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=k=>p.find(x=>x.type===k).value;return v('year')+'-'+v('month')+'-'+v('day')};
  const windows=e=>e.windows||((e.start&&e.end)?[{start:e.start,end:e.end,regions:e.regions}]:[]);
  function status(e,t=today()){const w=windows(e);return w.some(x=>t>=x.start&&t<=x.end)?'Available window':w.some(x=>t<x.start)?'Upcoming':w.length?'Ended':'Announced'}
  function simulate(values,rec){
@@ -13,7 +13,7 @@
   while(rec.some(i=>v[i]<9)){
    const next=v.slice(),capped=rec.filter(i=>v[i]===9);
    for(const i of rec)if(v[i]<9)next[i]++;
-   if(capped.length){const low=Math.min(...next),choices=next.map((n,i)=>n===low&&n<9?i:-1).filter(i=>i>=0);if(choices.length!==1)return {values:v,steps,cost:steps.length*4,tie:choices,nextCost:4};next[choices[0]]++}
+   if(capped.length){const low=Math.min(...v),choices=v.map((n,i)=>n===low&&next[i]<9?i:-1).filter(i=>i>=0);if(!choices.length)return {values:v,steps,cost:steps.length*4,tie:v.map((n,i)=>n===low?i:-1).filter(i=>i>=0),nextCost:4};if(choices.length!==1)return {values:v,steps,cost:steps.length*4,tie:choices,nextCost:4};next[choices[0]]++}
    steps.push(next.slice());v.splice(0,6,...next);
   }return {values:v,steps,cost:steps.length*4};
  }
@@ -47,7 +47,7 @@
  globalThis.openPrismanaMarkPlanner=planner;
  const match=e=>data.creatures.find(c=>c.name===e.name&&formFor(c.name)?.prismana);
  function updateProgress(){const root=document.getElementById('season2Preview');if(!root)return;const entries=season.entries.filter(e=>e.label.startsWith('Prismana'));let p=root.querySelector('.s2-season-progress');if(!p){p=el('div','s2-season-progress');p.setAttribute('aria-live','polite');root.querySelector('.season2-content')?.prepend(p)}const verified=entries.filter(e=>match(e)),caught=verified.filter(e=>match(e).caught);p.textContent=caught.length+' / '+verified.length+' catalogued seasonal Prismana caught · '+(entries.length-verified.length)+' announced entries awaiting verified cards';}
- function attachStudio(){const root=document.getElementById('dialog');if(!root)return;const setup=root.querySelector('#companionSetup');if(!setup||root.querySelector('.s2-studio-mark'))return;const key=root.querySelector('[data-name]')?.dataset.name;const c=data.creatures.find(x=>x.name===key);if(!c?.caught||!formFor(c.name)?.prismana||speciesRules(c).buildEligible===false)return;const b=el('button','btn s2-studio-mark','Plan Prismana Mark upgrades ›');b.type='button';b.onclick=()=>planner(c.name);setup.after(b);}
+ function attachStudio(){const root=document.getElementById('dialog');if(!root)return;const setup=root.querySelector('#companionSetup');if(!setup||root.querySelector('.s2-studio-mark'))return;const key=setup.dataset.companionName;const c=data.creatures.find(x=>x.name===key);if(!c?.caught||!formFor(c.name)?.prismana||speciesRules(c).buildEligible===false)return;const b=el('button','btn s2-studio-mark','Plan Prismana Mark upgrades ›');b.type='button';b.onclick=()=>planner(c.name);setup.after(b);}
  mount();updateProgress();
  let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mount();attachStudio();const root=document.getElementById('season2Preview'),p=root?.querySelector('.s2-season-progress');const entries=season.entries.filter(e=>e.label.startsWith('Prismana')),verified=entries.filter(e=>match(e)),caught=verified.filter(e=>match(e).caught);const next=caught.length+' / '+verified.length+' catalogued seasonal Prismana caught · '+(entries.length-verified.length)+' announced entries awaiting verified cards';if(!p||p.textContent!==next)updateProgress()})}).observe(document.body,{childList:true,subtree:true});
 })();
