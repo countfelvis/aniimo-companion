@@ -56,6 +56,8 @@ with sync_playwright() as p:
    assert actual['width']>0 and actual['scroll']<=actual['width']+3,(mode,actual)
    assert actual['bg']!='none' and float(actual['border'].replace('px',''))>=1,(mode,actual)
   if width<750 and mode=='large':
+   heights=page.locator('#creatures article.premium-large:not(:has(.showcase-move-panel:not([hidden])))').evaluate_all('(cards)=>cards.map(c=>c.getBoundingClientRect().height)')
+   assert heights and max(heights)-min(heights)<=1, ('Collapsed one-card heights differ', min(heights),max(heights))
    rank=c.locator('.battle631-rank').bounding_box();level=c.locator('.battle631-level').bounding_box()
    assert abs((rank['y']+rank['height']/2)-(level['y']+level['height']/2))<12,(rank,level)
   if width<750 and mode=='cards':
