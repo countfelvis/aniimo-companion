@@ -12913,3 +12913,31 @@ html body #modal.modal #dialog.dialog:has(> [data-quick-start]) .rc484-row input
 <link rel="stylesheet" href="styles/codex-bloom.css">
 
 <link rel="stylesheet" href="styles/pathfinder.css"><script src="scripts/pathfinder.js"></script>
+
+
+<style id="season2-interface-refinement">
+/* Shared secondary surfaces; collection artwork and save data remain untouched. */
+#items .section-intro,#upgrades .upgrade-hero,#settings .settings-card{min-width:0}
+#items .section-intro,#upgrades .upgrade-hero{padding-block:12px!important;border-bottom:1px solid var(--line)!important;margin-bottom:12px!important}
+#items .section-intro h2,#upgrades .upgrade-hero h2{font:700 clamp(22px,4vw,28px)/1.15 Georgia,serif!important;letter-spacing:-.025em;margin:4px 0!important}
+#items .section-intro p,#upgrades .upgrade-hero p{line-height:1.45!important;margin:4px 0!important;color:var(--muted)!important}
+#items .equipment-dashboard,#upgrades .upgrade-section,#settings .settings-card{border-radius:12px!important;border-color:var(--line)!important}
+#items .equipment-controls input,#items .inventory-sortbar select,#items .bulk-inventory-entry,#settings .settings-jump button,#settings .settings-card>.btn{min-height:44px!important}
+#items .equipment-controls input,#items .inventory-sortbar select{font-size:16px!important}
+#settings .settings-card strong,#upgrades .upgrade-section-title h3{letter-spacing:-.015em;line-height:1.3}
+#settings .settings-card small,#upgrades .upgrade-section-description{line-height:1.45}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-plot{border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff30,0 2px 8px #0003}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:5}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]{box-shadow:0 0 0 3px #172a39,0 2px 8px #0009}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-caption{line-height:1.5!important}
+:where(#items,#upgrades,#settings,#battle,#bloomAtlasDialog,#dialog) :is(button,a,input,select,summary):focus-visible{outline:2px solid var(--aniimo-focus,var(--green));outline-offset:3px}
+@media(max-width:749px){
+ #items .section-intro{flex-wrap:wrap;gap:8px!important}
+ #items .section-intro .bulk-inventory-entry{max-width:100%;white-space:normal}
+ #settings .settings-jump{gap:5px!important}
+ #settings .settings-jump button{padding-inline:8px!important;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(#collection,#items,#upgrades,#settings,#battle,#bloomAtlasDialog,#dialog) *, :is(#collection,#items,#upgrades,#settings,#battle,#bloomAtlasDialog,#dialog) *::before,:is(#collection,#items,#upgrades,#settings,#battle,#bloomAtlasDialog,#dialog) *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
