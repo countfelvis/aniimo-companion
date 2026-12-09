@@ -1,0 +1,80 @@
+
+/* Season 2 shared interface system; uses existing light/dark theme tokens. */
+:root{--s2-radius:12px;--s2-space:8px;--s2-rule:color-mix(in srgb,var(--line) 75%,transparent)}
+#collectionActiveFilters:empty{display:none}
+#collectionActiveFilters{margin:7px 0 10px}
+#collectionActiveFilters .active-filter-chips{display:flex;gap:5px;flex-wrap:wrap}
+#collectionActiveFilters button,#collectionFilterPanel .filter-quick button{border:1px solid var(--line);background:var(--panel2);border-radius:99px;color:var(--text);padding:7px 11px;min-height:36px;font-size:12px}
+#collectionFilterPanel .filter-quick button[aria-pressed=true],#collectionActiveFilters button{background:color-mix(in srgb,var(--green) 13%,var(--panel));color:var(--green);border-color:var(--green)}
+#collectionFilterPanel#collectionFilterPanel:not(.hide){position:fixed!important;inset:auto 12px 12px auto!important;width:min(410px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;z-index:1001!important;border:1px solid var(--line)!important;background:var(--panel)!important;border-radius:16px!important;box-shadow:0 16px 60px #0007!important;transform:none!important}
+body.collection-filter-open{overflow:hidden!important}
+body.collection-filter-open::after{content:"";position:fixed;inset:0;background:#0008;z-index:1000;pointer-events:none}
+#collectionFilterPanel#collectionFilterPanel .multi-filter-top{display:flex!important;align-items:center;gap:9px;padding:12px 16px!important;border-bottom:1px solid var(--s2-rule)}
+#collectionFilterPanel .multi-filter-top strong{flex:1;font:700 22px/1.2 Georgia,serif;color:var(--yellow)}
+#collectionFilterPanel .multi-filter-top button{min-height:44px;min-width:44px;border:0!important;background:none!important;color:var(--muted)}
+#collectionFilterPanel .filter-close{font-size:22px}
+#collectionFilterPanel .filter-scroll{padding:8px 16px!important}
+#collectionFilterPanel .filter-quick{padding:5px 0 12px;display:grid;gap:8px;border-bottom:1px solid var(--s2-rule)}
+#collectionFilterPanel .filter-quick small{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#collectionFilterPanel .filter-quick>div{display:flex;flex-wrap:wrap;gap:5px}
+#collectionFilterPanel#collectionFilterPanel .filter-accordion{background:none!important;border:0!important;border-bottom:1px solid var(--s2-rule)!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+#collectionFilterPanel#collectionFilterPanel .filter-accordion>summary{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:8px 0!important;min-height:44px!important;display:flex!important;align-items:center;gap:9px}
+#collectionFilterPanel .filter-accordion>summary strong{flex:1;font-size:14px!important;font-weight:600!important}
+#collectionFilterPanel .filter-accordion-body{padding:3px 0 10px!important}
+#collectionFilterPanel#collectionFilterPanel .multi-filter-option{border-radius:7px!important;min-height:40px!important;background:transparent!important}
+#collectionFilterPanel#collectionFilterPanel .multi-filter-option:has(input:checked){background:color-mix(in srgb,var(--green) 12%,var(--panel))!important;border-color:var(--green)!important}
+#collectionFilterPanel .filter-preset-disclosure{margin:10px 0;border-bottom:1px solid var(--s2-rule)}
+#collectionFilterPanel .filter-preset-disclosure>summary{padding:10px 0;cursor:pointer;color:var(--muted);font-size:13px}
+#collectionFilterPanel .collection-preset-bar{display:flex!important;flex-wrap:wrap!important;gap:5px!important;padding:6px 0!important;border:0!important}
+#collectionFilterPanel .collection-preset-bar select{flex:1 1 100%;min-height:44px}
+#collectionFilterPanel .collection-preset-bar button{flex:1;min-height:40px}
+#collectionFilterPanel .filter-footer{padding:10px 16px!important}
+#collectionFilterPanel .multi-filter-done{background:var(--green)!important;color:var(--bg)!important;border:0!important;border-radius:9px!important;font-weight:750!important}
+@media(max-width:749px){
+ body.collection-filter-open #tabs{visibility:hidden!important}
+ #collectionFilterPanel#collectionFilterPanel:not(.hide){inset:auto 0 0!important;width:100%!important;max-width:100%!important;max-height:calc(100dvh - max(18px,env(safe-area-inset-top)))!important;border-radius:20px 20px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important}
+ #collectionFilterPanel .multi-filter-top::before{content:"";position:absolute;top:5px;left:calc(50% - 16px);width:32px;height:3px;background:var(--line);border-radius:3px}
+}
+/* Acquisition module: one complete clickable surface, with separate world switch. */
+@layer uniform-single-card{
+ #collection .premium-card .card-destination{padding:0!important;margin:0!important;border:0!important;min-width:0!important}
+ #collection .premium-card .card-destination-button{display:block!important;min-height:0!important;width:100%!important;padding:9px!important;text-align:left!important;border:1px solid color-mix(in srgb,var(--showcase-edge,var(--line)) 42%,var(--line))!important;border-radius:9px!important;background:color-mix(in srgb,var(--showcase-edge,var(--panel2)) 7%,var(--panel))!important}
+ #collection .premium-card .card-destination-copy{display:grid!important;gap:3px!important;min-width:0!important}
+ #collection .premium-card .card-destination-copy strong{font-weight:700!important;line-height:1.2!important;overflow-wrap:anywhere}
+ #collection .premium-card .destination-eyebrow{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:9px;letter-spacing:.065em;text-transform:uppercase}
+ #collection .premium-card .destination-eyebrow svg{width:12px;height:12px}
+ #collection .premium-card .destination-action{display:flex!important;justify-content:space-between;align-items:center;gap:4px;margin-top:3px;padding-top:5px;border-top:1px solid var(--s2-rule);font-size:10px;color:var(--green)}
+ #collection .premium-card .destination-availability{font-size:10px!important;color:var(--muted)}
+ #collection .premium-card .destination-availability:is([data-status=active],[data-status=permanent]){color:var(--green)!important}
+ #collection .premium-card .destination-availability:is([data-status=ended],[data-status=upcoming]){color:var(--yellow)!important}
+ #collection .premium-card .destination-switch{display:block;min-height:32px;padding:3px 0;border:0;background:transparent;color:var(--muted);font-size:10px}
+ #collection .premium-large .showcase-discovery.showcase-summary{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ #collection .premium-large .rc5432-side-equipment{border-top:0!important;padding-top:0!important;margin-top:auto!important}
+ #collection .premium-cards .destination-action{font-size:9px}
+}
+#modal #dialog#dialog .guide611-entry{border:0!important;border-bottom:1px solid var(--s2-rule)!important;border-radius:0!important;background:none!important;padding:8px 0 12px!important;gap:7px!important}
+#modal #dialog#dialog .guide611-header{padding-bottom:8px!important}
+#modal #dialog#dialog .guide611-instructions ol{margin:4px 0;padding-left:20px}
+#modal #dialog#dialog .guide611-instructions li{margin:4px 0;line-height:1.4}
+#modal #dialog#dialog .acq-modal-close{background:transparent!important;border-color:transparent!important}
+#modal #dialog#dialog .codex-bloom-links>.btn{font-size:13px!important;border-radius:9px!important}
+#items .equipment-dashboard,#upgrades .upgrade-section,#settings .settings-card,#battle .bh-body{border-radius:var(--s2-radius)!important}
+#dialog .studio-edit-list button{border-radius:9px!important}
+#dialog :is(.btn,.studio-edit-list button),#items .btn,#upgrades .btn,#battle .btn{transition:background-color .15s,border-color .15s}
+@media(prefers-reduced-motion:reduce){#dialog *,#collectionFilterPanel *,#bloomAtlasDialog *{transition:none!important;animation:none!important}}
+/* Map surface and contextual sheet. */
+#bloomAtlasDialog#bloomAtlasDialog{background:var(--panel)!important;padding:12px!important}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world{border:0!important;background:var(--bg)!important;padding:3px!important;gap:3px!important}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world button{border:0!important;background:transparent!important;border-radius:8px!important;min-height:44px}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-world button[aria-pressed=true]{background:color-mix(in srgb,var(--green) 14%,var(--panel))!important;color:var(--green)!important}
+#bloomAtlasDialog#bloomAtlasDialog .atlas-map-shell{position:relative;display:grid;gap:5px}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-map-controls{position:absolute!important;top:8px;right:8px;display:grid!important;grid-template-columns:38px!important;gap:4px!important;z-index:5}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-map-controls .btn{min-height:38px!important;min-width:38px!important;width:38px!important;background:#142a36ef!important;color:#f4f5f2!important;border:1px solid #82969e!important;padding:0!important}
+#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]::after{content:attr(data-bloom-name);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:155px;padding:4px 7px;background:#142a36f5;color:#f4dbac;border:1px solid #d2b77e;border-radius:5px;font:600 10px/1.2 system-ui;white-space:normal;pointer-events:none}
+#bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-detail{border:0!important;background:transparent!important;padding:7px 0!important;gap:9px!important}
+#bloomAtlasDialog .bloom-hunt-targets{border-top:1px solid var(--s2-rule);padding-top:8px}
+#bloomAtlasDialog .bloom-hunt-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px!important;border:0!important;background:var(--panel2)!important;border-radius:9px}
+#bloomAtlasDialog .bloom-hunt-row img{width:48px;height:48px;object-fit:contain}
+#bloomAtlasDialog .bloom-hunt-copy{display:grid;gap:3px}
+#bloomAtlasDialog .atlas-directory .bloom-atlas-row{border:0!important;border-bottom:1px solid var(--s2-rule)!important;border-radius:0!important;background:none!important;padding:8px 4px!important}
+#bloomAtlasDialog .atlas-directory .bloom-atlas-row[aria-pressed=true]{color:var(--green)}
