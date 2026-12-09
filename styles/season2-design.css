@@ -138,3 +138,28 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
 #bloomAtlasDialog .bloom-hunt-filter input{width:16px!important;height:16px!important}
 #bloomAtlasDialog .atlas-directory[hidden]{display:none!important}
 @media(pointer:coarse){#collection .showcase-source-badge:focus:not(:focus-visible),#collection .premium-type-trigger:focus:not(:focus-visible){outline:none!important}}
+
+/* Compact acquisition and responsive portrait composition. */
+@layer uniform-single-card{
+ #collection .premium-large .rc5430-incomplete .showcase-discovery,
+ #collection .premium-large .showcase-discovery .card-destination{flex:0 0 auto!important;min-height:0!important;height:auto!important}
+ #collection .premium-card .card-destination-button,
+ #collection .premium-large .showcase-discovery .card-destination-button{height:auto!important;min-height:0!important;padding:10px 12px!important;border:0!important;border-left:2px solid color-mix(in srgb,var(--showcase-edge,var(--line)) 65%,var(--line))!important;background:color-mix(in srgb,var(--showcase-edge,var(--panel2)) 5%,var(--panel))!important;border-radius:6px!important}
+ #collection .premium-large .showcase-discovery .card-destination-copy,
+ #collection .premium-card .card-destination-copy{height:auto!important;display:grid!important;gap:4px!important;align-content:start!important}
+ #collection .premium-card .destination-action{margin-top:4px!important;padding-top:5px!important;line-height:1.3!important}
+ #collection .premium-card .card-destination:has(.destination-region-select) .card-destination-button{padding-bottom:10px!important}
+ #collection .premium-card .destination-region-select{position:static!important;display:block!important;margin:4px 0 0!important}
+ #collection .premium-card .destination-region-select select{border:0!important;background:transparent!important;padding:3px 8px!important;min-height:32px!important;font:inherit!important;font-size:11px!important;color:var(--muted)!important}
+ #collection .premium-large .rc5432-side-equipment{margin-top:8px!important}
+ @media(max-width:749px){
+  #collection .premium-cards .rc5420-header{min-height:112px!important;height:112px!important;align-content:start!important}
+  #collection .premium-cards[data-species="Glameep"] :is(.premium-art,.portrait) img.creature-art{transform:scale(1.15)!important;transform-origin:50% 50%!important;object-position:center!important}
+  #collection .premium-compact[data-species="Glameep"] :is(.premium-art,.portrait) img.creature-art{transform:translateY(-8%) scale(.69)!important;transform-origin:50% 50%!important;object-position:center!important}
+  #collection .premium-compact[data-species="Glacy"] :is(.premium-art,.portrait) img.creature-art{transform:translateY(-7%) scale(.68)!important;transform-origin:50% 50%!important;object-position:center!important}
+  #collection .premium-compact .density-form-row{margin-top:0!important}
+ }
+ #elementMatchups .matchup-section h4{font:650 14px/1.25 system-ui,sans-serif!important;letter-spacing:.015em!important}
+ #elementMatchups .matchup-card{padding:4px!important}
+ #elementMatchups .matchup-section{padding:8px 12px!important}
+}
