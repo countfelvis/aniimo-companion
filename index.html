@@ -1985,15 +1985,15 @@ function matchupDetails(c){
    <div class="matchup-icons" role="group" aria-label="Defending types">${icons(types)}</div>
   </div>
   <div class="matchup-columns">
-   <div class="matchup-card">${row('Vulnerable to','matchup-bad',defending([2,1]))}</div>
-   <div class="matchup-card">${row('Resists','matchup-good',defending([-2,-1]))}</div>
+   <div class="matchup-card">${row('Takes more damage from','matchup-bad',defending([2,1]))}</div>
+   <div class="matchup-card">${row('Takes less damage from','matchup-good',defending([-2,-1]))}</div>
   </div>
  </section>
  <section class="matchup-section" aria-labelledby="moveMatchupTitle">
-  <h4 id="moveMatchupTitle">Attack matchups</h4>
+  <h4 id="moveMatchupTitle">Attack</h4>
   ${loadout?`<div class="matchup-view-switch" role="group" aria-label="Attack matchup view">
    <button type="button" data-matchup-view="moves" aria-controls="matchupMoves" aria-pressed="${selectedDefault}">Selected moves</button>
-   <button type="button" data-matchup-view="types" aria-controls="matchupTypes" aria-pressed="${!selectedDefault}">All type matchups</button>
+   <button type="button" data-matchup-view="types" aria-controls="matchupTypes" aria-pressed="${!selectedDefault}">All types</button>
   </div>
   <div id="matchupMoves" ${selectedDefault?'':'hidden'}>
    ${selectedDefault?attackCards(selectedGroups):`<p class="matchup-move-note">${emptyMessage}</p>`}
@@ -2297,8 +2297,8 @@ function premiumLocation(c,locationFirst=false,regionFirst=false){
   if(!region&&!destination)return '';
   const status=acquisitionLiveStatus(source); const availability={active:"Available now",upcoming:"Upcoming",ended:"Event ended",permanent:source.kind==="permanent-bloom"?"Available":""}[status]||(requirement?"Progression required":"");
   const kind=acquisitionBadgeKind(source),action=status==="ended"?"Event history":requirement?"View requirements":"Acquisition guide";
-  const copy=`<span class="card-destination-copy"><span class="destination-eyebrow">${acquisitionBadgeIcon(kind)} Acquisition</span><strong>${esc(destination||region)}</strong>${destination&&region&&destination!==region?`<small>${esc(region)}</small>`:''}${availability?`<small class="destination-availability" data-status="${esc(status)}">${esc(availability)}</small>`:""}<span class="destination-action">${action} <span aria-hidden="true">›</span></span></span>`;
-  return `<div class="premium-location card-destination">${premiumActionButton(c,'acquisition',copy,'card-destination-button','','Acquisition details for '+displayName(c))}${options?`<button type="button" class="destination-switch" onclick="event.stopPropagation();setBloomRegion('${esc(c.name)}','${choice==='breezy'?'whisperwake':'breezy'}')">Switch world ↔</button>`:''}</div>`;
+  const copy=`<span class="card-destination-copy"><span class="destination-eyebrow">${acquisitionBadgeIcon(kind)} Acquisition</span><strong>${esc(destination||region)}</strong>${destination&&region&&destination!==region&&!options?`<small>${esc(region)}</small>`:''}${availability?`<small class="destination-availability" data-status="${esc(status)}">${esc(availability)}</small>`:""}<span class="destination-action">${action} <span aria-hidden="true">›</span></span></span>`;
+  return `<div class="premium-location card-destination">${premiumActionButton(c,'acquisition',copy,'card-destination-button','','Acquisition details for '+displayName(c))}${options?`<label class="destination-region-select"><span class="premium-sr">Switch region</span><select aria-label="Switch region for ${esc(displayName(c))}" onclick="event.stopPropagation()" onchange="event.stopPropagation();setBloomRegion('${esc(c.name)}',this.value)"><option value="whisperwake"${choice==='whisperwake'?' selected':''}>Whisperwake Isles</option><option value="breezy"${choice==='breezy'?' selected':''}>Breezy Plains</option></select></label>`:''}</div>`;
  }
  const status=locationFirst&&!requirement?acquisitionLiveStatus(acquisitionFor(c.name)[0]||{}):'';
  const timing=regionFirst?'':{active:'Live',upcoming:'Soon'}[status]||'';
