@@ -49,7 +49,6 @@ with sync_playwright() as p:
   second=page.locator('#creatures [data-species="Inferlupa"]')
   assert c.is_visible()
   page.evaluate('closeDialog()')
-  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
   for card in [c,second]:
    badge=card.locator('.showcase-source-badge')
    assert badge.is_visible(),(engine.name,mode,'acquisition badge',badge.evaluate('(e)=>{let a=[];for(let n=e;n&&a.length<6;n=n.parentElement)a.push([n.className,getComputedStyle(n).display,n.getBoundingClientRect().width,n.getBoundingClientRect().height]);return a}'))
@@ -66,7 +65,7 @@ with sync_playwright() as p:
    for n in ['Glameep','Glacy','Stellarys','Cornet','Pouchwisp']:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
-  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
+  page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled',scale='css')
  page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
