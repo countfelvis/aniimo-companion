@@ -79,7 +79,8 @@ with sync_playwright() as p:
  assert not filters.is_visible()
  page.locator('#collectionActiveFilters button').first.click()
  assert page.locator('#collectionActiveFilters button').count()==0
- assert page.locator('#creatures [data-species=Inferlupa] .destination-eyebrow').count()>=1 or width<750
+ assert page.locator('#creatures .destination-switch').count()==0
+ if width>=750: assert page.locator('#creatures [data-species=Inferlupa] .destination-eyebrow').count()>=1
  page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
  assert not page.locator('#season2Preview').evaluate('(e)=>e.open'), 'Season preview should start collapsed'
  page.evaluate("closeDialog();openBloomAtlas('plains','The Argent Strait')")
@@ -88,9 +89,9 @@ with sync_playwright() as p:
  page.locator('#bloomAtlasDialog header button').click()
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
- assert d.locator('.bloom-atlas-row').count()==2
+ assert d.locator('.bloom-atlas-row').count()==1
  assert d.locator('[data-bloom-progress], [data-bloom-unvisited], .bloom-discovered').count()==0
- assert d.locator('.bloom-atlas-pin').count()==2
+ assert d.locator('.bloom-atlas-pin').count()==1
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.jpg')
  page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")
@@ -108,7 +109,8 @@ with sync_playwright() as p:
  assert d.locator('.bloom-atlas-detail > a').first.get_attribute('href').endswith('idyll-bloom-beast-fang-ridge-01fe46b4b551/')
  d.locator('[data-bloom-world=isles]').click()
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
- assert d.locator('.bloom-atlas-pin').count()==9
+ assert d.locator('.bloom-atlas-pin').count()<=5
+ assert page.evaluate("()=>Object.values(window.bloomAtlasEntries).every(entries=>{const keys=entries.filter(p=>!p.entrance).map(p=>p.region.toLowerCase().replace(/^the /,''));return new Set(keys).size===keys.length})")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.webp')
  page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")
  page.wait_for_timeout(500)
