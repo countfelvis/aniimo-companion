@@ -163,3 +163,27 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
  #elementMatchups .matchup-card{padding:4px!important}
  #elementMatchups .matchup-section{padding:8px 12px!important}
 }
+
+/* Card finish: content-led acquisition, consistent headers and quieter controls. */
+@layer uniform-single-card{
+ #collection .premium-card .card-destination-button{position:relative!important;padding:10px 26px 10px 11px!important;text-align:left!important}
+ #collection .premium-card .card-destination-button::after{content:"›";position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 20px/1 system-ui;color:var(--muted);pointer-events:none}
+ #collection .premium-card .destination-eyebrow{font-weight:650!important;color:color-mix(in srgb,var(--showcase-edge,var(--green)) 75%,var(--text))!important;letter-spacing:.045em!important}
+ #collection .premium-card .card-destination-copy strong{font-size:clamp(12px,3.1cqw,18px)!important;line-height:1.22!important}
+ #collection .premium-card .destination-action{display:none!important}
+ #collection .premium-card .destination-availability{display:flex!important;align-items:center!important;gap:5px!important;padding-top:5px!important;margin-top:3px!important;border-top:1px solid var(--s2-rule)!important}
+ #collection .premium-card .destination-availability::before{content:"";width:5px;height:5px;background:currentColor;border-radius:50%;flex:none}
+ #collection .premium-card .destination-region-select{margin:3px 0 0!important}
+ #collection .premium-card .destination-region-select select{border:1px solid var(--s2-rule)!important;border-radius:6px!important;min-height:34px!important;width:100%!important}
+ #collection .premium-card .card-destination-button:focus-visible{outline:2px solid var(--green)!important;outline-offset:2px!important}
+ #collection .premium-card .premium-personality-group{min-width:0!important}
+ #collection .premium-card .rc5420-attributes{align-items:center!important}
+ #collection .premium-card .rc5432-side-equipment{min-width:0!important}
+ @media(max-width:749px){
+  #collection .premium-cards .rc5420-header{height:auto!important;min-height:112px!important;max-height:none!important}
+  #collection .premium-cards .rc5420-bottom{min-height:40px!important}
+  #collection .premium-cards .rc5420-attributes{align-content:flex-start!important}
+  #collection .premium-compact .density-mini-body{gap:3px!important}
+  #collection .premium-compact .density-mini-tools{margin-top:3px!important}
+ }
+}
