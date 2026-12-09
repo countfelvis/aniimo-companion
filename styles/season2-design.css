@@ -223,3 +223,22 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
  body #tabs#tabs>button .nav-symbol{width:21px!important;height:21px!important}
  body #tabs#tabs>button .nav-symbol svg{width:21px!important;height:21px!important}
 }
+
+/* Season guide and read-only innate upgrade planner. */
+#season2Preview .season2-content{display:grid;gap:10px}
+#season2Preview .season2-content>select{width:100%;min-height:44px}
+#season2Preview .s2-season-entry{display:grid;align-content:start;gap:5px;min-width:0;padding:10px;border:1px solid var(--s2-rule);border-radius:8px;background:var(--panel)}
+#season2Preview .s2-season-entry strong{font-size:15px;color:var(--text)}
+#season2Preview .s2-season-entry small{font-size:11px;line-height:1.4}
+#season2Preview .s2-season-status{color:var(--green);font-weight:650}
+#season2Preview .s2-region-directory{border-block:1px solid var(--s2-rule);padding:10px 0}
+#season2Preview .s2-region-directory p{font-size:12px;color:var(--muted);margin:7px 0}
+.s2-mark-dialog{width:min(440px,calc(100% - 28px));max-height:85dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px}
+.s2-mark-dialog::backdrop{background:#0009}
+.s2-mark-dialog h2{margin:0 0 8px;font:700 23px/1.2 Georgia,serif}
+.s2-mark-dialog>select,.s2-mark-dialog>.btn{width:100%;min-height:44px;margin:8px 0}
+.s2-mark-grid{display:grid;gap:5px;margin:8px 0}
+.s2-mark-row{display:grid;grid-template-columns:1fr 80px 44px;align-items:center;gap:8px;border-bottom:1px solid var(--s2-rule);padding:4px 0}
+.s2-mark-row input[type=number]{width:100%;min-height:40px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px}
+.s2-mark-row input[type=checkbox]{width:20px;height:20px;justify-self:center;accent-color:var(--green)}
+.s2-mark-result{padding:10px;border-left:2px solid var(--green);background:var(--bg);line-height:1.5;font-size:13px}
