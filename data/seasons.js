@@ -15,7 +15,15 @@ globalThis.ANIIMO_SEASONS = {
           "status": "announced",
           "start": "2026-12-10",
           "end": "2027-01-20",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "role": "DPS",
+          "elements": [
+            "Ice"
+          ],
+          "acquisitionKind": "handbook",
+          "part": 1
         },
         {
           "id": "malevsera-prismana",
@@ -24,7 +32,15 @@ globalThis.ANIIMO_SEASONS = {
           "status": "announced",
           "start": "2026-12-10",
           "end": "2027-01-20",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "role": "Breaker",
+          "elements": [
+            "Ice"
+          ],
+          "acquisitionKind": "achievement",
+          "part": 1
         },
         {
           "id": "conchkid",
@@ -33,44 +49,63 @@ globalThis.ANIIMO_SEASONS = {
           "status": "announced",
           "start": "2026-12-18",
           "end": "2027-01-20",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386"
         },
         {
           "id": "tempestra",
           "name": "Tempestra",
-          "label": "Legendary Journey",
+          "label": "S2 Legendary Journey",
           "status": "announced",
           "start": "2026-12-18",
-          "end": "2027-03-03",
-          "collectionEligibility": "pending-verification"
+          "end": "2027-03-04",
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "legendary-journey",
+          "requirement": "Student I",
+          "detail": "Earn Echoes of the Sea, craft Legendary Aniipod: Tempestra, and enter its Rift Realm."
         },
         {
           "id": "squashel-prismana",
           "name": "Squashel",
-          "label": "Prismana · Nurture ecosystem",
+          "label": "Prismana · Regional",
           "status": "announced",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "regional"
         },
         {
           "id": "eklue-prismana",
           "name": "Eklue",
-          "label": "Prismana · Nurture ecosystem",
+          "label": "Prismana · Regional",
           "status": "announced",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "regional"
         },
         {
           "id": "wavwal-prismana",
           "name": "Wavwal",
-          "label": "Prismana · Nurture ecosystem",
+          "label": "Prismana · Regional",
           "status": "announced",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "regional"
         },
         {
           "id": "streap-prismana",
           "name": "Streap",
-          "label": "Prismana · Nurture ecosystem",
+          "label": "Prismana · Regional",
           "status": "announced",
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "regional"
         },
         {
           "id": "scrubbit-prismana",
@@ -83,7 +118,29 @@ globalThis.ANIIMO_SEASONS = {
             "Rosy Mirelands",
             "Nimbus Fields"
           ],
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "seasonal",
+          "part": 1,
+          "windows": [
+            {
+              "start": "2026-12-14",
+              "end": "2026-12-20",
+              "regions": [
+                "Rosy Mirelands",
+                "Nimbus Fields"
+              ]
+            },
+            {
+              "start": "2027-01-11",
+              "end": "2027-01-17",
+              "regions": [
+                "Rosy Mirelands",
+                "Nimbus Fields"
+              ]
+            }
+          ]
         },
         {
           "id": "jartillary-prismana",
@@ -96,7 +153,29 @@ globalThis.ANIIMO_SEASONS = {
             "Tidehaze Isle",
             "Zephyrus Landbridge"
           ],
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "seasonal",
+          "part": 1,
+          "windows": [
+            {
+              "start": "2026-12-21",
+              "end": "2026-12-27",
+              "regions": [
+                "Tidehaze Isle",
+                "Zephyrus Landbridge"
+              ]
+            },
+            {
+              "start": "2027-01-11",
+              "end": "2027-01-17",
+              "regions": [
+                "Tidehaze Isle",
+                "Zephyrus Landbridge"
+              ]
+            }
+          ]
         },
         {
           "id": "stashix-prismana",
@@ -109,7 +188,29 @@ globalThis.ANIIMO_SEASONS = {
             "Sunset Shoals",
             "The Argent Strait"
           ],
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "seasonal",
+          "part": 1,
+          "windows": [
+            {
+              "start": "2026-12-28",
+              "end": "2027-01-03",
+              "regions": [
+                "Sunset Shoals",
+                "The Argent Strait"
+              ]
+            },
+            {
+              "start": "2027-01-11",
+              "end": "2027-01-17",
+              "regions": [
+                "Sunset Shoals",
+                "The Argent Strait"
+              ]
+            }
+          ]
         },
         {
           "id": "stromp-prismana",
@@ -122,13 +223,36 @@ globalThis.ANIIMO_SEASONS = {
             "Frostbound Reaches",
             "Beast Fang Ridge"
           ],
-          "collectionEligibility": "pending-verification"
+          "collectionEligibility": "pending-verification",
+          "season": 2,
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "acquisitionKind": "seasonal",
+          "part": 1,
+          "windows": [
+            {
+              "start": "2027-01-04",
+              "end": "2027-01-10",
+              "regions": [
+                "Frostbound Reaches",
+                "Beast Fang Ridge"
+              ]
+            },
+            {
+              "start": "2027-01-11",
+              "end": "2027-01-17",
+              "regions": [
+                "Frostbound Reaches",
+                "Beast Fang Ridge"
+              ]
+            }
+          ]
         }
       ],
       "sources": {
         "announcement": "https://www.aniimo.com/newslist/detail/100342",
         "preview": "https://www.aniimo.com/newslist/detail/100372",
-        "guide": "https://aniimotools.dev/guides/december-10-update/"
+        "guide": "https://aniimotools.dev/guides/december-10-update/",
+        "patchNotes": "https://www.aniimo.com/newslist/detail/100386"
       },
       "regions": [
         {
@@ -163,6 +287,45 @@ globalThis.ANIIMO_SEASONS = {
         "eligibleStage": "nova",
         "exceptions": "existing explicitly supported exceptions only",
         "requireReleasedVerification": true
+      },
+      "systems": {
+        "prismanaMark": {
+          "cost": 4,
+          "cap": 9,
+          "recommendedAttributes": 2,
+          "overflow": "lowest-innate-potential",
+          "excludesCapafruit": true,
+          "stopWhenBothCapped": true
+        },
+        "eggHeist": {
+          "equipmentCoreAttributes": [
+            "DPS",
+            "BREAK",
+            "Heal"
+          ],
+          "legacyEquipmentUsable": true,
+          "chipCategories": [
+            "Skill",
+            "DPS",
+            "Survival"
+          ],
+          "abilityTreeSeason": 2
+        },
+        "holoBattle": {
+          "elements": [
+            "Fire",
+            "Lightning",
+            "Ice"
+          ],
+          "assaultAlpha": "Jeburst"
+        },
+        "homeland": {
+          "maxRVLevel": 25
+        },
+        "legendaryReunion": {
+          "availability": "permanent",
+          "specificSpeciesPendingVerification": true
+        }
       }
     }
   ]
