@@ -78,3 +78,63 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
 #bloomAtlasDialog .bloom-hunt-copy{display:grid;gap:3px}
 #bloomAtlasDialog .atlas-directory .bloom-atlas-row{border:0!important;border-bottom:1px solid var(--s2-rule)!important;border-radius:0!important;background:none!important;padding:8px 4px!important}
 #bloomAtlasDialog .atlas-directory .bloom-atlas-row[aria-pressed=true]{color:var(--green)}
+
+/* Final screenshot review: composition, region control and combat reference. */
+@layer uniform-single-card{
+ #collection .premium-card .card-destination{position:relative!important}
+ #collection .premium-card .card-destination-copy strong{color:var(--text)!important}
+ #collection .premium-card .card-destination:has(.destination-region-select) .card-destination-button{padding-bottom:34px!important}
+ #collection .premium-card .destination-region-select{position:absolute;bottom:5px;left:8px;right:8px;display:block;z-index:2}
+ #collection .premium-card .destination-region-select select{width:100%;min-width:0;padding:4px 5px;border:0;border-top:1px solid var(--s2-rule);background:transparent;color:var(--text);font-size:11px;min-height:27px}
+ #collection .premium-large .rc5430-incomplete>.premium-info{display:flex!important;flex-direction:column!important;gap:8px!important}
+ #collection .premium-large .rc5430-incomplete .showcase-discovery{flex:1!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+ #collection .premium-large .showcase-discovery .card-destination{flex:1!important;display:flex!important}
+ #collection .premium-large .showcase-discovery .card-destination-button{height:100%!important}
+ #collection .premium-large .showcase-discovery .card-destination-copy{height:100%!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:5px!important}
+ #collection .premium-large .destination-action{margin-top:auto!important}
+ #collection .premium-large .rc5432-side-equipment{flex:none!important}
+ @media(max-width:749px){
+ #collection .premium-cards .rc5420-header{height:auto!important;min-height:84px!important;max-height:none!important;grid-template-rows:auto auto auto!important;align-content:start!important;gap:5px!important}
+ #collection .premium-cards .rc5420-bottom{min-height:0!important;padding-bottom:4px!important}
+ #collection .premium-cards .rc5420-attributes{min-height:0!important}
+ #collection .premium-cards .rc5420-name{min-height:0!important}
+ #collection .premium-compact .density-form-row{margin-top:2px!important}
+ /* Species-specific initial framing, limited to standard artwork; user-selected custom art is preserved. */
+ #collection .premium-cards[data-species="Stellarys"] .premium-art[data-built-in-basic] img.creature-art{object-fit:contain!important;transform:scale(1.13)!important;transform-origin:50% 65%!important}
+ #collection :is(.premium-cards,.premium-compact)[data-species="Pouchwisp"] :is(.premium-art,.portrait) img.creature-art{object-fit:contain!important;transform:translateY(7%) scale(.94)!important}
+ #collection :is(.premium-cards,.premium-compact)[data-species="Glameep"] :is(.premium-art,.portrait) img.creature-art{object-fit:contain!important;transform:scale(.83)!important;transform-origin:center!important}
+ #collection .premium-compact[data-species="Glacy"] :is(.premium-art,.portrait) img.creature-art{object-fit:contain!important;transform:scale(.9)!important}
+ #collection .premium-compact[data-species="Turbo"] :is(.premium-art,.portrait) img.creature-art{object-fit:contain!important;transform:scale(.92)!important}
+ #collection .premium-cards[data-species="Cornet"] .premium-art[data-built-in-basic] img.creature-art{object-fit:contain!important;transform:scale(1.07)!important}
+ #collection .toolbar:has(>#favoritesOnly){top:env(safe-area-inset-top,0px)!important}
+ }
+ /* Matchup reference: use neutral surfaces, compact readable damage groups. */
+ #elementMatchups{padding:0!important;border-radius:12px!important;background:var(--panel)!important;overflow:hidden!important}
+ #elementMatchups .matchup-header{padding:9px 12px!important;gap:7px!important;background:transparent!important;border-bottom:1px solid var(--s2-rule)!important}
+ #elementMatchups .element-matchup-title{font-size:17px!important;line-height:1.2!important}
+ #elementMatchups .matchup-kicker{font-size:10px!important;letter-spacing:.04em}
+ #elementMatchups .matchup-close{min-height:36px!important;min-width:36px!important;border:0!important;background:transparent!important}
+ #elementMatchups .matchup-section{padding:9px 12px!important;margin:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--s2-rule)!important}
+ #elementMatchups .matchup-section h4{font-size:16px!important;margin:0 0 6px!important;line-height:1.2!important}
+ #elementMatchups .matchup-section-heading{margin:0 0 5px!important}
+ #elementMatchups .matchup-columns{gap:6px!important}
+ #elementMatchups .matchup-card{border:0!important;border-radius:7px!important;padding:6px!important;background:color-mix(in srgb,var(--panel2) 55%,transparent)!important}
+ #elementMatchups .matchup-row{border:0!important;box-shadow:none!important;padding:5px!important;gap:4px!important;background:transparent!important}
+ #elementMatchups .matchup-row-label{font-size:11px!important;line-height:1.25!important}
+ #elementMatchups .matchup-result{gap:5px!important;align-items:center!important;flex-wrap:wrap!important}
+ #elementMatchups .matchup-multiplier{font-size:15px!important;line-height:1.2!important;white-space:nowrap!important}
+ #elementMatchups .matchup-icons{gap:4px!important}
+ #elementMatchups .matchup-icon{min-width:28px!important;min-height:28px!important;width:28px!important;height:28px!important;padding:0!important}
+ #elementMatchups .matchup-icon .element-mark{width:23px!important;height:23px!important}
+ #elementMatchups .matchup-view-switch{padding:2px!important;margin:4px 0 7px!important;border:0!important;border-radius:7px!important;background:var(--bg)!important}
+ #elementMatchups .matchup-view-switch button{min-height:36px!important;padding:4px!important;font-size:12px!important;border:0!important;border-radius:5px!important}
+ #elementMatchups .matchup-view-switch button[aria-pressed=true]{background:var(--panel2)!important;color:var(--text)!important}
+ #elementMatchups .matchup-attack-heading{padding:0 0 5px!important;margin:0!important}
+ #elementMatchups .matchup-type-heading{font-size:13px!important;margin:0!important}
+ #elementMatchups .matchup-move-names{font-size:10px!important;line-height:1.35!important;margin:3px 0!important}
+}
+#bloomAtlasDialog#bloomAtlasDialog header button{background:transparent!important;border-color:transparent!important}
+#bloomAtlasDialog .bloom-hunt-filter{font-size:11px!important;color:var(--muted)}
+#bloomAtlasDialog .bloom-hunt-filter input{width:16px!important;height:16px!important}
+#bloomAtlasDialog .atlas-directory[hidden]{display:none!important}
+@media(pointer:coarse){#collection .showcase-source-badge:focus:not(:focus-visible),#collection .premium-type-trigger:focus:not(:focus-visible){outline:none!important}}
