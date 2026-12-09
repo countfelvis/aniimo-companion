@@ -67,6 +67,11 @@ with sync_playwright() as p:
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled',scale='css')
  page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
+ assert not page.locator('#season2Preview').evaluate('(e)=>e.open'), 'Season preview should start collapsed'
+ page.evaluate("closeDialog();openBloomAtlas('plains','The Argent Strait')")
+ assert page.locator('#bloomAtlasDialog .bloom-atlas-pin').count()==1, 'Argent Strait must have one Bloom'
+ assert page.locator('#bloomAtlasDialog .bloom-atlas-row').count()==1
+ page.locator('#bloomAtlasDialog header button').click()
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==2
