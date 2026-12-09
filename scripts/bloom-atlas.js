@@ -7,7 +7,8 @@
  ].map(([name,x,z,region,note,entrance])=>({name,x,z,region,note,entrance,source:entrance?entranceSource:plainsSource,world:'plains'}));
  const isles=[['Glimmer Coast',68.81,35.57,'Crescent Bay'],['White Sandbank',64.52,18.53,'Crescent Bay'],['Rosy Mirelands',34.69,43.55,'Rosy Mirelands'],['Cloudreach Falls',19.66,69.94,'Cloudreach Falls'],['Coral Terrace',71.68,60.18,'Whisperwake Isles'],['Wildwater Gorge',15.32,56.73,'Wildwater Gorge'],['Mirrorsea Village',69.90,19.20,'Crescent Bay'],['Woodbay Shoals',42,46.73,'Rosy Mirelands'],['Hanging Falls Cliffsteps',25.24,74.85,'Cloudreach Falls']].map(([name,x,z,region])=>({name,x,z,region,source:islesSource,world:'isles'}));
  const normalize=s=>String(s||'').toLowerCase().replace(/^the /,'').trim();
- const entries={plains,isles};
+ // Brightbough Plateau is not a separate Bloom in the current Argent Strait region.
+ const entries={plains:plains.filter(p=>p.name!=='Brightbough Plateau'),isles};
  function regionTargets(p,wishlistOnly=false){
   const rows=[];
   for(const c of data.creatures){if(c.caught||!formFor(c.name)?.prismana||(wishlistOnly&&!plannerWish.has(c.name)))continue;
@@ -26,7 +27,7 @@
   const searchLabel=d.querySelector('label'),controls=d.querySelector('.bloom-map-controls'),map=d.querySelector('.bloom-atlas-plot'),caption=d.querySelector('.bloom-atlas-caption'),panel=d.querySelector('.bloom-atlas-detail'),rows=d.querySelector('.bloom-atlas-list');
   const mapShell=document.createElement('section');mapShell.className='atlas-map-shell';map.before(mapShell);mapShell.append(map,controls,caption);
   const sidebar=document.createElement('section');sidebar.className='atlas-side';mapShell.after(sidebar);sidebar.append(panel);
-  const directory=document.createElement('details');directory.className='atlas-directory';directory.open=false;directory.innerHTML='<summary>All Bloom locations</summary>';directory.append(rows);sidebar.append(directory);mapShell.before(searchLabel);searchLabel.className='atlas-search';
+  const directory=document.createElement('details');directory.className='atlas-directory';directory.open=false;directory.innerHTML='<summary>Bloom locations</summary>';directory.append(rows);sidebar.append(directory);mapShell.before(searchLabel);searchLabel.className='atlas-search';
   const layout=document.createElement('div');layout.className='atlas-layout';mapShell.before(layout);layout.append(mapShell,sidebar);
   const q=s=>d.querySelector(s),input=q('input[type=search]'),plot=q('.bloom-atlas-plot'),detail=q('.bloom-atlas-detail'),list=q('.bloom-atlas-list');let selected=null;const scene=q('.bloom-map-scene');let scale=1,dx=0,dy=0;const pointers=new Map();let moved=false;
   function paint(){scene.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';scene.style.setProperty('--pin-scale',1/scale)}
@@ -44,7 +45,7 @@
   plot.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
   input.value=region||'';let initialRegion=normalize(region);directory.open=Boolean(region);
   const coords=p=>p.world==='isles'?p.x.toFixed(2)+'% across · '+p.z.toFixed(2)+'% down':p.x+', '+p.z;
-  function select(p){selected=p;detail.replaceChildren();const title=document.createElement('strong');title.textContent=normalize(p.name)===normalize(p.region)?p.name:p.name+' · '+p.region;const desc=document.createElement('p');desc.textContent=(p.entrance?'Approximate entrance coordinates: ':p.world==='isles'?'Approximate map image position: ':'Historical community coordinates (July snapshot): ')+coords(p);detail.append(title);if(p.note){const n=document.createElement('p');n.textContent=p.note;detail.append(n)}
+  function select(p){selected=p;detail.replaceChildren();const title=document.createElement('strong');title.textContent=normalize(p.name)===normalize(p.region)?p.name:p.name+' · '+p.region;const desc=document.createElement('p');desc.textContent=(p.entrance?'Approximate entrance coordinates: ':p.world==='isles'?'Approximate map image position: ':'Approximate historical reference coordinates (July snapshot): ')+coords(p);detail.append(title);if(p.note){const n=document.createElement('p');n.textContent=p.note;detail.append(n)}
    const links=document.createElement('div');links.className='bloom-atlas-links';const a=document.createElement('a');a.className='btn';a.href=pointLinks[p.name]||atlasUrl(world);a.target='_blank';a.rel='noopener noreferrer';a.textContent=pointLinks[p.name]?'Open reference location ↗':'Open interactive reference map ↗';detail.append(a);
    const source=document.createElement('a');source.href=p.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Source ↗';links.append(source);
    if(p.world==='plains'){const b=document.createElement('button');b.className='btn';b.textContent='Copy '+(p.entrance?'entrance':'coordinates');b.onclick=async()=>{try{await navigator.clipboard.writeText(coords(p));b.textContent='Copied ✓'}catch{b.textContent=coords(p)}};links.append(b)}
