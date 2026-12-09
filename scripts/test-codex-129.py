@@ -68,6 +68,18 @@ with sync_playwright() as p:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled',scale='css')
+ page.evaluate("toggleMultiFilters('collection',true)")
+ filters=page.locator('#collectionFilterPanel')
+ assert filters.is_visible()
+ assert filters.locator('.filter-quick button').count()==3
+ filters.locator('.filter-quick button').first.click()
+ assert page.locator('#collectionActiveFilters button').count()>=1
+ assert filters.locator('.filter-quick button').first.get_attribute('aria-pressed')=='true'
+ filters.locator('.filter-close').click()
+ assert not filters.is_visible()
+ page.locator('#collectionActiveFilters button').first.click()
+ assert page.locator('#collectionActiveFilters button').count()==0
+ assert page.locator('#creatures [data-species=Inferlupa] .destination-eyebrow').count()>=1 or width<750
  page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
  assert not page.locator('#season2Preview').evaluate('(e)=>e.open'), 'Season preview should start collapsed'
  page.evaluate("closeDialog();openBloomAtlas('plains','The Argent Strait')")
