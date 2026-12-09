@@ -128,7 +128,7 @@ html[data-aniimo-theme="dark"] :is(#settings .settings-card,#upgrades .panel,#ba
 
 /* Uncaught showcase cards: use a compact catalogue layout, not an empty build dossier. */
 #collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete>.rc5431-portrait{
- aspect-ratio:1/1!important;
+ aspect-ratio:3/4!important;
 }
 #collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete>.premium-info{
  align-self:start!important;justify-content:flex-start!important;min-height:0!important;gap:10px!important;
@@ -282,3 +282,26 @@ html:not([data-aniimo-theme="light"]):not([data-aniimo-theme="rainbow"]) body na
 #modal #dialog#dialog .guide611-method{border-bottom:0!important;padding-bottom:2px!important;}
 #bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin{scale:.82;}
 #bloomAtlasDialog#bloomAtlasDialog .bloom-atlas-pin[aria-pressed=true]{scale:1;}
+
+/* Match the closed one-card portrait footprint across collection states. */
+@layer showcase-state-layout {
+ #collection#collection#collection#collection#collection#collection#collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large .rc5430-incomplete>.rc5431-portrait {
+  aspect-ratio:3/4!important;
+ }
+ #collection#collection#collection#collection#collection#collection#collection#collection :is(#creatures,#otherFullCardGrid).grid[data-layout="large"] article.creature.premium-card.premium-large[data-state="none"] .rc5430-incomplete>.premium-info {
+  align-self:stretch!important;justify-content:space-between!important;
+ }
+}
+#collection#collection .premium-large .showcase-discovery .bloom-acquisition-link,
+#collection#collection .premium-large .showcase-discovery .bloom-acquisition-sublink {
+ display:grid!important;grid-template-columns:minmax(0,1fr) 12px!important;gap:4px 8px!important;
+ text-align:left!important;align-items:center!important;width:100%!important;
+ padding:10px 9px!important;border:1px solid color-mix(in srgb,var(--showcase-edge,var(--line)) 45%,var(--line))!important;
+ border-radius:8px!important;background:color-mix(in srgb,var(--panel2) 55%,transparent)!important;
+}
+#collection#collection .premium-large .showcase-discovery .bloom-acquisition-link .origin-bloom{grid-column:1;grid-row:1;font-size:14px!important;line-height:1.3!important}
+#collection#collection .premium-large .showcase-discovery .bloom-acquisition-link :is(.origin-world,.showcase-region-line){grid-column:1;grid-row:2;font-size:11px!important;line-height:1.35!important}
+#collection#collection .premium-large .showcase-discovery .bloom-acquisition-link:not(:has(.origin-bloom)) .origin-world{grid-row:1}
+#collection#collection .premium-large .showcase-discovery .bloom-info-chevron{grid-column:2;grid-row:1 / span 2;justify-self:end}
+#collection#collection .premium-large .showcase-discovery .bloom-world-picker{margin-top:5px!important}
+#collection#collection .premium-large .showcase-discovery .origin-world>span[aria-hidden=true]{display:none!important}
