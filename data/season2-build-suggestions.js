@@ -33,5 +33,18 @@
  add('Jartillary',fang,'ESTP','Start with unconditional damage through Flexible Assembly and the Bombardment payoff.','',true);
  add('Stashix',horn,'ESTP','Compare actual gauge break time in a coin-collection rotation. No assumed item interaction with coin count.','',true);
  add('Stromp',horn,'ESTP','Test Scorching Wave Surge’s Break payoff when spending Spin. Lava Fountain alone does not justify Waveguard.','',true);
+ // Use the established Season 1 reference for returning lines, not a player's equipping choices.
+ for(const [reference,forms] of [
+  ['Scrubbit-basic','Scrubbit'],
+  ['Squashel-basic','Squashel Squashel-valley Squashel-coastal'],
+  ['Eklue-basic','Eklue Eklue-snowfield Eklue-coastal'],
+  ['Coraliz-basic','Coraliz-grotto'],
+  ['Jabster-basic','Jabster-reefspire'],
+  ['Sugarslime-basic','Sugarslime-mountain Sugarslime-springwater'],
+  ['Buffby-basic','Buffby-valley Buffby-springwater'],
+  ['Gachapus-basic','Gachapus-coastal'],
+  ['Pouchwisp-basic','Pouchwisp-coraldune Pouchwisp-snowfield'],
+  ['Dewple-basic','Dewple-snowfield Dewple-coastal'],
+ ])for(const name of forms.split(' '))if(picks[name])picks[name].inherits=reference;
  c.season2BuildSuggestions=Object.freeze(picks);
 })();

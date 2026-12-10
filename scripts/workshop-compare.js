@@ -16,7 +16,7 @@
   'Miraculous Fleece':['Healing option; look for a kit that regularly overheals.','miraculous-fleece']
  };
  const pick=c=>{
-  const t=globalThis.ANIIMO_CATALOG.season2BuildSuggestions?.[c.name];
+  const t=season2BuildSuggestions[c.name];
   return t?[t.item,(t.preview?'Provisional: ':'')+t.why,t.alternate]:null;
  };
  const box=el('details','','workshop-compare');

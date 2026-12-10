@@ -26,6 +26,9 @@ with sync_playwright() as p:
   return keys.length===40&&keys.every(k=>{const p=season2BuildSuggestions[k];return p&&c.personalityTypes.includes(p.type)&&Object.hasOwn(c.initialItems,p.item)&&p.source})&&
   Object.values(season2BuildSuggestions).filter(p=>p.preview).length===4&&!season2BuildSuggestions.Tempestra&&!season2BuildSuggestions.Conchkid}""")
  assert page.evaluate("""()=>personalityRecommendations['Eklue-basic']?.type==='INTJ'&&personalityRecommendations['Squashel-basic']?.type==='ENTP'""")
+ assert page.evaluate("""()=>{const matches=Object.entries(season2BuildSuggestions).filter(([,p])=>p.inherits);
+ return matches.length===18&&matches.every(([id,p])=>p.item===(all.find(c=>c.name===p.inherits)?.ideal||newPrismanaInfo[p.inherits]?.item)&&personalityRecommend(id)===personalityRecommend(p.inherits)&&!p.alternate)}""")
+
  page.evaluate("""()=>{const c=data.creatures.find(x=>x.name==='Eklue');c.caught=true;c.personality='ISFJ';c.bound='Spirited Feather';c.boundItems=['Spirited Feather'];data.items['Spirited Feather']=1;save();render();window.beforeTrial=JSON.stringify({c,items:data.items})}""")
  expect(page.locator('#creatures article[data-species=Frostwingel] .premium-item-button').first).to_contain_text('Suggested to try')
  page.locator('#creatures article[data-species=Frostwingel] .premium-item-button').first.click()
@@ -41,11 +44,12 @@ with sync_playwright() as p:
  w=page.locator('#items .workshop-compare')
  w.locator('summary').click()
  options=w.get_by_label('Aniimo form')
- for id,item in [('Frostwingel','Waveguard Shield'),('Frostwingel-basic','Ferocious Fang'),('Tempelody-basic','Spirited Feather'),('Jabster-reefspire','Gargantuan Horn'),('Eklue','Spirited Feather')]:
+ for id,item in [('Frostwingel','Waveguard Shield'),('Frostwingel-basic','Ferocious Fang'),('Tempelody-basic','Spirited Feather'),('Jabster-reefspire','Gargantuan Horn'),('Eklue','Auspicious Bell'),('Dewple-coastal','Ferocious Fang'),('Squashel','Gargantuan Horn')]:
   options.select_option(id)
   expect(w.locator('.workshop-compare-card').nth(1)).to_contain_text(item)
  options.select_option('Scrubbit')
  expect(w.locator('.workshop-compare-card').nth(1)).to_contain_text('Provisional')
+ expect(w.locator('.workshop-compare-card').nth(1)).to_contain_text('Omenbone Flute')
  assert page.evaluate("""()=>window.beforeTrial===JSON.stringify({c:data.creatures.find(c=>c.name==='Eklue'),items:data.items})""")
  assert page.evaluate("""()=>{const f=data.creatures.find(c=>c.name==='Frostwingel');return !f.bound&&!f.ideal&&!f.personality&&personalityGet('Frostwingel')===''}""")
  print(engine,'40 exact suggestions, 4 provisional, current values preserved and no auto-binding passed',flush=True)

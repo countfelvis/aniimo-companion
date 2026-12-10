@@ -1148,7 +1148,17 @@ const aniilogCatalog=globalThis.ANIIMO_CATALOG.aniilogCatalog;
 // Species reference data, separate from owned inventory and saved builds.
 // Baselines are sourced recommendations, not proven optimal allocations.
 const newPrismanaInfo=globalThis.ANIIMO_CATALOG.newPrismanaInfo;
-const season2BuildSuggestions=globalThis.ANIIMO_CATALOG.season2BuildSuggestions||{};
+const season2BuildSuggestions=(()=>{
+ const refs=new Map(all.map(c=>[c.name,c.ideal])),catalog=globalThis.ANIIMO_CATALOG, out={};
+ for(const [name,pick] of Object.entries(catalog.season2BuildSuggestions||{})){
+  if(!pick.inherits){out[name]=pick;continue;}
+  const old=pick.inherits,item=refs.get(old)||newPrismanaInfo[old]?.item,type=catalog.personalityRecommendations[old]?.type;
+  const form=catalog.companionForms[old];
+  // Never read or overwrite someone's saved builds. A missing legacy pick stays pending.
+  if(item&&type)out[name]={...pick,item,type,alternate:'',why:'Same item and personality suggestion as Season 1 '+(form?.label||'Prismana')+' '+(form?.species||old)+'.'};
+ }
+ return Object.freeze(out);
+})();
 function applyResearchDefaults(){for(const c of data.creatures){const ref=newPrismanaInfo[c.name];if(ref&&!c.ideal)c.ideal=ref.item;}}
 function researchPanel(c,tab){
  const trial=season2BuildSuggestions[c.name];
@@ -5784,9 +5794,9 @@ function combatRoleCard(c){
 }
 function personalityRecommendation(name){
  const saved=personalityRecommendations[name];
- if(saved&&saved.basis!=='role')return saved;
  const t=season2BuildSuggestions[name];
- return (t?{...t,reason:'A '+(t.preview?'provisional ':'')+'kit-based starting point. Keep your current personality until you can compare.'}:saved)||(isIrisForm(name)?personalityRecommendations.Iris:null)||null;
+ if(saved&&saved.basis!=='role'&&!t?.inherits)return saved;
+ return (t?{...t,reason:t.inherits?t.why:'A '+(t.preview?'provisional ':'')+'kit-based starting point. Keep your current personality until you can compare.'}:saved)||(isIrisForm(name)?personalityRecommendations.Iris:null)||null;
 }
 function personalityRecommend(name){return personalityRecommendation(name)?.type||'';}
 function personalityAdvice(name){return personalityRecommendation(name)?.reason||'Recommendation under review.';}
