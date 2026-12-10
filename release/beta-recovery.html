@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="aniimo-beta-recovery" content="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Aniimo Companion · Beta recovery</title>
+<style>
+:root{font:16px system-ui;color:#edf1eb;background:#121819;--muted:#bec9c3;--line:#40514b;--panel:#1a2523;--green:#b7e7cd;--gold:#ead8ac}
+body{margin:0}main{box-sizing:border-box;max-width:58rem;margin:auto;padding:clamp(16px,4vw,36px)}header{padding-bottom:16px;border-bottom:1px solid var(--line)}h1{margin:.2rem 0 .65rem;font:700 clamp(2rem,6vw,3rem) Georgia,serif;color:var(--gold)}h2{font:700 1.4rem Georgia,serif;margin:12px 0}.eyebrow{font-size:.72rem;letter-spacing:.15em;color:var(--green);font-weight:700}p{line-height:1.5;margin:.5rem 0;color:var(--muted)}button,input{min-height:44px;font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 12px}button{cursor:pointer;color:var(--green);margin-top:10px}button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}label{display:grid;gap:6px}ul{list-style:none;padding:0;margin:.75rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px}li,details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;overflow-wrap:anywhere}li strong{display:block}li small{display:block;color:var(--muted);margin-top:4px}summary{cursor:pointer;min-height:28px;font-weight:700}details ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}details li{padding:7px}#count{font-size:.85rem}
+</style></head><body><main><header><div class="eyebrow">ANIIMO COMPANION · BETA</div><h1>Collection recovery</h1><p>The beta is temporarily in read-only mode. Nothing here edits your collection or syncs with Discord. When normal beta returns, it can open this device’s existing save.</p><p id="status" role="status">Looking for a save on this device…</p><button id="download" type="button" hidden>Download local save</button></header>
+<section id="collection" aria-labelledby="collectionTitle" hidden><h2 id="collectionTitle">Caught Aniimo</h2><label>Find an Aniimo<input type="search" id="query" autocomplete="off"></label><p id="count" aria-live="polite"></p><ul id="caught"></ul><details><summary>Held item inventory</summary><ul id="items"></ul></details></section><noscript>Enable JavaScript to view or download the save stored in this browser. This page does not change it.</noscript></main>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), add=(parent,tag,value)=>{
+ const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;
+};
+const txt=v=>typeof v==='string'&&v.trim()?v.trim():'', num=v=>Number.isFinite(v)?String(v):'';
+const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const read=(o,k)=>object(o)&&Object.hasOwn(o,k)?o[k]:undefined;
+const label=id=>{const [species,...form]=id.split('-');return species+(form.length?' · '+form.map(s=>s.slice(0,1).toUpperCase()+s.slice(1)).join(' '):'')};
+let raw;
+try{raw=localStorage.getItem('aniimo-companion-v1')}catch{
+ el('status').textContent='This browser did not allow access to local saves. Use the same browser and device you normally use for beta.';return;
+}
+if(raw===null){
+ el('status').textContent='No local save was found on this device. A cloud-only collection can be restored once normal beta is back.';return;
+}
+el('download').hidden=false;
+el('download').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ a.download='aniimo-beta-local-save-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+let data;
+try{data=JSON.parse(raw)}catch{}
+if(!object(data)||!Array.isArray(data.creatures)){
+ el('status').textContent='This local save cannot be previewed. You can still download the original file. Nothing has been changed.';return;
+}
+el('status').textContent='Showing the save on this device. If you use Discord sync, this may not include changes from another device.';
+const members=data.creatures.filter(c=>object(c)&&txt(c.name)&&c.caught===true)
+ .sort((a,b)=>a.name.localeCompare(b.name));
+function draw(){
+ const q=el('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean), list=el('caught');list.replaceChildren();
+ const shown=members.filter(c=>q.every(s=>label(c.name).toLowerCase().includes(s)));
+ el('count').textContent=shown.length===members.length?members.length+' caught':shown.length+' of '+members.length+' caught';
+ for(const c of shown){
+  const item=add(list,'li',''), b=read(data.builds,c.name);
+  add(item,'strong',label(c.name)+(c.favorite?' ★':''));
+  const look=txt(read(c.appearance,'variant'))||txt(c.appearance), details=[look&&'Appearance: '+look,num(read(b,'level'))&&'Level '+num(b.level),num(read(b,'cp'))&&num(b.cp)+' CP'].filter(Boolean);
+  if(details.length)add(item,'small',details.join(' · '));
+  const stats=read(b,'innate');if(Array.isArray(stats)&&stats.some(x=>Number.isFinite(x)))add(item,'small',stats.slice(0,6).map((v,i)=>['ATK','REGEN','BREAK','P.DEF','M.DEF','HP'][i]+' '+(num(v)||'?')).join(' · '));
+  const gear=[...new Set([...(Array.isArray(c.boundItems)?c.boundItems:[]),c.bound].map(txt).filter(Boolean))];
+  if(gear.length)add(item,'small','Bound: '+gear.join(', '));
+ }
+ if(!shown.length)add(list,'li',members.length?'No matching Aniimo.':'No caught Aniimo in this local save.');
+}
+const items=object(data.items)?Object.entries(data.items).filter(([,v])=>Number.isInteger(v)&&v>0).sort(([a],[b])=>a.localeCompare(b)):[];
+for(const [name,count] of items)add(el('items'),'li',name+' ×'+count);
+if(!items.length)add(el('items'),'li','No items recorded.');
+el('query').oninput=draw;draw();el('collection').hidden=false;
+})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+</script></body></html>

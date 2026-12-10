@@ -36,6 +36,9 @@ def build(beta_ref, output):
         raise ValueError("Use a new output directory; existing builds won't be overwritten.")
     beta = subprocess.check_output(["git", "-C", str(beta_ref), "show", f"{BETA_REF}:index.html"]).decode("utf-8")
     raw_dev = (DEV/"index.html").read_text(encoding="utf-8")
+    raw_dev, changed = re.subn(r"DEV 7\.1\.0 RC54\.\d+", "BETA 0.9.42", raw_dev)
+    if changed != 6:
+        raise ValueError("Expected six version labels in the dev build")
     html = raw_dev.replace(OLD_DEV+"aniimo-companion-dev-v155-data", "aniimo-companion-v1").replace(OLD_DEV, BETA)
     html = once(html, "let startupBlocked37=false, data;", line(beta,"let startupBlocked37"))
     html = once(html, line(html,'try{const raw=localStorage.getItem("aniimo-companion-v1")'), line(beta,'try{const raw=localStorage.getItem("aniimo-companion-v1")'))
