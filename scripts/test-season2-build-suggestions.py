@@ -22,6 +22,8 @@ with sync_playwright() as p:
  page.goto(url,wait_until='commit',timeout=90000)
  page.wait_for_function("document.querySelector('#creatures article')&&typeof season2BuildSuggestions==='object'&&!!document.querySelector('.workshop-compare')",timeout=90000)
  page.evaluate("exploreWithoutSetup();closeDialog();setCollectionLayout('large')")
+ mark=page.get_by_role('button',name='Mark all seen')
+ if mark.is_visible(): mark.click()
  assert page.evaluate("""()=>{const c=ANIIMO_CATALOG, keys=Object.entries(c.companionForms).filter(([n,f])=>f.catalogAddedIn===2&&f.stage==='Nova').map(([n])=>n);
   return keys.length===40&&keys.every(k=>{const p=season2BuildSuggestions[k];return p&&c.personalityTypes.includes(p.type)&&Object.hasOwn(c.initialItems,p.item)&&p.source})&&
   Object.values(season2BuildSuggestions).filter(p=>p.preview).length===4&&!season2BuildSuggestions.Tempestra&&!season2BuildSuggestions.Conchkid}""")

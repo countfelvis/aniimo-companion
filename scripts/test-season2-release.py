@@ -39,6 +39,8 @@ def check_season2_gallery(browser, url, mobile, engine):
     page.evaluate("window.exploreWithoutSetup();closeDialog();document.querySelector('[data-portrait-choice=basic]').click()")
     expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","off")
     page.evaluate("setCollectionLayout('large')")
+    mark=page.get_by_role('button',name='Mark all seen')
+    if mark.is_visible(): mark.click()
     scene=page.locator('#creatures article[data-species="Malevsera"] .art-window')
     if scene.count():
         expect(scene).to_have_css("background-image","none")
@@ -173,6 +175,8 @@ try:
                 data.builds.Scorchhowl={innate:[8,7,6,5,4,3],recommended:[0,1],capafruit:false,inputMode:'before'}
             }""")
         if not CANDIDATE:
+            mark=page.get_by_role('button',name='Mark all seen')
+            if mark.is_visible(): mark.click()
             added = ("Scrubbit","Squashel","Eklue","Wavwal","Streap","Jartillary","Stashix","Stromp")
             basic = ("Frostwingel","Malevsera","Wavwal","Jartillary","Streap","Stromp","Stashix","Jargoyle","Tempelody")
             variants = {

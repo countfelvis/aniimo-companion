@@ -1,0 +1,19 @@
+{
+  "dev_commit": "ff1cde2579f327476b7f57e6075249e319d2c6d3",
+  "beta_reference": "5fa1936c23ffc7703aadfa779c82c22d77b54b6d",
+  "version": "BETA 0.9.42",
+  "candidate": {
+    "files": 2635,
+    "bytes": 24827545,
+    "file_list_sha256": "db4bf7e480942fdd4929c6b9807ea8d5e029700f22e04bc207c32b13ebbae514",
+    "index_sha256": "46fff0ff386e9c185e56be80e54f3621c13cab60c6479716f9befcd03b958c4a",
+    "worker_sha256": "de6cdf466057ec75167691eca9ffb5c40056f05246bad20f3a66dfb94c7270a1"
+  },
+  "recovery": {
+    "files": 2,
+    "bytes": 7496,
+    "file_list_sha256": "088e31da1ae996aad1c5164acc6e819119268b29c75a197b281e5b389bdf3268",
+    "index_sha256": "03d2bfcb0bf570ca4f626e87dd522256fbbcb1dfc2e9176e60fefb316f962730",
+    "worker_sha256": "f6864656dcd5cfe9a6ab468184345b933639d6d5a0bb36a92d094291a2732878"
+  }
+}
