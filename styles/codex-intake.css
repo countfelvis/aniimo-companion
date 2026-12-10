@@ -27,4 +27,4 @@ html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is
 html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice-name{grid-area:name!important;display:block}
 html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice-number{grid-area:code!important}
 html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) input[type=checkbox]{grid-area:check!important;justify-self:end}
-html body #modal.modal #dialog.dialog#dialog:has(.first-setup-head) [data-quick-upload].btn.primary small{color:#d4dee9!important;-webkit-text-fill-color:currentColor!important}
+html body #modal.modal #dialog.dialog#dialog:has(.first-setup-head) [data-quick-upload].btn.primary small{color:inherit!important;-webkit-text-fill-color:currentColor!important}
