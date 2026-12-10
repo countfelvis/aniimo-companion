@@ -25,3 +25,4 @@
 #pathfinderDialog .pf-encounter-top .pf-season-jump{min-height:44px;white-space:normal;text-align:left;font-weight:700}
 #pathfinderDialog .pf-encounter-top a{min-height:44px;display:inline-flex;align-items:center;font-size:11px}
 #pathfinderDialog article[data-pf-season-entry]:focus{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}
+#bloomAtlasDialog#bloomAtlasDialog header .atlas-back{width:auto;flex:none;padding:0 10px!important;white-space:nowrap;font-size:12px}

@@ -168,7 +168,9 @@ try:
             map_button.click()
             atlas = page.get_by_role("dialog", name="World atlas")
             expect(atlas.get_by_role("button", name="Whisperwake Isles")).to_have_attribute("aria-pressed", "true")
-            atlas.get_by_role("button", name="Back to Pathfinder").click()
+            back = atlas.get_by_role("button", name="Back to Pathfinder")
+            assert back.evaluate("(b) => b.scrollWidth <= b.clientWidth"), "Map back label is clipped"
+            back.click()
             atlas.wait_for(state="detached")
             expect(map_button).to_be_focused()
             expect(region_button).to_have_count(1)
