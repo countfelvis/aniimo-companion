@@ -3,7 +3,17 @@
  const normalize=v=>String(v??'').toLowerCase().trim();
  const node=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const button=(txt,fn,cls='btn')=>{const b=node('button',cls,txt);b.type='button';b.onclick=fn;return b};
- const worldOf=(region,detail='')=>/whisperwake|crescent bay|rosy mirelands|wildwater gorge|cloudreach falls/i.test(region+' '+detail)?'isles':/breezy plains/i.test(region)?'plains':'other';
+ const seasonTwo=()=>globalThis.ANIIMO_SEASONS?.seasons?.find(s=>s.id==='season-2');
+ const seasonRegion=name=>seasonTwo()?.regions.find(r=>[r.name,...(r.aliases||[])].some(label=>normalize(label)===normalize(name)));
+ const worldOf=(region,detail='')=>seasonRegion(region)||seasonRegion(detail)||/whisperwake|crescent bay|rosy mirelands|wildwater gorge|cloudreach falls/i.test(region+' '+detail)?'isles':/breezy plains/i.test(region)?'plains':'other';
+ function regionRoutes(region){
+  const schedule=globalThis.aniimoSeasonSchedule;
+  return (seasonTwo()?.entries||[]).flatMap(entry=>{
+   if(entry.encounter?.regionId===region.id)return [{entry,status:'Prismana Flow',source:entry.encounter.source,windows:[]}];
+   const windows=(schedule?.windows(entry)||[]).filter(w=>w.regions?.includes(region.name));
+   return windows.length?[{entry,status:schedule.status({...entry,windows}),source:entry.source,windows}]:[];
+  });
+ }
  const eligible=c=>!isAlpha(c)&&!hiddenStarter(c)&&!hiddenNova(c);
  const wish=c=>!!(c.favorite||plannerWish.has(c.name));
  const bloomKey=p=>p.world+':'+p.name;
@@ -19,6 +29,10 @@
  }
  function atlasRows(s){
   const rows=[];
+  for(const region of seasonTwo()?.regions||[]){
+   const routes=regionRoutes(region);
+   rows.push({id:'s2-region:'+region.id,kind:'region',title:region.name,region:'Whisperwake Isles',world:'isles',detail:routes.map(({entry})=>entry.name).join(' · ')||'Season 2 area',searchText:region.aliases?.join(' '),done:false,action:()=>show('season',region.id),inDialog:true});
+  }
   for(const p of s.blooms)rows.push({id:'b:'+bloomKey(p),kind:'bloom',title:p.name,region:p.region,world:p.world,detail:p.entrance?'Entrance only · '+p.note:p.world==='isles'?'Recorded map position':'Community game coordinates',done:s.done.has(bloomKey(p)),favorite:false,weather:false,source:p.source,action:()=>window.openBloomAtlas(p.world,p.name)});
   for(const c of data.creatures.filter(c=>!isAlpha(c)&&!hiddenStarter(c))){
    for(const [i,r] of acquisitionFor(c.name).entries()){
@@ -41,13 +55,13 @@
   }
   return rows;
  }
- const kindLabel={bloom:'Bloom waypoint',wild:'Wild encounter',hunt:'Prismana hunt',alpha:'Alpha boss',gear:'Equipment'};
- const kindIcon={bloom:'✦',wild:'⌖',hunt:'◇',alpha:'⚔',gear:'◆',profile:'✓'};
- const statusText=r=>r.kind==='bloom'?(r.detail.startsWith('Entrance only')?'Entrance':'Map reference'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
+ const kindLabel={region:'Season 2 area',bloom:'Bloom waypoint',wild:'Wild encounter',hunt:'Prismana hunt',alpha:'Alpha boss',gear:'Equipment'};
+ const kindIcon={region:'⌖',bloom:'✦',wild:'⌖',hunt:'◇',alpha:'⚔',gear:'◆',profile:'✓'};
+ const statusText=r=>r.kind==='region'?'Area guide':r.kind==='bloom'?(r.detail.startsWith('Entrance only')?'Entrance':'Map reference'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
  let d,body;
  const closeThen=fn=>{d.close();fn()};
  function row(r,desc=r.detail){
-  const b=button('',()=>closeThen(r.action),'btn pf-row');const mark=node('span','pf-mark pf-'+r.kind,kindIcon[r.kind]||'✦');mark.setAttribute('aria-hidden','true');
+  const b=button('',()=>r.inDialog?r.action():closeThen(r.action),'btn pf-row');const mark=node('span','pf-mark pf-'+r.kind,kindIcon[r.kind]||'✦');mark.setAttribute('aria-hidden','true');
   const text=node('span','pf-row-copy');text.append(node('strong','',r.title),node('small','',r.region||desc||''));if(desc&&r.region&&desc!==r.region)text.append(node('small','pf-detail',desc));
   const tail=node('span','pf-row-tail');tail.append(node('small',r.done?'pf-completed':'',r.kind==='profile'?'Incomplete':statusText(r)),node('span','pf-arrow','›'));b.append(mark,text,tail);return b;
  }
@@ -92,7 +106,7 @@
   const count=node('p','pf-count');count.setAttribute('aria-live','polite');const list=node('div','pf-list');body.append(count,list);
   let limit=40;
   function draw(reset=true){
-   if(reset)limit=40;const q=normalize(search.value);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||normalize([r.title,r.region,r.detail,kindLabel[r.kind]].join(' ')).includes(q))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='missing'&&r.missing>0));
+   if(reset)limit=40;const q=normalize(search.value);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||normalize([r.title,r.region,r.detail,r.searchText,kindLabel[r.kind]].join(' ')).includes(q))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='missing'&&r.missing>0));
    count.textContent=rows.length+' matching records';list.replaceChildren();
    if(!rows.length)list.append(node('p','pf-empty','No matching locations. Try clearing your filters.'));
    rows.slice(0,limit).forEach(r=>list.append(row(r,kindLabel[r.kind]+' · '+r.detail)));
@@ -100,25 +114,48 @@
   }
   search.addEventListener('input',()=>draw());for(const e of [world,kind,status])e.onchange=()=>draw();draw();
  }
- function seasonGuide(){
-  const season=globalThis.ANIIMO_SEASONS?.seasons?.find(x=>x.id==='season-2');body.replaceChildren();if(!season)return;
+ function seasonGuide(regionId){
+  const season=seasonTwo();body.replaceChildren();if(!season)return;
   const schedule=globalThis.aniimoSeasonSchedule;
   const hero=node('section','pf-season-hero');hero.append(node('small','','SEASON 2 · '+(schedule?.phase()||'Field guide').toUpperCase()),node('h3','',season.name),node('p','',season.announcedCount+' new Aniimo in Part I'));body.append(hero);
   body.append(node('p','pf-muted','Times use the Americas server clock (UTC−4). Unverified forms do not count toward your collection.'));
+  body.append(node('h3','','Whisperwake Isles routes'));
+  body.append(node('p','pf-muted','Area-level guidance only. Exact Bloom and spawn pins aren’t verified for these areas.'));
+  const regions=node('div','pf-season-regions');let selected;
+  for(const r of season.regions||[]){
+   const n=node('section','pf-season-entry pf-region-route');n.dataset.regionRoute=r.id;n.tabIndex=-1;
+   if(r.id===regionId)selected=n;
+   n.append(node('strong','',r.name));
+   if(r.aliases?.length)n.append(node('small','','Also called '+r.aliases.join(', ')));
+   const routes=regionRoutes(r);
+   for(const {entry,status,source,windows} of routes){
+    const route=node('div','pf-region-encounter');
+    const link=node('a','','Prismana '+entry.name);link.href=source;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Source for Prismana '+entry.name);
+    route.append(link,node('small','',status+(windows.length?' · Vein Abundance':'')));
+    for(const w of windows)route.append(node('small','',schedule.windowLabel({...w,regions:[]})));
+    n.append(route);
+   }
+   if(!routes.length)n.append(node('small','','No area-level encounter verified yet'));
+   regions.append(n);
+  }
+  body.append(regions);
   body.append(node('h3','','Acquisition guide'));
   for(const e of season.entries){
    const n=node('article','pf-season-entry');n.append(node('strong','',e.name),node('small','',e.label),node('small','',schedule?.status(e)||'Check the official schedule'));
    for(const w of schedule?.windows(e)||[])n.append(node('small','',schedule.windowLabel(w)));
    if(e.requirement)n.append(node('small','','Requires '+e.requirement));
    if(e.detail)n.append(node('small','',e.detail));
+   if(e.encounter){
+    const r=season.regions.find(r=>r.id===e.encounter.regionId);
+    n.append(node('small','',e.encounter.trigger+' · '+(r?.name||'Exact area not confirmed')));
+   }
    body.append(n);
   }
-  body.append(node('h3','','New areas'));
-  const regions=node('div','pf-season-regions');for(const r of season.regions||[]){const n=node('div','pf-season-entry');n.append(node('strong','',r.name),node('small','',r.aliases?.length?'Also announced as '+r.aliases.join(', ')+' · map pending verification':'Map and encounters pending verification'));regions.append(n)}body.append(regions);
   const links=node('div','pf-season');for(const [key,label] of [['patchNotes','Official patch notes ↗'],['knownIssues','Known issues and balance changes ↗']]){if(!season.sources?.[key])continue;const a=node('a','btn',label);a.href=season.sources[key];a.target='_blank';a.rel='noopener noreferrer';links.append(a)}body.append(links);
   body.append(button('Export collection backup',()=>exportBackup(),'btn pf-primary'));
+  if(selected){selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest'})}
  }
- function show(tab){for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():tab==='season'?seasonGuide():journal()}
+ function show(tab,regionId){for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():tab==='season'?seasonGuide(regionId):journal()}
  window.openPathfinder=function(tab='journal'){
   if(document.getElementById('pathfinderDialog'))return;
   d=node('dialog','pf-dialog');d.id='pathfinderDialog';d.setAttribute('aria-labelledby','pfTitle');

@@ -50,13 +50,17 @@
       const card=el('article','s2-season-entry'),title=el('strong','',e.name),label=el('small','',e.label),state=el('small','s2-season-status',status(e,now));
       card.dataset.seasonEntry=e.id;card.append(title,label,state);
       for(const w of windows(e))card.append(el('small','',windowLabel(w)));
+      if(e.encounter){
+        const region=season.regions.find(r=>r.id===e.encounter.regionId);
+        card.append(el('small','',e.encounter.trigger+' · '+(region?.name||'Exact area not confirmed')));
+      }
       if(e.requirement)card.append(el('small','','Requires '+e.requirement));
       if(e.detail)card.append(el('small','',e.detail));
       grid.append(card);
     }
   }
   filter.onchange=draw;root.addEventListener('toggle',()=>{if(root.open)draw()});draw();
-  const regions=el('details','s2-region-directory');regions.append(el('summary','','New Whisperwake Isles areas'));for(const r of season.regions)regions.append(el('p','',r.name+' · map coordinates pending'));content.append(regions);
+  const regions=el('button','btn','Open Whisperwake Isles routes in Pathfinder');regions.type='button';regions.onclick=()=>openPathfinder('season');content.append(regions);
   const mark=el('button','btn','Open Prismana Mark planner');mark.type='button';mark.onclick=()=>planner();content.append(mark);
   for(const [label,url] of [['Official Season 2 patch notes ↗',season.sources.patchNotes],['Known issues and balance changes ↗',season.sources.knownIssues]]){if(!url)continue;const link=el('a','',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';content.append(link)}
  }

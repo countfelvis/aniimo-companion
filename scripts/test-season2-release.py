@@ -134,6 +134,29 @@ try:
             tempestra = pathfinder.locator(".pf-season-entry").filter(has=page.get_by_text("Tempestra", exact=True))
             expect(tempestra).to_contain_text("Upcoming")
             expect(tempestra).to_contain_text("weekly limit")
+            expect(pathfinder.locator("[data-region-route]")).to_have_count(4)
+            for area, regional, timed in (("sunset-shoals", "Squashel", "Stashix"),
+                                          ("tidehaze-isle", "Eklue", "Jartillary"),
+                                          ("icewind-coast", "Wavwal", None),
+                                          ("rimefrost-reach", None, "Stromp")):
+                region = pathfinder.locator(f'[data-region-route="{area}"]')
+                if regional:
+                    expect(region.get_by_role("link",name=f"Source for Prismana {regional}")).to_be_visible()
+                    expect(region).to_contain_text("Prismana Flow")
+                if timed:
+                    expect(region.get_by_role("link",name=f"Source for Prismana {timed}")).to_be_visible()
+                    expect(region).to_contain_text("Vein Abundance")
+                expect(region).not_to_contain_text("Streap")
+            expect(pathfinder.locator("article").filter(has=page.get_by_text("Streap",exact=True))).to_contain_text("Exact area not confirmed")
+            assert page.evaluate("""() => !Object.values(window.bloomAtlasEntries||{}).flat().some(
+                x => ['Sunset Shoals','Tidehaze Isle','Icewind Coast','Frostbound Reaches'].includes(x.region))"""), "Unverified terrain marker"
+            pathfinder.get_by_role("button",name="Atlas",exact=True).click()
+            pathfinder.get_by_label("World",exact=True).select_option("isles")
+            pathfinder.get_by_label("Search exploration atlas").fill("Rimefrost Reach")
+            region_button = pathfinder.get_by_role("button",name="Frostbound Reaches",exact=False)
+            expect(region_button).to_have_count(1)
+            region_button.click()
+            expect(pathfinder.locator('[data-region-route="rimefrost-reach"]')).to_be_focused()
             pathfinder.get_by_role("button", name="Close Pathfinder").click()
             pathfinder.wait_for(state="detached")
             print(f"{engine}: official Season 2 calendar boundaries passed", flush=True)

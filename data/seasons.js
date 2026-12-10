@@ -89,7 +89,12 @@ globalThis.ANIIMO_SEASONS = {
           "collectionEligibility": "pending-verification",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
-          "acquisitionKind": "regional"
+          "acquisitionKind": "regional",
+          "encounter": {
+            "trigger": "Prismana Flow",
+            "source": "https://x.com/Aniimo_EN/status/2129214273838555175",
+            "regionId": "sunset-shoals"
+          }
         },
         {
           "id": "eklue-prismana",
@@ -99,7 +104,12 @@ globalThis.ANIIMO_SEASONS = {
           "collectionEligibility": "pending-verification",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
-          "acquisitionKind": "regional"
+          "acquisitionKind": "regional",
+          "encounter": {
+            "trigger": "Prismana Flow",
+            "source": "https://x.com/Aniimo_EN/status/2129576632654475478",
+            "regionId": "tidehaze-isle"
+          }
         },
         {
           "id": "wavwal-prismana",
@@ -109,7 +119,12 @@ globalThis.ANIIMO_SEASONS = {
           "collectionEligibility": "pending-verification",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
-          "acquisitionKind": "regional"
+          "acquisitionKind": "regional",
+          "encounter": {
+            "trigger": "Prismana Flow",
+            "source": "https://x.com/Aniimo_EN/status/2130014538292506630",
+            "regionId": "icewind-coast"
+          }
         },
         {
           "id": "streap-prismana",
@@ -119,7 +134,11 @@ globalThis.ANIIMO_SEASONS = {
           "collectionEligibility": "pending-verification",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
-          "acquisitionKind": "regional"
+          "acquisitionKind": "regional",
+          "encounter": {
+            "trigger": "Prismana Flow",
+            "source": "https://x.com/Aniimo_EN/status/2130376952808644689"
+          }
         },
         {
           "id": "scrubbit-prismana",
@@ -294,25 +313,25 @@ globalThis.ANIIMO_SEASONS = {
           "id": "sunset-shoals",
           "name": "Sunset Shoals",
           "world": "Whisperwake Isles",
-          "status": "announced"
+          "status": "released"
         },
         {
           "id": "tidehaze-isle",
           "name": "Tidehaze Isle",
           "world": "Whisperwake Isles",
-          "status": "announced"
+          "status": "released"
         },
         {
           "id": "icewind-coast",
           "name": "Icewind Coast",
           "world": "Whisperwake Isles",
-          "status": "announced"
+          "status": "released"
         },
         {
           "id": "rimefrost-reach",
           "name": "Frostbound Reaches",
           "world": "Whisperwake Isles",
-          "status": "announced",
+          "status": "released",
           "aliases": [
             "Rimefrost Reach"
           ]
