@@ -9,7 +9,7 @@
  function regionRoutes(region){
   const schedule=globalThis.aniimoSeasonSchedule;
   return (seasonTwo()?.entries||[]).flatMap(entry=>{
-   if(entry.encounter?.regionId===region.id)return [{entry,status:'Prismana Flow',source:entry.encounter.source,windows:[]}];
+   if(entry.encounter?.regionId===region.id)return [{entry,status:'Prismana Flow',source:entry.encounter.locationSource||entry.encounter.source,windows:[]}];
    const windows=(schedule?.windows(entry)||[]).filter(w=>w.regions?.includes(region.name));
    return windows.length?[{entry,status:schedule.status({...entry,windows}),source:entry.source,windows}]:[];
   });
@@ -94,7 +94,7 @@
   const prepare=button('Cache caught portraits',async()=>{
    const controller=navigator.serviceWorker?.controller;
    if(!controller||!window.caches){offlineStatus.textContent='Offline cache not ready. Reload while online and try again.';return}
-   const paths=[...new Set(s.creatures.filter(c=>c.caught).map(c=>artFor(c,chosenAppearance(c))).filter(v=>typeof v==='string'&&/^assets\/(artwork|portraits-hd|items)\/[a-zA-Z0-9._-]+$/.test(v)))];
+   const paths=[...new Set(s.creatures.filter(c=>c.caught).map(c=>artFor(c,chosenAppearance(c))).filter(v=>typeof v==='string'&&/^(?:assets\/(?:artwork|portraits-hd|items)|portrait-packs\/season2-v1)\/[a-zA-Z0-9._-]+$/.test(v)))];
    if(!paths.length){offlineStatus.textContent='No caught portraits to cache yet.';return}
    prepare.disabled=true;let saved=0;
    for(const path of paths){if(!offline.isConnected)break;try{const response=await fetch(path);if(response.ok&&await caches.match(new URL(path,location.href).href))saved++}catch{}offlineStatus.textContent=saved+' / '+paths.length+' portraits cached';}

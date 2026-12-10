@@ -63,7 +63,7 @@ def check_season2_gallery(browser, url, mobile, engine):
         if mobile: pick.tap()
         else: pick.click()
         preview=page.get_by_role("dialog",name="Appearance preview")
-        path=f"assets/portraits-hd/{name.lower()}-prismana-sparkling-{number}.webp"
+        path=f"portrait-packs/season2-v1/{name.lower()}-prismana-sparkling-{number}.webp"
         expect(preview.locator("img")).to_have_attribute("src",path)
         assert preview.locator(".rc342-preview-panel").evaluate("(e)=>getComputedStyle(e).backgroundImage")== "none"
         apply_look=preview.get_by_role("button",name="Mark owned & set active")
@@ -163,7 +163,8 @@ try:
                 data.builds.Scorchhowl={innate:[8,7,6,5,4,3],recommended:[0,1],capafruit:false,inputMode:'before'}
             }""")
         if not CANDIDATE:
-            forms = ("Frostwingel", "Malevsera")
+            added = ("Scrubbit","Squashel","Eklue","Wavwal","Streap","Jartillary","Stashix","Stromp")
+            forms = ("Frostwingel", "Malevsera", *added)
             page.evaluate("""(forms)=>{
                 closeDialog();
                 const before=JSON.parse(JSON.stringify(data));
@@ -261,6 +262,29 @@ try:
                 print("webkit: Skills taps passed on the 5/6 and 6/6 mobile cards",flush=True)
             page.evaluate("setCollectionLayout('compact'); window.scrollTo(0,0)")
             print(f"{engine}: first Season 2 cards rendered and old save migrated",flush=True)
+            for new_name in added:
+                card=page.locator(f'#creatures article[data-species="{new_name}"]')
+                expect(card).to_have_count(1)
+                img=card.locator('img.creature-art')
+                expect(img).to_have_attribute("src",f"assets/portraits-hd/{new_name.lower()}-prismana.webp")
+                assert img.evaluate("(e)=>{e.loading='eager';return e.decode().then(()=>e.naturalWidth>0)}")
+            assert page.evaluate("""names=>names.every(name=>{
+                const f=formFor(name);
+                const c=data.creatures.find(c=>c.name===name);
+                return f?.prismana&&f.stage==='Nova'&&!supportsAlpha(c)
+                    &&getFormGuideSkills6325(name).filter(x=>x.category==='Combat skill').length===4;
+            })""",list(added))
+            assert page.evaluate("""()=>['Tressix','Stroop','Jarley','Tempecho','Cheekie','Malangel','Tempestra']
+                .every(name=>!data.creatures.some(c=>c.name===name))""")
+            assert page.evaluate("""()=>combatRoleDisplay(data.creatures.find(c=>c.name==='Eklue'))==='SUPPORT'
+                && acquisitionLiveStatus(acquisitionFor('Streap')[0])==='permanent' """)
+            scrubbit=page.locator('#creatures article[data-species="Scrubbit"]')
+            menu=scrubbit.locator("details.premium-menu")
+            menu.locator("summary").click()
+            menu.get_by_role("button",name="Skills",exact=True).click()
+            scrubbit_skills=page.get_by_role("dialog",name="Scrubbit · Prismana skill guide")
+            expect(scrubbit_skills.get_by_text("Lumin Leaf Strike",exact=True)).to_be_visible()
+            scrubbit_skills.get_by_role("button",name="Close").click()
             check_season2_gallery(browser,dev,mobile,engine)
             guide = page.locator("#season2Preview")
             page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
@@ -279,6 +303,7 @@ try:
                 season_filter.select_option("all")
                 season_filter.select_option("seasonal")
                 assert availability("scrubbit-prismana") == expected, stamp
+                assert page.evaluate("acquisitionLiveStatus(acquisitionFor('Scrubbit')[0])") == ("active" if expected=="In season" else "upcoming"), stamp
             for stamp, expected in [("2026-12-18T13:59:59+00:00","Upcoming"),
                                     ("2026-12-18T14:00:00+00:00","In season"),
                                     ("2027-03-04T12:00:00+00:00","Ended")]:
@@ -298,7 +323,7 @@ try:
             for area, regional, timed in (("sunset-shoals", "Squashel", "Stashix"),
                                           ("tidehaze-isle", "Eklue", "Jartillary"),
                                           ("icewind-coast", "Wavwal", None),
-                                          ("rimefrost-reach", None, "Stromp")):
+                                          ("rimefrost-reach", "Streap", "Stromp")):
                 region = pathfinder.locator(f'[data-region-route="{area}"]')
                 if regional:
                     expect(region.get_by_role("link",name=f"Source for Prismana {regional}")).to_be_visible()
@@ -306,8 +331,9 @@ try:
                 if timed:
                     expect(region.get_by_role("link",name=f"Source for Prismana {timed}")).to_be_visible()
                     expect(region).to_contain_text("Vein Abundance")
-                expect(region).not_to_contain_text("Streap")
-            expect(pathfinder.locator("article").filter(has=page.get_by_text("Streap",exact=True))).to_contain_text("Exact area not confirmed")
+                if area!="rimefrost-reach":
+                    expect(region).not_to_contain_text("Streap")
+            expect(pathfinder.locator("article").filter(has=page.get_by_text("Streap",exact=True))).to_contain_text("Frostbound Reaches")
             assert page.evaluate("""() => !Object.values(window.bloomAtlasEntries||{}).flat().some(
                 x => ['Sunset Shoals','Tidehaze Isle','Icewind Coast','Frostbound Reaches'].includes(x.region))"""), "Unverified terrain marker"
             pathfinder.get_by_role("button",name="Atlas",exact=True).click()

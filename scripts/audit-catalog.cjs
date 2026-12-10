@@ -7,10 +7,10 @@ for(const field of ['companionForms','aniilogCatalog','artManifest','initialItem
  for(const id of Object.keys(old[field]))assert(Object.hasOwn(c[field],id),'Removed stable catalog key: '+field+'/'+id);
 }
 for(const v of old.base)assert(c.base.some(n=>n[0]===v[0]),'Removed creature: '+v[0]);
-const missing=[];function walk(v){if(typeof v==='string'&&v.startsWith('assets/')&&!fs.existsSync(v))missing.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(walk)}
+const missing=[];function walk(v){if(typeof v==='string'&&/^(assets|portrait-packs)\//.test(v)&&!fs.existsSync(v))missing.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(walk)}
 walk(c);assert(!missing.length,'Missing artwork: '+missing.join(', '));
 for(const [id,f] of Object.entries(c.companionForms)){assert(f.species&&f.label&&(Array.isArray(f.elements||c.collectionElements[id])&&(f.elements||c.collectionElements[id]).every(e=>Object.hasOwn(c.elementChart,e))), 'Invalid form metadata '+id)}
 const season=current.ANIIMO_SEASONS.seasons.find(s=>s.id==='season-2');assert(season.announcedCount===69);const ids=new Set();for(const e of season.entries){assert(!ids.has(e.id),'Duplicate preview ID');ids.add(e.id);assert(e.status==='announced'||e.status==='verified');assert(!e.start&&!e.end||e.start&&e.end&&e.start<=e.end,'Invalid event window');if(e.status==='announced')assert(!c.companionForms[e.id]&&!c.base.some(x=>x[0]===e.name),'Unverified preview leaked into collectible catalog: '+e.id);if(e.collectionId){const id=e.collectionId;assert(e.status==='verified'&&c.companionForms[id]?.stage==='Nova'&&c.companionForms[id].prismana&&c.base.filter(x=>x[0]===id).length===1&&c.aniimoSkillDatabase.forms[id]?.skills.length&&c.artManifest[id]?.Basic&&c.acquisitionReference[id]?.[0].seasonEntryId===e.id,'Incomplete verified card '+id)}}
 function size(p){const st=fs.statSync(p);return st.isDirectory()?fs.readdirSync(p).reduce((n,x)=>n+size(p+'/'+x),0):st.size}
 const bytes=['index.html','sw.js','assets','data','styles','scripts'].reduce((n,p)=>n+size(p),0);assert(bytes<25e6,'25 MB budget exceeded');
-console.log(JSON.stringify({forms:Object.keys(c.companionForms).length,verifiedAssetReferences:true,previewEntries:season.entries.length,regions:season.regions.length,bytes,headroom:25e6-bytes}));
+console.log(JSON.stringify({forms:Object.keys(c.companionForms).length,verifiedAssetReferences:true,previewEntries:season.entries.length,regions:season.regions.length,bytes,headroom:25e6-bytes,optionalPortraitBytes:fs.existsSync('portrait-packs')?size('portrait-packs'):0}));

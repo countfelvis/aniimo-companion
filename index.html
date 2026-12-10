@@ -1181,7 +1181,7 @@ collectionPreferences();
 window.toggleFavorite=name=>{const c=data.creatures.find(c=>c.name===name);if(!c)return;c.favorite=c.favorite!==true;render();};
 window.toggleFavoritesFilter=()=>{data.collectionView.favoritesOnly=!data.collectionView.favoritesOnly;render();};
 window.setCollectionRegion=region=>{data.collectionView.region=collectionRegions.includes(region)?region:'all';render();};
-const catalogFor=c=>aniilogCatalog[formFor(c.name)?.species||c.name]||[null,'Uncatalogued'];
+const catalogFor=c=>formFor(c.name)?.catalog||aniilogCatalog[formFor(c.name)?.species||c.name]||[null,'Uncatalogued'];
 const displayName=c=>{
  const form=formFor(c.name);
  if(form)return `${form.species} · ${form.label}`;
@@ -1289,7 +1289,7 @@ function scheduleArtworkFraming(img){
  if(!img||!img.isConnected)return;
  if(img.dataset.creature==='Iris')return;
  const src=img.getAttribute('src');
- if(src?.startsWith('assets/portraits-hd/'))return;
+ if(src?.startsWith('assets/portraits-hd/')||src?.startsWith('portrait-packs/'))return;
  if(!src||framedArtworkURLs.has(src)||src.startsWith('blob:'))return;
  if(!('IntersectionObserver' in window)){frameScreenshot(img);return;}
  if(!artworkVisibilityObserver){artworkVisibilityObserver=new IntersectionObserver(entries=>{
@@ -1424,9 +1424,12 @@ function acquisitionToday(){const parts=new Intl.DateTimeFormat("en-US",{timeZon
 function acquisitionLiveStatus(r){
  if(r.seasonEntryId){
   const entry=globalThis.ANIIMO_SEASONS?.seasons.find(s=>s.id==='season-2')?.entries.find(e=>e.id===r.seasonEntryId);
-  const start=Date.parse(entry?.startsAt),end=Date.parse(entry?.endsBefore),now=Date.now();
-  if(!Number.isFinite(start)||!Number.isFinite(end))return "unknown";
-  return now<start?"upcoming":now>=end?"ended":"active";
+  if(entry?.acquisitionKind==="regional")return "permanent";
+  const now=Date.now();
+  const windows=(entry?.windows||(entry?.startsAt&&entry?.endsBefore?[entry]:[])).map(w=>[Date.parse(w.startsAt),Date.parse(w.endsBefore)]).filter(w=>w.every(Number.isFinite));
+  if(!windows.length)return "unknown";
+  if(windows.some(([start,end])=>now>=start&&now<end))return "active";
+  return windows.some(([start])=>now<start)?"upcoming":"ended";
  }
  if(r.kind==="permanent-bloom"||r.kind==="starter"||["habitat","evolution"].includes(r.kind))return "permanent";
  if(r.kind!=="event-bloom"||acqRegion()!=="americas"||!r.windows.length)return "unknown";
@@ -1573,6 +1576,11 @@ function acquisitionSummary(name){
  return [...new Set(rows.map(r=>r.kind==="event-bloom"&&/^Season \d+/.test(r.event)?compactSeasonLabel(r.event)+" · Limited-time Bloom":(r.kind==="handbook"&&/^Season \d+/.test(r.event)?compactSeasonLabel(r.event)+" · Handbook":r.kind==="other"&&/^Season \d+.*Part/.test(r.event)?compactSeasonLabel(r.event)+" · Reward":acquisitionKinds[r.kind])))].join(" · ");
 }
 function acquisitionWindowMarkup(r){
+ if(r.kind==="event-bloom"&&r.seasonEntryId){
+  const entry=globalThis.ANIIMO_SEASONS?.seasons.find(s=>s.id==='season-2')?.entries.find(e=>e.id===r.seasonEntryId);
+  const labels=(entry?.windows||[]).map(w=>globalThis.aniimoSeasonSchedule?.windowLabel(w)).filter(Boolean);
+  if(labels.length)return `<div class="acq-window-list"><strong>Availability · Americas server time (UTC−4)</strong>${labels.map(x=>`<div class="acq-window">${acquisitionSafe(x)}</div>`).join('')}</div>`;
+ }
  if(r.kind!=="event-bloom"||!r.windows.length)return "";
  const dateLabel=iso=>{const [year,month,day]=iso.split("-").map(Number);return new Date(Date.UTC(year,month-1,day)).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})};
  return `<div class="acq-window-list"><strong>Availability dates</strong>${r.windows.map(([start,end],index)=>`<div class="acq-window"><span>${index===0?"Original release":"Return"}</span><span>${acquisitionSafe(dateLabel(start))} – ${acquisitionSafe(dateLabel(end))}</span></div>`).join("")}<small>Published schedule; server dates may vary.</small></div>`;
@@ -1827,7 +1835,7 @@ window.showCompanionForms=name=>{
  section.scrollIntoView({block:"nearest"});
 };
 function novaStatsMarkup(c){
- const stats=novaBaseStats[formFor(c.name)?.species||c.name];
+ const stats=formFor(c.name)?.baseStats||novaBaseStats[formFor(c.name)?.species||c.name];
  if(!stats)return "";
  return `<details class="nova-base-stats"><summary>Nova Stage · Base stats</summary><p class="hint">${Object.entries(stats).map(([label,value])=>`${label} ${value}`).join(" · ")}</p></details>`;
 }
@@ -2629,7 +2637,7 @@ function showcaseAcquisitionBadge(c,iconOnly=false,dense=false){
   .replace('<button ',`<button data-acq-kind="${kind}" title="${esc(label)}" `);
 }
 function rc5420Header(c,otherSection=false,complete=false,dense=false,desktop=false){
- const role=personalityRole(c.name), personality=c.caught?personalityGet(c.name):'', ideal=personalityRecommend(c.name);
+ const role=combatRoleDisplay(c), personality=c.caught?personalityGet(c.name):'', ideal=personalityRecommend(c.name);
  const letters=String(personality).split('').map(letter=>`<span class="${'INFP'.includes(letter)?'personality-pink':'personality-blue'}">${esc(letter)}</span>`).join('');
  const name=c.customName?.trim()||formFor(c.name)?.species||displayName(c);
  const title=complete?premiumActionButton(c,'rename',esc(name),'battle-name-edit'):esc(name);
@@ -5732,15 +5740,16 @@ function personalityGet(name){
 const personalityRoleOverrides=globalThis.ANIIMO_CATALOG.personalityRoleOverrides;
 function personalityRole(name){
  const info=(typeof newPrismanaInfo!=='undefined'&&newPrismanaInfo[name])||{};
- const raw=String(personalityRoleOverrides[formFor(name)?.species||name]||info.role||'').toUpperCase();
+ const raw=String(formFor(name)?.combatRole||personalityRoleOverrides[formFor(name)?.species||name]||info.role||'').toUpperCase();
  if(/BREAK/.test(raw))return 'BREAK';
  
  if(/REGEN|ENERGY|HEAL|SUPPORT/.test(raw))return 'REGEN';
  if(/DPS|DAMAGE|ATTACK/.test(raw))return 'DPS';
  return '';
 }
+const combatRoleDisplay=c=>formFor(c.name)?.combatRole||personalityRole(c.name);
 function combatRoleCard(c){
- const role=personalityRole(c.name);
+ const role=combatRoleDisplay(c);
  const label=role||'Unclassified';
  const icon=role==='DPS'?`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 3 17 17M3 4l4 1-2 2ZM14 17l3-3M4 21 21 4M3 20l4-1-2-2ZM14 7l3 3"/></svg>`:role==='BREAK'?`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 9-13h-7Z"/></svg>`:(role==='REGEN')?`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 8M19 3v5h-5M12 8v8M8 12h8"/></svg>`:`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9a2 2 0 0 1 4 0c0 2-2 2-2 4M12 16h.01"/></svg>`;
  return `<div class="combat-role-line" aria-label="Combat role: ${label}"><span class="combat-role-tag role-${role?role.toLowerCase():'unknown'}"><span class="combat-role-symbol" aria-hidden="true">${icon}</span>${label}</span></div>`;

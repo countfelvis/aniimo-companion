@@ -89,8 +89,8 @@ globalThis.ANIIMO_SEASONS = {
           "id": "squashel-prismana",
           "name": "Squashel",
           "label": "Prismana · Regional",
-          "status": "announced",
-          "collectionEligibility": "pending-verification",
+          "status": "verified",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "regional",
@@ -98,14 +98,19 @@ globalThis.ANIIMO_SEASONS = {
             "trigger": "Prismana Flow",
             "source": "https://x.com/Aniimo_EN/status/2129214273838555175",
             "regionId": "sunset-shoals"
-          }
+          },
+          "collectionId": "Squashel",
+          "role": "BREAK",
+          "elements": [
+            "Fire"
+          ]
         },
         {
           "id": "eklue-prismana",
           "name": "Eklue",
           "label": "Prismana · Regional",
-          "status": "announced",
-          "collectionEligibility": "pending-verification",
+          "status": "verified",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "regional",
@@ -113,14 +118,20 @@ globalThis.ANIIMO_SEASONS = {
             "trigger": "Prismana Flow",
             "source": "https://x.com/Aniimo_EN/status/2129576632654475478",
             "regionId": "tidehaze-isle"
-          }
+          },
+          "collectionId": "Eklue",
+          "role": "SUPPORT",
+          "elements": [
+            "Dark",
+            "Wind"
+          ]
         },
         {
           "id": "wavwal-prismana",
           "name": "Wavwal",
           "label": "Prismana · Regional",
-          "status": "announced",
-          "collectionEligibility": "pending-verification",
+          "status": "verified",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "regional",
@@ -128,34 +139,46 @@ globalThis.ANIIMO_SEASONS = {
             "trigger": "Prismana Flow",
             "source": "https://x.com/Aniimo_EN/status/2130014538292506630",
             "regionId": "icewind-coast"
-          }
+          },
+          "collectionId": "Wavwal",
+          "role": "REGEN",
+          "elements": [
+            "Ice"
+          ]
         },
         {
           "id": "streap-prismana",
           "name": "Streap",
           "label": "Prismana · Regional",
-          "status": "announced",
-          "collectionEligibility": "pending-verification",
+          "status": "verified",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "regional",
           "encounter": {
             "trigger": "Prismana Flow",
-            "source": "https://x.com/Aniimo_EN/status/2130376952808644689"
-          }
+            "source": "https://x.com/Aniimo_EN/status/2130376952808644689",
+            "regionId": "rimefrost-reach",
+            "locationSource": "https://aniimoguide.com/aniidex/streap-prismana"
+          },
+          "collectionId": "Streap",
+          "role": "SUPPORT",
+          "elements": [
+            "Fire"
+          ]
         },
         {
           "id": "scrubbit-prismana",
           "name": "Scrubbit",
           "label": "Prismana · Vein Abundance",
-          "status": "announced",
+          "status": "verified",
           "start": "2026-12-14",
           "end": "2026-12-20",
           "regions": [
             "Rosy Mirelands",
             "Nimbus Fields"
           ],
-          "collectionEligibility": "pending-verification",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "seasonal",
@@ -182,20 +205,26 @@ globalThis.ANIIMO_SEASONS = {
               "endsBefore": "2027-01-18T04:00:00-04:00"
             }
           ],
-          "requirement": "Student II"
+          "requirement": "Student II",
+          "collectionId": "Scrubbit",
+          "role": "BREAK",
+          "elements": [
+            "Light",
+            "Water"
+          ]
         },
         {
           "id": "jartillary-prismana",
           "name": "Jartillary",
           "label": "Prismana · Vein Abundance",
-          "status": "announced",
+          "status": "verified",
           "start": "2026-12-21",
           "end": "2026-12-27",
           "regions": [
             "Tidehaze Isle",
             "Zephyrus Landbridge"
           ],
-          "collectionEligibility": "pending-verification",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "seasonal",
@@ -222,20 +251,26 @@ globalThis.ANIIMO_SEASONS = {
               "endsBefore": "2027-01-18T04:00:00-04:00"
             }
           ],
-          "requirement": "Student II"
+          "requirement": "Student II",
+          "collectionId": "Jartillary",
+          "role": "DPS",
+          "elements": [
+            "Dark",
+            "Rock"
+          ]
         },
         {
           "id": "stashix-prismana",
           "name": "Stashix",
           "label": "Prismana · Vein Abundance",
-          "status": "announced",
+          "status": "verified",
           "start": "2026-12-28",
           "end": "2027-01-03",
           "regions": [
             "Sunset Shoals",
             "The Argent Strait"
           ],
-          "collectionEligibility": "pending-verification",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "seasonal",
@@ -262,20 +297,26 @@ globalThis.ANIIMO_SEASONS = {
               "endsBefore": "2027-01-18T04:00:00-04:00"
             }
           ],
-          "requirement": "Student II"
+          "requirement": "Student II",
+          "collectionId": "Stashix",
+          "role": "BREAK",
+          "elements": [
+            "Fire",
+            "Rock"
+          ]
         },
         {
           "id": "stromp-prismana",
           "name": "Stromp",
           "label": "Prismana · Vein Abundance",
-          "status": "announced",
+          "status": "verified",
           "start": "2027-01-04",
           "end": "2027-01-10",
           "regions": [
             "Frostbound Reaches",
             "Beast Fang Ridge"
           ],
-          "collectionEligibility": "pending-verification",
+          "collectionEligibility": "available-in-collection",
           "season": 2,
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "seasonal",
@@ -302,7 +343,13 @@ globalThis.ANIIMO_SEASONS = {
               "endsBefore": "2027-01-18T04:00:00-04:00"
             }
           ],
-          "requirement": "Student II"
+          "requirement": "Student II",
+          "collectionId": "Stromp",
+          "role": "BREAK",
+          "elements": [
+            "Lightning",
+            "Fire"
+          ]
         }
       ],
       "sources": {
