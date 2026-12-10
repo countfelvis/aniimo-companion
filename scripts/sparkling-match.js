@@ -10,10 +10,29 @@
   const ctx=c.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(img,0,0,c.width,c.height);
   const px=ctx.getImageData(0,0,c.width,c.height).data,colors=[];
-  let backdrop=0,tested=0;
+  let backdrop=0,tested=0,gainR=1,gainB=1;
+  if(shot){
+   // The Awakening panel's blue sky is behind the UI, independent of creature color.
+   // Use two strips to correct a uniform tint, not the Aniimo's own colors.
+   const measure=(x1,x2,y1,y2)=>{
+    const red=[],blue=[];
+    for(let y=Math.ceil(y1*c.height);y<y2*c.height;y++)for(let x=Math.ceil(x1*c.width);x<x2*c.width;x++){
+     const k=(y*c.width+x)*4,r=px[k],g=px[k+1],b=px[k+2];
+     if(g>=90&&g<245&&r>75&&b>110){red.push(r/g);blue.push(b/g);}
+    }
+    if(red.length<20)return null;
+    const midpoint=a=>a.sort((x,y)=>x-y)[a.length>>1];
+    return [midpoint(red),midpoint(blue)];
+   };
+   const a=measure(.10,.18,.12,.30),b=measure(.13,.18,.18,.29);
+   if(!a||!b||a[0]<.75||a[0]>1.08||a[1]<.95||a[1]>1.38||
+      Math.abs(a[0]-b[0])>.045||Math.abs(a[1]-b[1])>.060)return null;
+   const correct=(ref,actual)=>Math.abs(ref-actual)<.022?1:ref/actual;
+   gainR=correct(.922,a[0]);gainB=correct(1.154,a[1]);
+  }
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
    const u=x/c.width,v=y/c.height,i=(y*c.width+x)*4;
-   const r=px[i],g=px[i+1],b=px[i+2],a=px[i+3];
+   const r=Math.min(255,px[i]*gainR),g=px[i+1],b=Math.min(255,px[i+2]*gainB),a=px[i+3];
    if(shot&&u>.10&&u<.18&&v>.12&&v<.30){tested++;if(b>r+13&&g>r+5&&b>g)backdrop++;}
    if(a<210||shot&&(!(u>.12&&u<.67&&v>.10&&v<.89)||dials.some(([cx,cy])=>Math.abs(u-cx)<.036&&v>cy-.062&&v<cy+.096)||(u>.59&&v<.29)))continue;
    const hi=Math.max(r,g,b),ch=hi-Math.min(r,g,b),sat=ch/hi;

@@ -34,6 +34,23 @@ try:
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith((url,'blob:','data:')) else r.abort())
     page.goto(url,wait_until='commit',timeout=90000)
     page.wait_for_function("typeof openAniimoBatchScanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
+    assert page.evaluate("""async()=>{
+      const c=document.createElement('canvas');c.width=1536;c.height=707;
+      const x=c.getContext('2d'),photo=new Image(),ids=['Magmarex','Magmarex-basic'];
+      photo.src=c.toDataURL();await photo.decode();
+      if(await aniimoSparklingMatch(photo,ids))return false;
+      const sky=x.createLinearGradient(0,0,0,707);
+      sky.addColorStop(0,'#8996b2');sky.addColorStop(.49,'#bec8dc');sky.addColorStop(1,'#8b9bbb');
+      x.fillStyle=sky;x.fillRect(0,0,1536,707);
+      const art=new Image();art.src=builtInArt(data.creatures.find(c=>c.name==='Magmarex'),'VIII');await art.decode();
+      const width=Math.min(505*art.naturalWidth/art.naturalHeight,790);
+      x.drawImage(art,620-width/2,84,width,505);
+      const d=x.getImageData(0,0,1536,707);
+      for(let i=0;i<d.data.length;i+=4){d.data[i]*=.91;d.data[i+1]*=.99;d.data[i+2]*=1.12;}
+      x.putImageData(d,0,0);photo.src=c.toDataURL('image/jpeg',.81);await photo.decode();
+      const look=await aniimoSparklingMatch(photo,ids);
+      return look?.id==='Magmarex'&&look.appearance==='VIII';
+    }"""),'Tinted Magmarex reference and empty-screen abstention'
     page.evaluate("""()=>{
       window.exploreWithoutSetup();closeDialog();
       const c=data.creatures.find(x=>x.name==='Frostwingel');
