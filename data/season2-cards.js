@@ -6,7 +6,7 @@
   {name:'Frostwingel',entryId:'frostwingel',formId:1042401,role:'DPS',number:null,region:'Seasonal Keepsakes',
    stats:{ATK:129,REGEN:100,BREAK:50,'P.DEF':60,'M.DEF':89,HP:93},
    skills:[
-    ['ward','Glacial Ward','Trait','Ice',null,null,null,null,'Basic attacks stack Frostmark; detonating marks with skills grants a shield.'],
+    ['ward','Glacial Ward','Passive trait','Ice',null,null,null,null,'Basic attacks stack Frostmark; detonating marks with skills grants a shield.'],
     ['attack','Attack','Basic attack','Ice',6,0,0.3,null,'A ranged Ice strike.'],
     ['iceburst','Iceburst','Combat skill','Ice',67,20,1,null,'Creates an ice crystal that hits nearby enemies and can detonate Frostscar for extra damage.'],
     ['barrage','Icicle Barrage','Combat skill','Ice',60,20,12,null,'Boosts Ice damage and sends out repeated volleys that apply Frostscar.'],
@@ -17,7 +17,7 @@
   {name:'Malevsera',entryId:'malevsera-prismana',formId:1042302,role:'BREAK',number:113,region:'Whisperwake Isles',
    stats:{ATK:84,REGEN:89,BREAK:106,'P.DEF':70,'M.DEF':98,HP:99},
    skills:[
-    ['streak','Vicious Streak','Trait','Ice',null,null,null,null,'Break Efficiency rises as HP falls, peaking at half health.'],
+    ['streak','Vicious Streak','Passive trait','Ice',null,null,null,null,'Break Efficiency rises as HP falls, peaking at half health.'],
     ['attack','Attack','Basic attack','Ice',6,0,null,null,'A close-range Ice strike.'],
     ['claws','Claws Out','Combat skill','Ice',30,10,0.1,null,'Attacks with a series of claw strikes.'],
     ['unmasked','Unmasked','Combat skill','Ice',55,20,10,null,'Enter Umbral to boost Ice damage. Cast again to exit, strike nearby enemies and gain a shield. Skills can consume HP or shield while Umbral is active.'],

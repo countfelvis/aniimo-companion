@@ -160,6 +160,44 @@ try:
                 expect(move_row.locator(".sg-metrics")).to_contain_text(cooldown)
                 expect(move_row).not_to_contain_text("0 stacks")
                 skill.get_by_role("button",name="Close").click()
+            if mobile:
+                page.evaluate("""()=>{
+                    const c=data.creatures.find(x=>x.name==='Malevsera');
+                    c.caught=true;c.appearanceConfirmed=true;c.personality='ESTJ';
+                    data.builds.Malevsera={level:60,stars:2,cp:2100,innate:[8,7,6,5,4,3],
+                        spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};
+                    localStorage.setItem(SAVE_KEY+'::skill-loadouts-v1',JSON.stringify(
+                        {Malevsera:{active:['malevsera-prismana-claws','malevsera-prismana-halo']}}));
+                    setCollectionLayout('large');
+                }""")
+                card=page.locator('#creatures article[data-species="Malevsera"]')
+                expect(card).to_have_attribute("data-state","progress")
+                expect(card.locator(".rc3417-track")).to_have_attribute("aria-label","5 of 6 stages complete")
+                toggle=card.get_by_role("button",name="Skills for Malevsera · Prismana",exact=True)
+                panel=card.locator(".showcase-move-panel")
+                expect(toggle).to_have_attribute("aria-expanded","false")
+                expect(panel).to_be_hidden()
+                assert toggle.evaluate("e => e.getBoundingClientRect().height>=44")
+                toggle.tap()
+                expect(toggle).to_have_attribute("aria-expanded","true")
+                expect(panel).to_be_visible()
+                expect(panel).to_contain_text("Vicious Streak")
+                expect(panel).to_contain_text("Halo Hustle")
+                panel.get_by_role("button",name="Open full skill guide for Malevsera · Prismana").tap()
+                skill=page.get_by_role("dialog",name="Malevsera · Prismana skill guide")
+                expect(skill).to_be_visible()
+                skill.get_by_role("button",name="Close").tap()
+                toggle.tap()
+                expect(panel).to_be_hidden()
+                page.evaluate("""()=>{
+                    data.creatures.find(x=>x.name==='Malevsera').bound='Ferocious Fang';
+                    render();
+                }""")
+                expect(card).to_have_attribute("data-state","complete")
+                toggle.tap()
+                expect(panel).to_be_visible()
+                expect(panel).to_contain_text("Vicious Streak")
+                print("webkit: Skills taps passed on the 5/6 and 6/6 mobile cards",flush=True)
             page.evaluate("setCollectionLayout('compact'); window.scrollTo(0,0)")
             print(f"{engine}: first Season 2 cards rendered and old save migrated",flush=True)
             guide = page.locator("#season2Preview")

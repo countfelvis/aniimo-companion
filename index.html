@@ -2642,7 +2642,7 @@ function rc5420Header(c,otherSection=false,complete=false,dense=false,desktop=fa
  return `<div class="rc5420-header">${top}<div class="rc5420-bottom"><div class="rc5420-attributes">${badges}</div>${metadata}</div><div class="rc5420-divider" aria-hidden="true"><i></i></div></div>`;
 }
 const showcaseMoveExpansion=new Map();
-function showcaseMoveSet(c){
+function showcaseMoveSet(c,inset=false){
  const entries=getFormGuideSkills6325(c.name);
  const moves=rc531LoadoutMarkup(c,entries);
  if(!moves)return {control:'',panel:''};
@@ -2650,8 +2650,8 @@ function showcaseMoveSet(c){
  const label=ultimates.length===1?`Skills · ${ultimates[0].name}`:'Skills';
  const open=showcaseMoveExpansion.get(c.name)??!matchMedia('(max-width: 749px)').matches;
  return {
-  control:`<button type="button" class="showcase-move-toggle" aria-label="Skills for ${esc(displayName(c))}" title="${esc(label)}" aria-expanded="${open}"><span>Skills</span><span class="showcase-move-chevron" aria-hidden="true"></span></button>`,
-  panel:`<div class="showcase-move-panel battle631-detail rc5430-moves"${open?'':' hidden'}>${moves}</div>`
+  control:`<button type="button" class="showcase-move-toggle${inset?' showcase-move-toggle-inset':''}" aria-label="Skills for ${esc(displayName(c))}" title="${esc(label)}" aria-expanded="${open}"><span>Skills</span><span class="showcase-move-chevron" aria-hidden="true"></span></button>`,
+  panel:`<div class="showcase-move-panel battle631-detail rc5430-moves"${open?'':' hidden'}>${moves}${premiumActionButton(c,'skills','All skills ›','showcase-all-skills','','Open full skill guide for '+displayName(c))}</div>`
  };
 }
 function battleProfile631(c,otherSection=false){
@@ -2702,7 +2702,8 @@ function premiumCard(c,mode,otherSection=false){
   content=`${premiumPortrait(c,false,false,action)}<div class="density-mini-favorite">${battleDirectMenu(c)}</div><div class="density-mini-body"><h3>${title}</h3><div class="density-form-row">${form?.label?`<small class="density-form" title="${esc(form.label)}">${esc(form.label)}</small>`:''}<div class="density-mini-actions">${premiumMenu(c,finished,false)}</div></div><div class="density-mini-tools">${premiumTypes(c)}${showcaseAcquisitionBadge(c,true)}</div></div>`;
  }else if(mode==='large'){
   const developing=c.caught&&!finished&&speciesRules(c).buildEligible!==false;
-  content=`<div class="rc548-inset rc5430-inset" style="display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important">${rc5420Header(c,otherSection)}<div class="rc5430-main rc5430-incomplete" style="display:grid!important;grid-template-columns:minmax(0,43%) minmax(0,1fr)!important;grid-auto-rows:min-content!important;column-gap:11px!important;row-gap:0!important;width:100%!important">${premiumPortrait(c,!developing,true).replace('class="premium-art"','class="premium-art rc5412-preview-art rc5431-portrait" style="position:relative!important;display:block!important;width:100%!important"')}<div class="premium-info" style="grid-column:2!important;grid-row:1!important">${developing?showcaseDevelopment(c,nextStep,nextAction):`<div class="showcase-discovery showcase-summary">${premiumLocation(c,true)}</div>${nextAction?`<div class="showcase-build-action">${nextAction}</div>`:''}`}<div class="rc5432-side-equipment">${equipment}</div></div></div></div>`;
+  const moves=developing?showcaseMoveSet(c,true):{control:'',panel:''};
+  content=`<div class="rc548-inset rc5430-inset" style="display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important">${rc5420Header(c,otherSection)}<div class="rc5430-main rc5430-incomplete" style="display:grid!important;grid-template-columns:minmax(0,43%) minmax(0,1fr)!important;grid-auto-rows:min-content!important;column-gap:11px!important;row-gap:0!important;width:100%!important">${premiumPortrait(c,!developing,true).replace('class="premium-art"','class="premium-art rc5412-preview-art rc5431-portrait" style="position:relative!important;display:block!important;width:100%!important"')}<div class="premium-info" style="grid-column:2!important;grid-row:1!important">${developing?showcaseDevelopment(c,nextStep,nextAction)+moves.control:`<div class="showcase-discovery showcase-summary">${premiumLocation(c,true)}</div>${nextAction?`<div class="showcase-build-action">${nextAction}</div>`:''}`}<div class="rc5432-side-equipment">${equipment}</div></div></div>${moves.panel}</div>`;
  }else{
   const developing=c.caught&&!finished&&speciesRules(c).buildEligible!==false;
   content=`${rc5420Header(c,otherSection,finished,mode==='cards',mode==='desktop')}${premiumPortrait(c,!c.caught,true)}<div class="premium-info">${summary}${finished?'':location}${developing?rc3417Progress(c):''}${finished?'':nextAction}${equipment}${mode==='desktop'&&finished?nextAction:''}</div>`;
@@ -10266,6 +10267,16 @@ html:not([data-aniimo-theme="light"]) body #collection#collection#collection#col
 </style>
 
 <style id="showcase-setup-rows">
+#collection .showcase-move-toggle-inset,
+#collection .showcase-all-skills{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:7px 10px;
+ background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;
+ text-align:start;font:600 13px system-ui;cursor:pointer;
+}
+#collection .showcase-move-toggle-inset[aria-expanded="true"]{border-color:var(--showcase-edge,var(--green))}
+#collection .showcase-all-skills{margin-top:7px;color:var(--green)}
+#collection :is(.showcase-move-toggle-inset,.showcase-all-skills):focus-visible{outline:2px solid var(--green);outline-offset:2px}
 #collection .showcase-setup-list{
  list-style:none;margin:0;padding:0;color:var(--muted);font-size:11px;
 }
