@@ -3987,8 +3987,8 @@ async function scanVisibleBonuses(img,worker){
  for(let i=0;i<centers.length;i++){
   const templateValue=matched[i];
   const glyph=bonusGlyphEvidence(img,...centers[i]);
-  if(!glyph.present){if(glyph.colored<10&&glyph.rows<3)matched[i]=0;continue;}
-  const [cx,cy]=centers[i],votes=[];
+  if(!glyph.present){matched[i]=glyph.colored<10&&glyph.rows<3?0:null;continue;}
+  const [cx,cy]=centers[i],votes=[],signed=new Map();
   for(const [variant,dx,dy] of [[0,0,0],[1,0,0],[2,0,0],[0,-.003,0],[1,.003,0],[0,0,-.003],[1,0,.003],[0,0,-.007],[1,0,-.007],[0,0,.007],[1,0,.007],[0,-.006,-.004],[1,.006,-.004],[0,-.006,.004],[1,.006,.004],[2,-.004,-.003],[2,.004,-.003],[2,0,.004],[0,0,-.010],[1,0,-.010]]){
    const crop=cyanBonusCrop(img,cx-.022+dx,cy-.051+dy,.044,.042,variant);
    if(crop.colored<16)continue;
@@ -3997,16 +3997,16 @@ async function scanVisibleBonuses(img,worker){
    const raw=(result.data.text||"").replace(/\s/g,"");
    const m=raw.match(/\+?([1-9])/);
    if(m)votes.push(Number(m[1]));
+   const exact=raw.match(/^\+([1-9])$/);
+   if(exact&&Number(result.data.confidence)>=50){const n=Number(exact[1]);signed.set(n,(signed.get(n)||0)+1);}
   }
   const counts=new Map();for(const v of votes)counts.set(v,(counts.get(v)||0)+1);
   const top=[...counts].sort((a,b)=>b[1]-a[1])[0];
   const runnerUp=[...counts].sort((a,b)=>b[1]-a[1])[1]?.[1]||0;
   const ocrStrong=!!(top&&top[1]>=5&&top[1]>=runnerUp*2);
-  // A confident OCR/template conflict is NOT a reason to prefer either guess.
-  // In particular, +1/+4 confusion has appeared in real screenshots.
-  if(templateValue!==null){
-   if(ocrStrong&&top[0]!==templateValue)matched[i]=null;
-  }else if(ocrStrong){matched[i]=top[0];}
+  // A plain-digit majority can be ring artwork. Without a template, require the whole +N.
+  if(templateValue!==null){if(ocrStrong&&top[0]!==templateValue)matched[i]=null;}
+  else if(ocrStrong&&(signed.get(top[0])||0)>=5){matched[i]=top[0];}
  }
  return matched;
 }
@@ -4184,6 +4184,18 @@ async function scanAniimoScreenshot(img,progress,{identify=false,session=null}={
      if(Number(result.data.confidence)>=40)reads.push(result.data.text||'');
     }
     identity=reads.join(' ').trim();
+    const match=window.aniimoBatchScanner?.identify;
+    if(match&&!match(identity).candidates.length&&ratio>=1.95&&ratio<=2.4){
+      // Match the repeated species label on the landscape Awakening screen; no form is guessed.
+      await worker.setParameters({tessedit_pageseg_mode:'7'});
+      const names=[];
+      for(const box of [[.102,.014,.125,.070],[.747,.176,.12,.070]]){
+        const {data:line}=await worker.recognize(aniimoCrop(img,...box,null));
+        names.push(line);
+      }
+      const [a,b]=names.map(({text})=>match(text).candidates);
+      if(names[0]?.confidence>=75&&a.length&&a.length===b.length&&a.every(id=>b.includes(id)))identity=formFor(a[0])?.species||a[0];
+    }
    }catch{/* Identity remains unknown; user must select a target. */}
   }
   return {values,bonus,level,cp,spent,arcs,stars,starSource,starSuggestion,identity,profileText,preferred:detectAniimoThumbs(img),warning:(starConflict?"Star emblem and point capacity disagree; select the rank manually. ":"")+"Cyan +N bonuses are recognized only with corroborating glyph evidence. A clearly blank cyan label is inferred as 0; obscured labels still require review. Star ranks that cannot be confirmed remain unselected."};
