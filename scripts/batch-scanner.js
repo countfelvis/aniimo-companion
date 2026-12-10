@@ -47,7 +47,8 @@
   return {appearance:appearanceMatch(row.profileText||row.identity,c),personality:personalityMatch(row.profileText||row.identity,c)};
  }
  const profileOnly=r=>r.kind==='profile';
- function fields(r){return [...(!profileOnly(r)?['capabilities']:[]),...(r.appearance?['appearance']:[]),...(r.personality?['personality']:[])]}
+ window.aniimoScreenshotGuide=(expanded=false)=>`<details class="scan-example"${expanded?' open':''}><summary>Which screenshot should I use?</summary><div class="scan-example-frame" aria-hidden="true"><b>Capability Awakening</b><span>◯ ◯ ◯<br>◯ ◯ ◯</span><small>Name · Level · CP</small></div><p>Use the full landscape Capability Awakening screen. Keep the Aniimo name and all six dials visible.</p></details>`;
+ function fields(r){return r.caughtOnly?[]:[...(!profileOnly(r)?['capabilities']:[]),...(r.appearance?['appearance']:[]),...(r.personality?['personality']:[])]}
  function conflict(rows){
   const seen=new Set();
   for(const r of rows.filter(r=>r.confirmed||r.saved))for(const f of fields(r)){const key=r.target+'::'+f;if(seen.has(key))return true;seen.add(key)}
@@ -80,15 +81,24 @@
   if(budget!==null&&d.spent>budget)return 'Spent points exceed the budget.';
   return '';
  }
- function commit(rows){
-  const selected=rows.filter(r=>r.confirmed&&!r.saved);
+ function caughtCandidate(r){
+  if(r.saved||r.skip||r.state!=='review'||!r.caughtEvidence||!r.candidates?.includes(r.target)||!validate(r))return;
+  return eligible().find(c=>c.name===r.target&&!c.caught&&!isStarter(c));
+ }
+ function markCaught(c){
+  c.caught=true;if(!isStarter(c)&&formFor(c.name)&&!formFor(c.name)?.prismana){data.collectionView ||= {};data.collectionView.formVisibility ||= {};data.collectionView.formVisibility[c.name]=true;}
+ }
+ function commit(rows,only=null){
+  if(only&&!caughtCandidate(only))throw Error('Confirm the exact form first.');
+  const selected=only?[only]:rows.filter(r=>r.confirmed&&!r.saved);
   if(!selected.length)throw Error('Confirm at least one screenshot.');
-  if(conflict(rows))throw Error('Two confirmed screenshots update the same form and field. Confirm only one.');
-  for(const r of selected){const e=validate(r);if(e)throw Error(e);}
+  if(!only&&conflict(rows))throw Error('Two confirmed screenshots update the same form and field. Confirm only one.');
+  if(!only)for(const r of selected){const e=validate(r);if(e)throw Error(e);}
   const before=JSON.stringify(data),snap=JSON.parse(before);
   try{
    for(const r of selected){
     const c=data.creatures.find(c=>c.name===r.target),d=r.draft;
+    if(only){markCaught(c);continue;}
     if(!profileOnly(r)){const b=buildFor(c.name);
     Object.assign(b,{stars:d.stars,level:d.level,inputMode:'after',innate:d.vals.map((v,i)=>v-d.gold[i]),spent:[...d.gold],bonuses:[...d.bonus],observedSpent:d.spent,userConfirmedBuild:true,buildConfirmedAt:new Date().toISOString()});
     if(d.cp!==null)b.cp=d.cp;
@@ -96,11 +106,11 @@
     delete b.verifiedNote;}
     if(r.appearance){const owned=unlockedLooks(c);c.appearance||={};c.appearance.unlocked=[...new Set([...owned,r.appearance])];c.appearance.variant=r.appearance;c.appearanceReviewed=true;c.appearanceConfirmed=true;}
     if(r.personality)c.personality=r.personality;
-    c.caught=true;if(!isStarter(c)&&formFor(c.name)&&!formFor(c.name)?.prismana){data.collectionView ||= {};data.collectionView.formVisibility ||= {};data.collectionView.formVisibility[c.name]=true;}
+    markCaught(c);
    }
    save();if(!rc392Persisted())throw Error('The collection could not be saved. All batch changes were rolled back.');
   }catch(e){rc392RestoreObject(data,snap);throw e;}
-  selected.forEach(r=>{r.saved=true;r.confirmed=false});
+  selected.forEach(r=>{r.saved=true;r.confirmed=false;r.caughtOnly=!!only});
   return selected.length;
  }
  const api={identify,draftFrom,validate,commit,appearanceMatch,personalityMatch,conflict};window.aniimoBatchScanner=api;
@@ -113,6 +123,7 @@
   let undo=null,running=false,closed=false,stop=false,opened=null,filter='all',toEquipment=false;
   const d=document.createElement('dialog');d.id='batchScannerDialog';d.setAttribute('aria-labelledby','batchScannerTitle');
   d.innerHTML='<header><div><small>COLLECTION</small><h2 id="batchScannerTitle">Import screenshots</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Add up to 20 game screenshots. Review flagged readings, then save the ready ones. Photos stay on this device.</p><label class="batch-upload"><strong>Add screenshots</strong><input type="file" accept="image/*" multiple data-batch-files aria-label="Add screenshots"></label><div class="batch-actions"><button type="button" class="btn" data-batch-start hidden>Resume scanning</button><button type="button" class="btn" data-batch-cancel hidden>Stop after this photo</button></div><p class="batch-progress" data-batch-status role="status">Choose screenshots to start.</p><p class="batch-summary" data-batch-summary></p><div class="batch-filters" role="group" aria-label="Filter results"><button type="button" class="btn" data-filter="all" aria-pressed="true">All</button><button type="button" class="btn" data-filter="review" aria-pressed="false">Needs review</button><button type="button" class="btn" data-filter="ready" aria-pressed="false">Ready</button></div><div data-batch-rows></div><footer><label class="batch-replace" data-batch-replace hidden><input type="checkbox" aria-label="Allow the listed replacements"><span></span></label><button type="button" class="btn primary" data-batch-apply disabled>Save ready results</button><button type="button" class="btn batch-undo" data-batch-undo hidden>Undo last save</button></footer>';
+  d.querySelector('.batch-upload').insertAdjacentHTML('beforebegin',window.aniimoScreenshotGuide());
   const q=s=>d.querySelector(s),list=q('[data-batch-rows]'),status=q('[data-batch-status]'),
     start=q('[data-batch-start]'),apply=q('[data-batch-apply]'),replacement=q('[data-batch-replace]'),allow=replacement.firstElementChild;
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -159,8 +170,9 @@
     r.action.textContent=opened===r?'Done':state==='review'?'Review':state==='skipped'?'Restore':'Edit';
     r.action.setAttribute('aria-expanded',String(opened===r));
     r.remove.hidden=!!r.saved;r.remove.disabled=running;
+    r.catchButton.hidden=running||!caughtCandidate(r);
     r.name.textContent=titleFor(r)||r.file.name;
-    r.sub.textContent=r.target?[!profileOnly(r)&&'Capabilities',r.appearance&&appearanceLabel(r.appearance),r.personality].filter(Boolean).join(' · '):r.state==='duplicate'?'Repeated screenshot':r.visual?'Appearance suggestion available':r.targetHint||'';
+    r.sub.textContent=r.caughtOnly?'Caught · finish stats in Companion Studio':r.target?[!profileOnly(r)&&'Capabilities',r.appearance&&appearanceLabel(r.appearance),r.personality].filter(Boolean).join(' · '):r.state==='duplicate'?'Repeated screenshot':r.visual?'Appearance suggestion available':r.targetHint||'';
     const v=r.visual&&data.creatures.find(c=>c.name===r.visual.id);
     r.matchButton.hidden=!v||!['review','ready'].includes(state)||opened===r||!!r.appearance||r.visualDismissed||!!r.target&&r.target!==v.name;
     if(!r.matchButton.hidden)r.matchButton.textContent='Use '+displayName(v)+' · '+appearanceLabel(r.visual.appearance);
@@ -257,7 +269,15 @@
    r.remove.setAttribute('aria-label','Remove '+file.name);
    r.matchButton=button('Use suggested appearance',()=>{selectVisual(r);refresh()});
    r.matchButton.hidden=true;
-   text.append(r.name,r.badge,r.sub);h.append(img,text,r.action,r.remove);r.card.append(h,r.matchButton);list.append(r.card);rows.push(r);
+   r.catchButton=button('Save caught only',()=>{
+    if(running)return;
+    const before=JSON.stringify(data);
+    try{commit(rows,r);undo={before,after:JSON.stringify(data),selected:[r]};if(opened===r)edit(r);
+      status.textContent=titleFor(r)+' added as caught. Stats and appearance were not changed.';refresh()}
+    catch(e){status.textContent=e.message}
+   });
+   r.catchButton.hidden=true;
+   text.append(r.name,r.badge,r.sub);h.append(img,text,r.action,r.remove);r.card.append(h,r.matchButton,r.catchButton);list.append(r.card);rows.push(r);
   }
   function statusOnEnd(){status.textContent=stop?'Paused. Resume when you’re ready.':'Scan complete. Review flagged results or save the ready ones.'}
   async function scan(){
@@ -283,6 +303,7 @@
      r.identity=result.identity||'';r.profileText=result.profileText||r.identity;
      let match=identify(r.identity);if(!match.candidates.length&&r.profileText!==r.identity)match=identify(r.profileText);
      r.target=match.target;r.candidates=match.candidates;
+     r.caughtEvidence=result.kind!=='profile'&&result.values?.filter(v=>int(v,0,20)).length>=4&&int(result.level,1,70);
      r.kind=result.kind==='profile'?'profile':'build';Object.assign(r,suggestions(r));r.draft=draftFrom(result);
      const hasLookLabel=/\b(?:sparkling\s+type|(?:active|current|equipped)\s+(?:appearance|look))\b/i.test(r.profileText);
      if(r.kind==='build'&&!hasLookLabel&&!r.appearance&&r.candidates.length&&result.spent!=null&&result.values?.filter(v=>v!=null).length>=4){
@@ -324,7 +345,7 @@
    if(JSON.stringify(data)!==undo.after||!rc392Persisted()){status.textContent='Collection changed since import. Use Backup & recovery instead.';return}
    const current=JSON.parse(undo.after);
    try{rc392RestoreObject(data,JSON.parse(undo.before));save();if(!rc392Persisted())throw Error('Undo could not be saved.');
-    for(const r of undo.selected){r.saved=false;r.confirmed=false}
+    for(const r of undo.selected){r.saved=false;r.confirmed=false;r.caughtOnly=false}
     undo=null;status.textContent='Last save undone. The photos are ready to review again.';refresh();
    }catch(e){rc392RestoreObject(data,current);status.textContent=e.message}
   };
