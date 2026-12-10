@@ -28,6 +28,7 @@ jobs:
         run: |
           python scripts/test-season2-release.py
           python scripts/test-season2-combat.py
+          python scripts/test-batch-scanner.py
           python scripts/test-codex-129.py
       - name: Check out the deployed beta reference
         uses: actions/checkout@v4

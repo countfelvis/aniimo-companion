@@ -1,97 +1,104 @@
-from pathlib import Path
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+"""Twenty-photo queue fixture. UI runs normally, recognition output is controlled."""
+import os, struct, threading, zlib
 from functools import partial
-import threading
-from playwright.sync_api import sync_playwright
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
 
-server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(Path.cwd())))
-threading.Thread(target=server.serve_forever, daemon=True).start()
-url = f"http://127.0.0.1:{server.server_port}/"
-with sync_playwright() as p:
-    for width, height in [(1440, 900), (390, 844)]:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": width, "height": height})
-        errors = []
-        missing = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("response", lambda response: missing.append(response.url) if response.status >= 400 and ("/assets/" in response.url or "/data/" in response.url or "/styles/" in response.url or "/scripts/" in response.url) else None)
-        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) or route.request.url.startswith("data:") else route.abort())
-        page.goto(url, wait_until="commit", timeout=30000)
-        page.locator("#season2Preview").wait_for(state="attached", timeout=90000)
-        page.locator("#creatures .creature").first.wait_for(state="attached", timeout=90000)
-        page.wait_for_timeout(3000)
-        assert page.locator("#season2Preview").count() == 1
-        page.locator("#season2Preview").evaluate("(el)=>el.open=true")
-        assert page.locator("#season2Preview article").count() == 3
-        assert page.locator("#creatures .creature").count() > 0, "Collection did not render"
-        assert page.evaluate("Object.keys(ANIIMO_CATALOG).length") >= 20
-        assert page.evaluate("Object.keys(ANIIMO_PORTRAITS_HD).length") >= 100
-        assert page.evaluate("ANIIMO_SEASONS.seasons[0].announcedCount") == 69
-        assert page.evaluate("document.documentElement.dataset.portraitFocus") == "on"
-        assert page.locator("#creatures .portrait-focus").count() > 0
-        assert page.evaluate("""()=>{const node=document.querySelector('#creatures .creature-art');return node && getComputedStyle(node).filter.includes('contrast')}""")
-        page.evaluate("""()=>{const c=document.getElementById('portraitFocus');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))}""")
-        assert page.evaluate("document.documentElement.dataset.portraitFocus") == "off"
-        assert page.evaluate("Object.keys(localStorage).some(k=>k.endsWith('::portrait-focus')&&localStorage.getItem(k)==='off')")
-        page.evaluate("""()=>{const c=document.getElementById('portraitFocus');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}""")
-        page.wait_for_function("document.querySelector('[data-portrait-choice=focus]')?.hasAttribute('aria-pressed')", timeout=90000)
-        assert page.locator("[data-portrait-choice]").count() == 3
-        page.evaluate("document.querySelector('[data-portrait-choice=basic]').click()")
-        assert page.evaluate("document.documentElement.dataset.portraitBackgrounds") == "off"
-        page.evaluate("document.querySelector('[data-portrait-choice=focus]').click()")
-        assert page.evaluate("document.documentElement.dataset.portraitBackgrounds") == "on"
-        assert page.evaluate("document.documentElement.dataset.portraitFocus") == "on"
-        # Exercise each detailed card template regardless of the default layout or initial filters.
-        assert page.evaluate("""()=>{const c=data.creatures.find(c=>c.name==='Inferlupa');if(!c)return false;return ['large','cards','desktop'].every(mode=>{const el=document.createElement('div');el.innerHTML=premiumCard({...c,caught:false},mode);return !!el.querySelector('.premium-location button')&&!el.querySelector('.premium-next-step')})}""")
-        assert page.locator("#upgradeFocusSelect option").count() == 6
-        assert not errors, errors
-        assert not missing, missing
-        # Load one actual extracted image from each file type.
-        for ext in ("webp","jpg","svg"):
-            file = next(Path("assets/artwork").glob("*."+ext))
-            assert page.evaluate("""src => new Promise(resolve => { const img=new Image(); img.onload=()=>resolve(img.naturalWidth>0); img.onerror=()=>resolve(false); img.src=src; })""", file.as_posix()), file
-        hd = next(Path("assets/portraits-hd").glob("*.webp"))
-        assert page.evaluate("""src => new Promise(resolve => { const img=new Image(); img.onload=()=>resolve(img.naturalWidth>=384 || img.naturalHeight>=384); img.onerror=()=>resolve(false); img.src=src; })""", hd.as_posix()), hd
-        # Batch UI with controlled scanner outputs; real OCR is separately calibrated.
-        assert page.evaluate("aniimoBatchScanner.identify('Scorchhowl Prismana').target") == "Scorchhowl"
-        assert page.evaluate("aniimoBatchScanner.identify('Scorchhowl').target") == ""
-        assert page.evaluate("aniimoBatchScanner.identify('Not a known name').target") == ""
-        assert page.evaluate("Object.keys(ANIIMO_PORTRAIT_TONES).length") > 500
-        assert page.locator('.art-window[data-portrait-tone]').count()>0
-        page.evaluate("openAcquisition('Thornblade-thunderstorm')")
-        assert '-224, 618' in page.locator('.codex-coordinates').inner_text()
-        assert page.locator('[data-copy-spawn]').count()==1
-        assert 'Thunderstorm' in page.locator('.codex-encounter-chips').inner_text()
-        page.evaluate("closeDialog()")
-        page.evaluate("""()=>{window.__batchCalls=0;window.__workerCreated=0;window.__workerTerminated=0;scanAniimoScreenshot=async(img,progress,{session})=>{if(!session.worker){window.__workerCreated++;session.worker={terminate:async()=>{window.__workerTerminated++}}}return ({identity:++window.__batchCalls===1?'Scorchhowl Prismana':'Inferlupa Prismana',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:1234,arcs:[]})};window.__beforeBatch=JSON.stringify(data);openAniimoBatchScanner()}""")
-        sample = next(Path("assets/artwork").glob("*.webp"))
-        page.locator("#batchScannerDialog [data-batch-files]").set_input_files([str(sample),str(next(p for p in Path("assets/artwork").glob("*.webp") if p!=sample))])
-        assert page.locator("#batchScannerDialog .batch-row").count() == 2
-        page.locator('.batch-remove').last.evaluate('(b)=>b.click()')
-        assert page.locator("#batchScannerDialog .batch-row").count() == 1
-        page.locator("#batchScannerDialog [data-batch-files]").set_input_files([str(next(p for p in Path("assets/artwork").glob("*.webp") if p!=sample))])
-        assert page.locator("#batchScannerDialog .batch-row").count() == 2
-        page.locator("[data-batch-start]").click()
-        page.wait_for_function("document.querySelectorAll('#batchScannerDialog .batch-confirm input').length===2", timeout=30000)
-        assert page.evaluate("JSON.stringify(data)===window.__beforeBatch")
-        page.wait_for_function("window.__workerTerminated===1", timeout=30000)
-        assert page.evaluate("window.__workerCreated===1")
-        assert '2 images' in page.locator('[data-batch-summary]').inner_text()
-        targets=page.locator('#batchScannerDialog select[aria-label="Exact Aniimo form"]')
-        assert targets.nth(0).input_value()=="Scorchhowl"
-        assert targets.nth(1).input_value()=="Inferlupa"
-        page.locator("#batchScannerDialog .batch-confirm input").nth(0).check()
-        page.locator("#batchScannerDialog .batch-confirm input").nth(1).check()
-        page.locator("[data-batch-apply]").click()
-        page.wait_for_function("document.querySelector('[data-batch-status]').textContent.includes('2 builds applied')", timeout=30000)
-        assert page.evaluate("data.builds.Scorchhowl.cp===1234 && data.builds.Inferlupa.cp===1234")
-        assert page.evaluate("rc392Persisted()")
-        assert page.evaluate("()=>{try{aniimoBatchScanner.commit([{target:'Scorchhowl',saved:true},{target:'Scorchhowl',confirmed:true}]);return false}catch(e){return /same form/.test(e.message)}}")
-        # Closing schedules a collection refresh; assert the dialog closes before that expensive redraw.
-        page.locator("[data-batch-close]").evaluate("(button)=>button.click()")
-        assert page.evaluate("!document.querySelector(\'#batchScannerDialog\')?.open")
-        assert not errors,errors
-        print(f"PASS {width}x{height}: Collection rendered; upcoming list; local artwork loaded.")
-        page.close()
-        browser.close()
-server.shutdown()
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+root=Path(__file__).resolve().parents[1]
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+def photo(i):
+    def chunk(kind,data):
+        return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+    header=struct.pack('>IIBBBBB',64,48,8,2,0,0,0)
+    pixels=zlib.compress((b'\0'+bytes([i,75,100])*64)*48)
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',header)+chunk(b'IDAT',pixels)+chunk(b'IEND',b'')
+photos=[dict(name=f'photo-{i:02}.png',mimeType='image/png',buffer=photo(1 if i==4 else i)) for i in range(20)]
+
+try:
+ with sync_playwright() as p:
+    engine=os.environ.get('ANIIMO_TEST_ENGINE','chromium')
+    path=os.environ.get('ANIIMO_CHROMIUM_PATH')
+    mobile=engine=='webkit'
+    args={'executable_path':path} if path and not mobile else {}
+    browser=getattr(p,engine).launch(**args)
+    page=browser.new_page(viewport={'width':390 if mobile else 1440,'height':844},service_workers='block',
+                          has_touch=mobile,is_mobile=mobile)
+    page.set_default_timeout(25000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith((url,'blob:','data:')) else r.abort())
+    page.goto(url,wait_until='commit',timeout=90000)
+    page.wait_for_function("typeof openAniimoBatchScanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
+    page.evaluate("""()=>{
+      window.exploreWithoutSetup();closeDialog();
+      const c=data.creatures.find(x=>x.name==='Frostwingel');
+      c.caught=true;const b=buildFor(c.name);
+      Object.assign(b,{cp:700,userConfirmedBuild:true});
+      save();
+      window.scans=0;window.workers=0;window.stops=0;
+      scanAniimoScreenshot=async (img,progress,{session})=>{
+        if(!session.worker){window.workers++;session.worker={terminate:async()=>{window.stops++}}}
+        const n=window.scans++;
+        if(n===0)await new Promise(done=>window.releaseScan=done);
+        progress('Reading values');
+        const identity=['Frostwingel Prismana','Malevsera Prismana','Wavwal','Jargoyle Snowfield'][n]||'No match';
+        return {kind:'capabilities',identity,values:[5,5,5,5,5,5],bonus:[n===3?null:0,0,0,0,0,0],level:60,stars:2,spent:0,cp:1234,arcs:[]};
+      };
+    }""")
+    assert page.evaluate("aniimoBatchScanner.identify('Wavwal basic attack').target")== ''
+    assert page.evaluate("aniimoBatchScanner.identify('Wavwal Basic Form').target")== 'Wavwal-basic'
+    page.evaluate('openAniimoBatchScanner()')
+    d=page.get_by_role('dialog',name='Import screenshots')
+    d.locator('[data-batch-files]').set_input_files(photos)
+    page.wait_for_function('typeof releaseScan==="function"')
+    d.get_by_role('button',name='Stop after this photo').click()
+    page.evaluate('releaseScan()')
+    expect(d.locator('[data-batch-status]')).to_contain_text('Paused.')
+    assert 1<=page.evaluate('scans')<19
+    d.get_by_role('button',name='Resume scanning').click()
+    expect(d.locator('[data-batch-status]')).to_contain_text('Scan complete.',timeout=35000)
+    assert page.evaluate('scans===19 && workers===2 && stops===2')
+    summary=d.locator('[data-batch-summary]')
+    expect(summary).to_have_text('20 photos · 2 ready · 17 to review · 1 duplicate · 0 saved')
+    assert page.evaluate("!data.creatures.find(x=>x.name==='Malevsera').caught")
+    replace=d.get_by_role('checkbox',name='Allow the listed replacements')
+    expect(replace).not_to_be_checked()
+    expect(d.locator('[data-batch-replace]')).to_contain_text('Frostwingel')
+    expect(d.locator('[data-batch-apply]')).to_have_text('Save 1 ready result')
+    d.locator('[data-batch-apply]').click()
+    assert page.evaluate('data.builds.Malevsera.cp===1234 && data.builds.Frostwingel.cp===700 && rc392Persisted()')
+    d.get_by_role('button',name='Undo last save').click()
+    assert page.evaluate("!data.creatures.find(x=>x.name==='Malevsera').caught && data.builds.Frostwingel.cp===700")
+    d.get_by_role('button',name='Needs review',exact=True).click()
+    wav=d.locator('.batch-row').filter(has_text='photo-02.png')
+    wav.get_by_role('button',name='Review',exact=True).click()
+    expect(wav.locator('.batch-candidates img')).to_have_count(3)
+    wav.get_by_role('button',name='Wavwal · Tempest',exact=True).click()
+    d.locator('.batch-row').filter(has_text='Wavwal · Tempest').get_by_role('button',name='Done',exact=True).last.click()
+    jar=d.locator('.batch-row').filter(has_text='Jargoyle · Snowfield')
+    jar.get_by_role('button',name='Review',exact=True).click()
+    expect(jar.locator('.batch-fields input')).to_have_count(1)
+    field=jar.get_by_label('Attack · Cyan')
+    expect(field).to_have_value('')
+    field.focus()
+    expect(jar.locator('canvas')).to_be_visible()
+    field.fill('0')
+    jar.get_by_role('button',name='Done',exact=True).last.click()
+    expect(d.locator('[data-batch-apply]')).to_have_text('Save 3 ready results')
+    replace.check()
+    expect(d.locator('[data-batch-apply]')).to_have_text('Save 4 ready results')
+    d.locator('[data-batch-apply]').click()
+    assert page.evaluate("""()=>{
+      return ['Frostwingel','Malevsera','Jargoyle-snowfield','Wavwal-tempest'].every(n=>
+        data.creatures.find(c=>c.name===n).caught&&data.builds[n].cp===1234)&&rc392Persisted()
+    }""")
+    assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    assert not errors,errors
+    print(engine+': 20-photo import, pause/resume, duplicate, exact form, cyan exception, overwrite opt-in, save, undo passed')
+finally:
+ server.shutdown()

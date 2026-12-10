@@ -16,7 +16,7 @@
   if(!found.length)return {target:'',candidates:nick.map(c=>c.name)};
   const names=new Set(found.map(c=>norm(formFor(c.name)?.species||c.name)));
   if(names.size!==1)return {target:'',candidates:found.map(c=>c.name)};
-  const explicit=found.filter(c=>{const label=norm(formFor(c.name)?.label);return label&&matches(t,label)});
+  const explicit=found.filter(c=>{const label=norm(formFor(c.name)?.label);return label&&(label==='basic'?/\bbasic form\b/.test(t)||t.endsWith(' basic'):matches(t,label))});
   if(explicit.length===1)return {target:explicit[0].name,candidates:found.map(c=>c.name)};
   // Never guess a form when the name is shared.
   return {target:found.length===1?found[0].name:'',candidates:found.map(c=>c.name)};
@@ -70,7 +70,7 @@
   const d=row.draft;if(!d)return 'Scan or enter the values first.';
   if(!int(d.level,1,70)||!int(d.stars,1,7)||!int(d.spent,0,82))return 'Confirm level, rank and spent Awakening Points.';
   if(d.cp!==null&&!int(d.cp,1,99999999))return 'Combat power must be a positive whole number.';
-  if(!d.vals.every(v=>int(v,0,20))||!d.gold.every(v=>int(v,0,20))||!d.bonus.every(v=>int(v,0,30)))return 'Confirm all six circle, acquired and cyan bonus values.';
+  if(!d.vals.every(v=>int(v,0,20))||!d.gold.every(v=>int(v,0,20))||!d.bonus.every(v=>int(v,0,30)))return 'Check the flagged circle, gold, or cyan values.';
   const innate=d.vals.map((v,i)=>v-d.gold[i]);
   if(!innate.every(v=>int(v,0,10)))return 'Circle total minus gold points must be 0–10.';
   const cap=d.level>=60?20:d.level>=55?19:d.level>=50?15:d.level>=40?12:10;
@@ -106,73 +106,211 @@
  const api={identify,draftFrom,validate,commit,appearanceMatch,personalityMatch,conflict};window.aniimoBatchScanner=api;
  function open(){
   if(document.getElementById('batchScannerDialog'))return;
-  const intake=!!document.querySelector('#dialog [data-quick-start="1"]');const intakeSelected=intake?[...document.querySelectorAll("#bulklist input:checked")].map(i=>i.dataset.name):[];
-  const rows=[];let undo=null;const session={worker:null};let running=false,closed=false,cancel=false;
-  const dialog=document.createElement('dialog');dialog.id='batchScannerDialog';dialog.setAttribute('aria-labelledby','batchScannerTitle');
-  dialog.innerHTML='<header><div><small>COLLECTION · GUIDED IMPORT</small><h2 id="batchScannerTitle">Import screenshots</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Add up to 20 screenshots from your game. Capability Awakening, clearly labelled appearances and personalities are supported. Review the matches, then update your collection. Screenshots stay on this device.</p><label class="btn batch-upload"><span class="batch-upload-icon" aria-hidden="true">▣</span><strong>Add screenshots</strong><small>Choose one or many images</small><input type="file" accept="image/*" multiple hidden data-batch-files></label><div class="batch-actions"><button class="btn primary" data-batch-start disabled>Scan screenshots</button><button class="btn" data-batch-cancel hidden>Stop after current</button></div><div class="batch-progress" aria-live="polite" data-batch-summary></div><p data-batch-status role="status" aria-live="polite">No screenshots selected.</p><div data-batch-rows></div><footer><button class="btn primary" data-batch-apply disabled>Apply confirmed profiles</button><button class="btn batch-undo" data-batch-undo hidden>Undo last import</button><small>Only confirmed fields change. Other information stays as it is.</small></footer>';
-  const q=s=>dialog.querySelector(s),list=q('[data-batch-rows]'),status=q('[data-batch-status]'),start=q('[data-batch-start]'),apply=q('[data-batch-apply]');
+  const intake=!!document.querySelector('#dialog [data-quick-start="1"]');
+  const intakeSelected=intake?[...document.querySelectorAll('#bulklist input:checked')].map(i=>i.dataset.name):[];
+  const rows=[],session={worker:null};
+  const digest=file=>readBytes(file).then(bytes=>crypto.subtle.digest('SHA-256',bytes)).then(hash=>Array.from(new Uint8Array(hash)).join(','));
+  let undo=null,running=false,closed=false,stop=false,opened=null,filter='all';
+  const d=document.createElement('dialog');d.id='batchScannerDialog';d.setAttribute('aria-labelledby','batchScannerTitle');
+  d.innerHTML='<header><div><small>COLLECTION</small><h2 id="batchScannerTitle">Import screenshots</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Add up to 20 game screenshots. Review flagged readings, then save the ready ones. Photos stay on this device.</p><label class="batch-upload"><strong>Add screenshots</strong><input type="file" accept="image/*" multiple data-batch-files aria-label="Add screenshots"></label><div class="batch-actions"><button type="button" class="btn" data-batch-start hidden>Resume scanning</button><button type="button" class="btn" data-batch-cancel hidden>Stop after this photo</button></div><p class="batch-progress" data-batch-status role="status">Choose screenshots to start.</p><p class="batch-summary" data-batch-summary></p><div class="batch-filters" role="group" aria-label="Filter results"><button type="button" class="btn" data-filter="all" aria-pressed="true">All</button><button type="button" class="btn" data-filter="review" aria-pressed="false">Needs review</button><button type="button" class="btn" data-filter="ready" aria-pressed="false">Ready</button></div><div data-batch-rows></div><footer><label class="batch-replace" data-batch-replace hidden><input type="checkbox" aria-label="Allow the listed replacements"><span></span></label><button type="button" class="btn primary" data-batch-apply disabled>Save ready results</button><button type="button" class="btn batch-undo" data-batch-undo hidden>Undo last save</button></footer>';
+  const q=s=>d.querySelector(s),list=q('[data-batch-rows]'),status=q('[data-batch-status]'),
+    start=q('[data-batch-start]'),apply=q('[data-batch-apply]'),replacement=q('[data-batch-replace]'),allow=replacement.firstElementChild;
+  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+  const button=(text,run,cls='btn')=>{const b=el('button',text,cls);b.type='button';b.onclick=run;return b};
+  const titleFor=r=>{const c=data.creatures.find(c=>c.name===r.target);return c?displayName(c):''};
+  const resolved=r=>r.state==='review'&&!r.skip&&!r.saved;
+  const intersects=(a,b)=>a.target===b.target&&fields(a).some(f=>fields(b).includes(f));
+  const otherMatches=r=>rows.filter(x=>x!==r&&(x.saved||resolved(x)&&!validate(x))&&intersects(x,r));
+  const replacements=r=>{const c=data.creatures.find(c=>c.name===r.target);return !!c&&(
+    !profileOnly(r)&&data.builds?.[r.target]?.userConfirmedBuild||r.appearance&&c.appearanceConfirmed&&chosenAppearance(c)!==r.appearance||
+    r.personality&&c.personality&&c.personality!==r.personality)};
+  const calculate=()=>{const checked=rows.filter(resolved).map(r=>[r,validate(r)]),
+    candidates=[...rows.filter(r=>r.saved),...checked.filter(([,why])=>!why).map(([r])=>r)],
+    blocked=new Map(checked.map(([r,why])=>[r,why||(candidates.some(x=>x!==r&&intersects(x,r))?'Another result updates this same form. Choose which one to use.':'')]));
+    const ready=checked.map(([r])=>r).filter(r=>!blocked.get(r));
+    return {blocked,ready,replace:ready.filter(replacements)};
+  };
+  const badgeText={queued:'Queued',reading:'Scanning',duplicate:'Duplicate',ready:'Ready',review:'Needs review',saved:'Saved',skipped:'Skipped'};
+  let computed={blocked:new Map(),ready:[],replace:[]};
   function refresh(){
-   q('[data-batch-files]').disabled=running;start.disabled=running||!rows.some(r=>r.state==='queued');q('[data-batch-cancel]').hidden=!running;
-   const confirmed=rows.filter(r=>r.confirmed&&!r.saved&&!validate(r));
-   const count=confirmed.length, duplicate=conflict(rows);
-   const profiles=new Set(rows.filter(r=>r.target&&r.state!=='duplicate').map(r=>r.target)).size,waiting=rows.filter(r=>r.state==='review'&&!r.saved&&validate(r)).length;
-   q('[data-batch-summary]').textContent=rows.length+' images · '+profiles+' matched profile'+(profiles===1?'':'s')+' · '+rows.filter(r=>r.saved).length+' applied · '+count+' confirmed'+(waiting?' · '+waiting+' need review':'')+(duplicate?' · Same field twice — uncheck one':'');
-   apply.disabled=running||!count||duplicate;apply.textContent='Apply '+(count?new Set(confirmed.map(r=>r.target)).size:'')+' confirmed profile'+(new Set(confirmed.map(r=>r.target)).size===1?'':'s');q('[data-batch-undo]').hidden=!undo;
-  }
-  function num(label,value,min,max,set){
-   const l=document.createElement('label');l.textContent=label;const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.min=min;inp.max=max;inp.step=1;inp.value=value??'';inp.oninput=()=>set(inp.value===''?null:Number(inp.value));l.append(inp);return l;
-  }
-  function draw(r){
-   const card=r.card;card.replaceChildren();const h=document.createElement('div');h.className='batch-row-head';const img=document.createElement('img');img.src=r.url;img.alt='Selected Awakening screenshot';img.loading='lazy';img.onclick=()=>{img.dataset.zoom=img.dataset.zoom==='yes'?'no':'yes'};const title=document.createElement('div');const n=document.createElement('strong');n.textContent=r.file.name;const st=document.createElement('small');st.textContent=r.saved?'✓ Applied':r.state==='queued'?'Waiting to scan':r.state==='reading'?'Scanning…':r.state==='error'?'Manual review needed':r.state==='duplicate'?'Duplicate screenshot · skipped':profileOnly(r)?'Appearance / personality':'Capability Awakening';title.append(n,st);h.append(img,title);
-   if(!r.saved&&r.state!=='reading'){const remove=document.createElement('button');remove.type='button';remove.className='btn batch-remove';remove.textContent='Remove';remove.disabled=running;remove.setAttribute('aria-label','Remove '+r.file.name);remove.onclick=()=>{if(running)return;rows.splice(rows.indexOf(r),1);URL.revokeObjectURL(r.url);card.remove();refresh()};h.append(remove)}
-   card.append(h);
-   if(r.saved||r.state==='queued'||r.state==='reading'||r.state==='duplicate')return;
-   const sel=document.createElement('select');sel.setAttribute('aria-label','Exact Aniimo form');sel.append(new Option('Choose exact Aniimo / form',''));
-   const sorted=eligible().sort((a,b)=>Number(r.candidates?.includes(b.name))-Number(r.candidates?.includes(a.name))||displayName(a).localeCompare(displayName(b)));
-   for(const c of sorted)sel.append(new Option(displayName(c)+(c.customName?' · '+c.customName:'')+(c.caught?' · caught':''),c.name));sel.value=r.target||'';
-   const targetLabel=document.createElement('label');targetLabel.textContent=r.target?'Suggested target — verify form':'Choose exact target';targetLabel.append(sel);card.append(targetLabel);
-   if(r.identity){const line=document.createElement('small');line.textContent='Detected label: '+r.identity.slice(0,100);card.append(line)}
-   if(r.error){const line=document.createElement('small');line.textContent=r.error;card.append(line)}
-   const mismatch=document.createElement('p');mismatch.className='batch-warning';card.append(mismatch);
-   const details=document.createElement('details');details.open=!r.confirmed&&!!validate(r);const sum=document.createElement('summary');sum.textContent='Review capability values';details.append(sum);
-   const d=r.draft||(r.draft=draftFrom({})),meta=document.createElement('div');meta.className='batch-meta';
-   const check=document.createElement('input');check.type='checkbox';const confirmed=document.createElement('label');confirmed.className='batch-confirm';confirmed.append(check,document.createTextNode(' Confirm these changes'));
-   function change(){r.confirmed=false;check.checked=false;const error=validate(r);mismatch.textContent=error||(profileOnly(r)?'Only selected profile details will change.':data.builds?.[r.target]?.userConfirmedBuild?'Existing capability readings will be replaced when confirmed.':'Ready to confirm');mismatch.dataset.ready=String(!error);check.disabled=!!error;sum.textContent=error?'Review capability values':('Lv. '+d.level+' · Rank '+d.stars+(d.cp?' · '+d.cp.toLocaleString()+' CP':'')+' · Review capability values');refresh()}
-   const extraPanel=document.createElement('details');extraPanel.className='batch-extra-panel';const extraTitle=document.createElement('summary');extraTitle.textContent='Appearance & personality';extraPanel.append(extraTitle);const extra=document.createElement('div');extra.className='batch-extras';extraPanel.append(extra);card.append(extraPanel);
-   function extras(){
-    extra.replaceChildren();const c=eligible().find(c=>c.name===r.target);extraPanel.hidden=!c;if(!c)return;extraPanel.open=profileOnly(r)||!!r.appearance||!!r.personality;
-    const look=document.createElement('label');look.textContent='Appearance';const ls=document.createElement('select');ls.setAttribute('aria-label','Appearance');ls.append(new Option('Keep existing appearance',''));for(const v of appearanceOptionsFor(c))ls.append(new Option(appearanceLabel(v),v));ls.value=r.appearance||'';look.append(ls);extra.append(look);
-    const preview=document.createElement('div');preview.className='batch-look-preview';extra.append(preview);
-    function updatePreview(){preview.replaceChildren();if(!r.appearance)return;const src=artFor(c,r.appearance),im=document.createElement('img');if(src){im.src=src;im.alt=appearanceLabel(r.appearance);preview.append(im)}const label=document.createElement('span');label.textContent=appearanceLabel(r.appearance)+' · will unlock and activate';preview.append(label)}
-    ls.onchange=()=>{r.appearance=ls.value;updatePreview();change()};updatePreview();
-    if(!isStarter(c)){const pl=document.createElement('label');pl.textContent='Personality';const ps=document.createElement('select');ps.setAttribute('aria-label','Personality');ps.append(new Option('Keep existing personality',''));for(const v of personalityTypes)ps.append(new Option(v,v));ps.value=r.personality||'';pl.append(ps);ps.onchange=()=>{r.personality=ps.value;change()};extra.append(pl)}
+   computed=calculate();
+   const {blocked,ready,replace}=computed,allowed=ready.filter(r=>!replacements(r)||allow.checked);
+   const key=replace.map(r=>rows.indexOf(r)+':'+r.target+':'+fields(r).join(',')).join('|');
+   if(key!==replacement.dataset.set){replacement.dataset.set=key;allow.checked=false;return refresh()}
+   replacement.hidden=!replace.length;
+   if(replace.length)replacement.lastElementChild.textContent='Include replacements for '+[...new Set(replace.map(titleFor))].join(', ');
+   const pending=rows.filter(r=>r.state==='queued').length;
+   start.hidden=running||!pending;q('[data-batch-files]').disabled=running;q('[data-batch-cancel]').hidden=!running;
+   q('[data-batch-summary]').textContent=rows.length+' photos · '+ready.length+' ready · '+[...blocked.values()].filter(Boolean).length+
+     ' to review · '+rows.filter(r=>r.state==='duplicate').length+' duplicate'+(rows.filter(r=>r.state==='duplicate').length===1?'':'s')+' · '+rows.filter(r=>r.saved).length+' saved';
+   apply.disabled=running||!allowed.length;apply.textContent=allowed.length?'Save '+allowed.length+' ready result'+(allowed.length===1?'':'s'):'Save ready results';
+   q('[data-batch-undo]').hidden=!undo;
+   for(const r of rows){
+    const state=r.saved?'saved':r.skip?'skipped':r.state!=='review'?r.state:blocked.get(r)?'review':'ready';
+    r.card.dataset.state=state;r.badge.textContent=badgeText[state];
+    r.card.hidden=!(opened===r||filter==='all'||filter===state);
+    r.action.hidden=!!r.saved||!['review','skipped','ready'].includes(state);
+    r.action.textContent=opened===r?'Done':state==='review'?'Review':state==='skipped'?'Restore':'Edit';
+    r.action.setAttribute('aria-expanded',String(opened===r));
+    r.remove.hidden=!!r.saved;r.remove.disabled=running;
+    r.name.textContent=titleFor(r)||r.file.name;
+    r.sub.textContent=r.target?[!profileOnly(r)&&'Capabilities',r.appearance&&appearanceLabel(r.appearance),r.personality].filter(Boolean).join(' · '):r.state==='duplicate'?'Repeated screenshot':r.targetHint||'';
+    if(r.notice)r.notice.textContent=blocked.get(r)||'';
    }
-   extras();
-   sel.onchange=()=>{r.target=sel.value;Object.assign(r,suggestions(r));extras();change()};
-   for(const [key,label,min,max] of [['level','Level',1,70],['stars','Rank',1,7],['spent','Spent',0,82],['cp','CP (optional)',1,99999999]])meta.append(num(label,d[key],min,max,v=>{d[key]=v;change()}));
-   details.append(meta);const grid=document.createElement('div');grid.className='batch-stat-grid';
-   for(const name of ['Capability','Circle','Gold','Cyan']){const e=document.createElement('small');e.textContent=name;grid.append(e)}
-   for(const i of capabilityDisplayOrder){const e=document.createElement('strong');e.textContent=attrs[i];grid.append(e);for(const [key,max] of [['vals',20],['gold',20],['bonus',30]]){const input=num(attrs[i]+' '+key,d[key][i],0,max,v=>{d[key][i]=v;change()});input.firstChild.remove();input.querySelector('input').setAttribute('aria-label',attrs[i]+' '+key);grid.append(input)}}details.append(grid);if(!profileOnly(r))card.append(details);card.append(confirmed);
-   check.onchange=()=>{r.confirmed=check.checked&&!validate(r);if(r.confirmed)details.open=false;refresh()};change();
+  }
+  const select=(label,entries,value,set)=>{const l=el('label',label),s=el('select');s.setAttribute('aria-label',label);
+    for(const [v,n] of entries)s.append(new Option(n,v));s.value=value;s.onchange=()=>set(s.value);l.append(s);return l};
+  const uncertain=(r,key,i,min,max)=>{
+    const x=r.draft,value=i==null?x[key]:x[key][i];
+    if(!int(value,min,max))return true;
+    if(key==='vals'||key==='gold'){
+      const v=x.vals[i],g=x.gold[i],cap=x.level>=60?20:x.level>=55?19:x.level>=50?15:x.level>=40?12:10;
+      if(key==='vals'&&int(x.level,1,70)&&v>cap||g!=null&&v!=null&&!int(v-g,0,10))return true;
+      if(key==='gold'&&x.gold.every(v=>int(v,0,20))&&x.spent!=null&&x.gold.reduce((a,b)=>a+b,0)!==x.spent)return true;
+    }
+    return key==='spent'&&int(x.level,1,70)&&int(x.stars,1,7)&&x.spent>(data.builds?.[r.target]?.budget??autoBudget(x)??82);
+  };
+  function edit(r){
+   const old=opened;if(old){old.card.querySelector('.batch-editor')?.remove();old.notice=null}
+   opened=r===old?null:r;
+   if(!opened){refresh();return}
+   const panel=el('div',null,'batch-editor');r.card.append(panel);
+   const finish=()=>{opened=null;panel.remove();r.notice=null;refresh();r.action.focus()};
+   r.notice=el('p',computed.blocked.get(r),'batch-warning');panel.append(r.notice);
+   const candidates=(r.candidates||[]).map(id=>data.creatures.find(c=>c.name===id)).filter(Boolean);
+   function reopen(){opened=null;panel.remove();edit(r)}
+   const choose=value=>{r.target=value;Object.assign(r,suggestions(r));reopen()};
+   if(!r.target&&candidates.length){
+    const choices=el('div',null,'batch-candidates');choices.setAttribute('aria-label','Suggested Aniimo forms');
+    for(const c of candidates){const b=button(displayName(c),()=>choose(c.name)),path=artFor(c,'Basic');if(path){const img=el('img');img.src=path;img.alt='';b.prepend(img)}choices.append(b)}panel.append(choices)
+   }
+   const form=el('details');form.append(el('summary',r.target?'Change Aniimo or form':'Choose a different form'),
+    select('Exact Aniimo form',[['','Choose a form'],...eligible().map(c=>[c.name,displayName(c)])],r.target,choose));
+   if(!r.target&&!candidates.length)form.open=true;
+   panel.append(form);
+   if(!r.target){panel.append(button('Done',finish));refresh();return}
+   if(r.error)panel.append(el('small',r.error));
+   if(otherMatches(r).some(x=>!x.saved))panel.append(button('Use this result',()=>{if(validate(r))return;for(const x of otherMatches(r))if(!x.saved)x.skip=true;reopen()}));
+   if(otherMatches(r).some(x=>x.saved))panel.append(el('small','This field was already saved in this session. Undo that save or skip this result.'));
+   if(!profileOnly(r)){
+    const group=el('div',null,'batch-fields'),crop=el('canvas');
+    crop.hidden=true;crop.setAttribute('aria-label','Zoomed reading from this screenshot');
+    const img=new Image();img.src=r.url;
+    const centers=[[.209,.463],[.521,.694],[.557,.462],[.293,.601],[.629,.611],[.282,.374]];
+    function zoom(key,i){
+     const box=i==null?{stars:[.75,.246,.115,.165],level:[.89,.18,.19,.24],spent:[.64,.18,.22,.22]}[key]:[...centers[i],.12,.22];
+     if(!box||!img.naturalWidth){crop.hidden=true;return}
+     const [x,y,w,h]=box,W=img.naturalWidth,H=img.naturalHeight;
+     crop.width=320;crop.height=Math.min(200,Math.round(320*h*H/(w*W)));
+     crop.getContext('2d').drawImage(img,(x-w/2)*W,(y-h/2)*H,w*W,h*H,0,0,crop.width,crop.height);crop.hidden=false;
+    }
+    let all=false;
+    const fieldsList=[['level','Level',1,70],['stars','Rank',1,7],['spent','Points spent',0,82],['cp','CP (optional)',1,99999999],
+      ...capabilityDisplayOrder.flatMap(i=>[['vals',attrs[i]+' · Circle',0,20,i],['gold',attrs[i]+' · Gold',0,20,i],['bonus',attrs[i]+' · Cyan',0,30,i]])];
+    const toggle=button('Edit all readings',()=>{all=!all;toggle.textContent=all?'Only flagged readings':'Edit all readings';drawFields()});
+    function drawFields(){
+     group.replaceChildren();
+     for(const [key,label,min,max,i] of fieldsList){
+      if(!all&&((key==='cp'&&r.draft.cp===null)||!uncertain(r,key,i,min,max)))continue;
+      const l=el('label',label),input=el('input');input.type='number';input.inputMode='numeric';input.min=min;input.max=max;
+      input.value=(i==null?r.draft[key]:r.draft[key][i])??'';
+      input.onfocus=()=>{zoom(key,i);if(!img.naturalWidth)img.decode().then(()=>{if(document.activeElement===input)zoom(key,i)}).catch(()=>{})};
+      input.oninput=()=>{const n=input.value===''?null:Number(input.value);if(i==null)r.draft[key]=n;else r.draft[key][i]=n;refresh()};
+      l.append(input);group.append(l);
+     }
+     if(!group.children.length)group.append(el('small','No unreadable capability values.'));
+    }
+    const full=el('details');full.append(el('summary','View original screenshot'));
+    const pic=el('img');pic.src=r.url;pic.alt='Original selected screenshot';pic.className='batch-original';full.append(pic);
+    panel.append(toggle,crop,group,full);drawFields();
+   }
+   const c=data.creatures.find(c=>c.name===r.target),extras=el('details');
+   extras.open=profileOnly(r);extras.append(el('summary','Appearance & personality'),
+     select('Appearance',[['','Keep current'],...appearanceOptionsFor(c).map(v=>[v,appearanceLabel(v)])],r.appearance||'',v=>{r.appearance=v;refresh()}));
+   if(!isStarter(c))extras.append(select('Personality',[['','Keep current'],...personalityTypes.map(v=>[v,v])],r.personality||'',v=>{r.personality=v;refresh()}));
+   panel.append(extras,button('Skip for now',()=>{r.skip=true;finish()}),button('Done',finish));refresh();
+  }
+  function add(file){
+   const r={file,url:URL.createObjectURL(file),state:'queued',card:el('article',null,'batch-row')};
+   const h=el('div',null,'batch-row-head'),img=el('img'),text=el('div');img.src=r.url;img.alt='';img.loading='lazy';
+   r.name=el('strong',file.name);r.sub=el('small');r.badge=el('span',null,'batch-badge');
+   r.action=button('Review',()=>{if(r.skip){r.skip=false;refresh()}else edit(r)});
+   r.remove=button('Remove',()=>{if(running)return;rows.splice(rows.indexOf(r),1);if(opened===r)opened=null;r.card.remove();URL.revokeObjectURL(r.url);refresh()},'btn batch-remove');
+   r.remove.setAttribute('aria-label','Remove '+file.name);
+   text.append(r.name,r.badge,r.sub);h.append(img,text,r.action,r.remove);r.card.append(h);list.append(r.card);rows.push(r);
+  }
+  function statusOnEnd(){status.textContent=stop?'Paused. Resume when you’re ready.':'Scan complete. Review flagged results or save the ready ones.'}
+  async function scan(){
+   if(running)return;running=true;stop=false;refresh();
+   try{for(const [i,r] of rows.entries()){
+    if(stop||closed)break;if(r.state!=='queued')continue;
+    r.state='reading';refresh();status.textContent='Scanning '+(i+1)+' of '+rows.length+'…';
+    try{
+     const prev=rows.filter(x=>x!==r&&x.file.size===r.file.size&&['review','duplicate'].includes(x.state));
+     if(prev.length){
+      let duplicate=false;
+      if(globalThis.crypto?.subtle){
+       r.hash??=await digest(r.file);for(const x of prev){x.hash??=await digest(x.file);if(x.hash===r.hash){duplicate=true;break}}
+      }else{
+       const bytes=new Uint8Array(await readBytes(r.file));
+       for(const x of prev){const b=new Uint8Array(await readBytes(x.file));if(b.length===bytes.length&&bytes.every((v,k)=>v===b[k])){duplicate=true;break}}
+      }
+      if(duplicate){r.state='duplicate';refresh();continue}
+     }
+     const img=new Image();img.src=r.url;await img.decode();
+     const result=await scanAniimoScreenshot(img,msg=>{if(!closed)status.textContent=(i+1)+' of '+rows.length+' · '+msg},{identify:true,session});
+     if(closed)break;
+     r.identity=result.identity||'';r.profileText=result.profileText||r.identity;
+     let match=identify(r.identity);if(!match.candidates.length&&r.profileText!==r.identity)match=identify(r.profileText);
+     r.target=match.target;r.candidates=match.candidates;
+     r.kind=result.kind==='profile'?'profile':'build';Object.assign(r,suggestions(r));r.draft=draftFrom(result);
+    }catch(e){r.error='Could not read this photo. Review it manually or skip it.';r.draft=draftFrom({})}
+    r.state='review';refresh();
+   }}finally{
+    if(session.worker){try{await session.worker.terminate()}catch{}session.worker=null}
+    running=false;if(!closed){statusOnEnd();refresh()}
+   }
   }
   q('[data-batch-files]').onchange=e=>{
-   const files=[...e.target.files];let skipped=0;if(running){e.target.value='';return;}
-   for(const file of files){if(rows.length>=MAX||!file.type.startsWith('image/')||file.size>MB){skipped++;continue}const card=document.createElement('article');card.className='batch-row';const r={file,url:URL.createObjectURL(file),card,state:'queued'};rows.push(r);list.append(card);draw(r)}
-   e.target.value='';status.textContent=rows.length+' queued/loaded'+(skipped?' · '+skipped+' skipped (limit or unsupported file)':'');refresh();
+   if(running)return;
+   let accepted=0,skipped=0;
+   for(const file of e.target.files){if(rows.length>=MAX||!file.type.startsWith('image/')||file.size>MB){skipped++;continue}add(file);accepted++}
+   e.target.value='';refresh();
+   q('.batch-hint').textContent=skipped?skipped+' skipped. Use image files under 20 MB, up to 20 photos.':'Photos stay on this device. Save only after you review the results.';
+   if(accepted)scan();
   };
-  start.onclick=async()=>{if(running)return;running=true;cancel=false;refresh();
-   try{for(const [i,r] of rows.entries()){if(cancel||closed)break;if(r.state!=='queued')continue;r.state='reading';draw(r);status.textContent='Scanning '+(i+1)+' of '+rows.length+'…';
-    try{const previous=rows.filter(x=>x!==r&&x.file.size===r.file.size&&(['review','saved'].includes(x.state)||x.saved));
-     if(previous.length){const bytes=new Uint8Array(await readBytes(r.file));let duplicate=false;for(const x of previous){const prior=new Uint8Array(await readBytes(x.file));if(bytes.length===prior.length&&bytes.every((v,i)=>v===prior[i])){duplicate=true;break}}if(duplicate){r.state='duplicate';r.error='Repeated screenshot · skipped';draw(r);continue}}
-     const img=new Image();img.src=r.url;await img.decode();const d=await scanAniimoScreenshot(img,msg=>{if(!closed)status.textContent=(i+1)+' / '+rows.length+' · '+msg},{identify:true,session});if(closed)break;r.identity=d.identity||'';r.profileText=d.profileText||r.identity;let m=identify(r.identity);if(!m.candidates.length&&r.profileText!==r.identity)m=identify(r.profileText);r.target=m.target;r.candidates=m.candidates;r.kind=d.kind==='profile'?'profile':'capabilities';r.draft=draftFrom(d);Object.assign(r,suggestions(r));r.state='review'}catch(e){if(closed)break;r.error=e.message||'Scan unavailable';r.state='error';r.draft=draftFrom({})}draw(r)
-   }}finally{if(session.worker){try{await session.worker.terminate()}catch{}session.worker=null}running=false;for(const r of rows){const button=r.card.querySelector('.batch-remove');if(button)button.disabled=false}if(!closed){status.textContent=cancel?'Stopped. Review scanned rows or resume queued images.':'Scan complete. Review and confirm each result.';refresh()}}
+  d.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+   filter=b.dataset.filter;d.querySelectorAll('[data-filter]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));refresh();
+  });
+  start.onclick=scan;allow.onchange=refresh;
+  q('[data-batch-cancel]').onclick=()=>{stop=true;status.textContent='Pausing after this photo…'};
+  apply.onclick=()=>{
+   try{
+    const before=JSON.stringify(data),selected=calculate().ready.filter(r=>!replacements(r)||allow.checked);
+    if(running||!selected.length)return;
+    selected.forEach(r=>r.confirmed=true);
+    const n=commit(rows);undo={before,after:JSON.stringify(data),selected};
+    if(opened?.saved)edit(opened);
+    status.textContent=n+' result'+(n===1?'':'s')+' saved. Review any remaining photos.';refresh();
+   }catch(e){rows.forEach(r=>r.confirmed=false);status.textContent=e.message;refresh()}
   };
-  q('[data-batch-cancel]').onclick=()=>{cancel=true;status.textContent='Stopping after this screenshot…'};
-  apply.onclick=()=>{try{const before=JSON.stringify(data),selected=rows.filter(r=>r.confirmed&&!r.saved),n=commit(rows);undo={before,after:JSON.stringify(data),selected};rows.filter(r=>r.saved).forEach(draw);status.textContent='✓ '+n+(selected.every(r=>!profileOnly(r))?' builds applied.':' screenshots applied.')+' Other fields remain unchanged.';refresh()}catch(e){status.textContent=e.message}};
-  q('[data-batch-undo]').onclick=()=>{if(!undo)return;if(JSON.stringify(data)!==undo.after||!rc392Persisted()){status.textContent='Collection changed since import. Use Backup & recovery instead.';return}const current=JSON.parse(undo.after);try{rc392RestoreObject(data,JSON.parse(undo.before));save();if(!rc392Persisted())throw Error('Undo could not be saved.');for(const r of undo.selected){r.saved=false;r.confirmed=false;draw(r)}undo=null;status.textContent='Last import undone.';refresh()}catch(e){rc392RestoreObject(data,current);status.textContent=e.message}};
-  function close(){if(running){status.textContent='Stop after current before closing.';return}if(rows.some(r=>!r.saved&&r.state!=='duplicate')&&!confirm('Discard unsaved batch screenshots?'))return;closed=true;dialog.close()}
-  q('[data-batch-close]').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
-  dialog.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));dialog.remove();if(rows.some(r=>r.saved))setTimeout(()=>{try{render();if(intake){rc485Write("collection",{caught:[...new Set([...intakeSelected,...rows.filter(r=>r.saved).map(r=>r.target)])]});openCaughtChecklist(true)}}catch(e){console.error('Batch saved; refresh failed',e)}},200)},{once:true});document.body.append(dialog);dialog.showModal();
+  q('[data-batch-undo]').onclick=()=>{
+   if(!undo)return;
+   if(JSON.stringify(data)!==undo.after||!rc392Persisted()){status.textContent='Collection changed since import. Use Backup & recovery instead.';return}
+   const current=JSON.parse(undo.after);
+   try{rc392RestoreObject(data,JSON.parse(undo.before));save();if(!rc392Persisted())throw Error('Undo could not be saved.');
+    for(const r of undo.selected){r.saved=false;r.confirmed=false}
+    undo=null;status.textContent='Last save undone. The photos are ready to review again.';refresh();
+   }catch(e){rc392RestoreObject(data,current);status.textContent=e.message}
+  };
+  function close(){if(running){status.textContent='Pause scanning first.';return}if(rows.some(r=>!r.saved&&r.state!=='duplicate')&&!confirm('Discard the remaining unsaved photos?'))return;closed=true;d.close()}
+  q('[data-batch-close]').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});
+  d.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));d.remove();
+   if(rows.some(r=>r.saved))setTimeout(()=>{try{render();if(intake){
+    rc485Write('collection',{caught:[...new Set([...intakeSelected,...rows.filter(r=>r.saved).map(r=>r.target)])]});openCaughtChecklist(true)
+   }}catch(e){console.error('Batch saved; refresh failed',e)}},200)
+  },{once:true});
+  document.body.append(d);d.showModal();refresh();
  }
  window.openAniimoBatchScanner=open;
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-batch-scan]')){e.preventDefault();open()}});
