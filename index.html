@@ -848,7 +848,7 @@ html[data-portrait-backgrounds="on"][data-portrait-focus="on"] :is(#collection,.
 <div class="settings-footer"><button class="btn" type="button" onclick="openSettingsTools()">Tools & feedback</button><button class="btn" type="button" onclick="openSettingsPrivacy()">Storage & privacy</button></div>
 
 <details class="settings-card build-about"><summary>About</summary><p>Build <strong>DEV 7.1.0 RC54.129</strong> · <code>Bloom discovery and regional planning</code></p><p class="muted">Ability art from the <a href="https://wiki.aniimo.com/" target="_blank" rel="noopener noreferrer">official Aniimo Wiki</a> and supplemental trait art referenced by <a href="https://wikily.gg/aniimo/traits" target="_blank" rel="noopener noreferrer">Wikily</a>. Most ability images require a connection. Artwork © Pawprint Interactive Entertainment. Public redistribution permission has not been verified.</p><p class="muted">Development build · Local-only data. This test series retains existing local collection data. Do not deploy this file as Beta.</p><button class="btn" type="button" id="checkPublishedBuild">Check hosted build</button><p class="muted" id="publishedBuildStatus" role="status"></p></details><details class="settings-card rc523-data"><summary>Data management</summary><p class="muted">Export a backup before resetting your collection.</p><div class="settings-bottom"><span>Saved on this device</span><button class="settings-reset" id="reset" type="button">Reset collection</button></div></details>
-</section><section id="battle" class="hide" aria-label="Battle"></section></main><div id="elementMatchups" role="region" aria-labelledby="elementMatchupTitle" tabindex="-1" hidden></div><div id="modal" class="modal hide"><div class="dialog" id="dialog" tabindex="-1"></div></div><script src="data/aniimo.js"></script><script src="data/forms.js"></script><script src="data/skills.js"></script><script src="data/held-items.js"></script><script src="data/personalities.js"></script><script src="data/acquisition.js"></script><script src="data/artwork.js"></script><script src="data/portrait-quality.js"></script><script src="data/portrait-tones.js"></script><script src="data/seasons.js"></script><script src="data/season2-cards.js"></script><script src="data/season2-nova.js"></script><script id="portrait-focus-setting">(()=>{const control=document.getElementById('portraitFocus'),key='aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-focus';let enabled=true;try{enabled=localStorage.getItem(key)!=='off';document.documentElement.dataset.portraitBackgrounds=localStorage.getItem('aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-backgrounds')==='off'?'off':'on'}catch{document.documentElement.dataset.portraitBackgrounds='on'}const apply=()=>{document.documentElement.dataset.portraitFocus=enabled?'on':'off';control.checked=enabled};apply();control.addEventListener('change',()=>{enabled=control.checked;apply();try{localStorage.setItem(key,enabled?'on':'off')}catch{}});const season=globalThis.ANIIMO_SEASONS.seasons.find(x=>x.id==='season-2');const grid=document.querySelector('#season2Preview .season2-grid');if(grid&&season){grid.replaceChildren(...season.entries.map(entry=>{const card=document.createElement('article'),name=document.createElement('strong'),label=document.createElement('small');name.textContent=entry.name;label.textContent=entry.label;card.append(name,label);return card}));}})();</script><script src="scripts/companion-refinement.js"></script><script src="scripts/batch-scanner.js"></script><script src="scripts/wild-spawns.js"></script><script src="scripts/bloom-atlas.js"></script><script>
+</section><section id="battle" class="hide" aria-label="Battle"></section></main><div id="elementMatchups" role="region" aria-labelledby="elementMatchupTitle" tabindex="-1" hidden></div><div id="modal" class="modal hide"><div class="dialog" id="dialog" tabindex="-1"></div></div><script src="data/aniimo.js"></script><script src="data/forms.js"></script><script src="data/skills.js"></script><script src="data/held-items.js"></script><script src="data/personalities.js"></script><script src="data/acquisition.js"></script><script src="data/artwork.js"></script><script src="data/portrait-quality.js"></script><script src="data/portrait-tones.js"></script><script src="data/seasons.js"></script><script src="data/season2-cards.js"></script><script src="data/season2-nova.js"></script><script src="data/season2-variants.js"></script><script id="portrait-focus-setting">(()=>{const control=document.getElementById('portraitFocus'),key='aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-focus';let enabled=true;try{enabled=localStorage.getItem(key)!=='off';document.documentElement.dataset.portraitBackgrounds=localStorage.getItem('aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-backgrounds')==='off'?'off':'on'}catch{document.documentElement.dataset.portraitBackgrounds='on'}const apply=()=>{document.documentElement.dataset.portraitFocus=enabled?'on':'off';control.checked=enabled};apply();control.addEventListener('change',()=>{enabled=control.checked;apply();try{localStorage.setItem(key,enabled?'on':'off')}catch{}});const season=globalThis.ANIIMO_SEASONS.seasons.find(x=>x.id==='season-2');const grid=document.querySelector('#season2Preview .season2-grid');if(grid&&season){grid.replaceChildren(...season.entries.map(entry=>{const card=document.createElement('article'),name=document.createElement('strong'),label=document.createElement('small');name.textContent=entry.name;label.textContent=entry.label;card.append(name,label);return card}));}})();</script><script src="scripts/companion-refinement.js"></script><script src="scripts/batch-scanner.js"></script><script src="scripts/wild-spawns.js"></script><script src="scripts/bloom-atlas.js"></script><script>
 const STAR_REF_KEY = "aniimo-dev-v710rc426::star-reference";
 const base=globalThis.ANIIMO_CATALOG.base;
 // Add a species here after its Nova card data has been reviewed.
@@ -4220,13 +4220,19 @@ function renderScreenshotEvidence(img,review){
 function statInputs(root,attribute){
  return attrs.map((_,i)=>root.querySelector(`[${attribute}="${i}"]`));
 }
+// Optional blue bonuses default to zero only when entered by hand.
+function capabilityBonusInput(review,input){
+ const value=input.value.trim();
+ if(value===''||value==='?')return review.classList.contains('manual-entry-mode')&&!input.validity.badInput?0:null;
+ return Number(value);
+}
 function updateScreenshotEvidence(review){
  const base=statInputs(review,'data-shotstat');
  const bonus=statInputs(review,'data-shotbonus');
  review.querySelectorAll('[data-zoomresult]').forEach(el=>{
   const i=Number(el.dataset.zoomresult);
-  const a=base[i].value,b=bonus[i].value;
-  el.textContent=(a===''?'Base ?':'Base '+a)+' + '+(b===''?'bonus ?':'bonus '+b)+' = '+(a===''||b===''?'?':Number(a)+Number(b));
+  const a=base[i].value,b=capabilityBonusInput(review,bonus[i]);
+  el.textContent=(a===''?'Base ?':'Base '+a)+' + '+(b===null?'bonus ?':'bonus '+b)+' = '+(a===''||b===null?'?':Number(a)+b);
  });
 }
 function capabilityDraftSnapshot(review){
@@ -4238,17 +4244,18 @@ function setupBuildScreenshot(name){
  const manualButton=$('startManualBuild'), scanButton=$('startScreenshotScan'), uploadRow=$('screenshotUploadRow');
  if(manualButton)manualButton.onclick=()=>{
   if(uploadRow)uploadRow.hidden=true;
-  const hint=$('entryMethodHint');if(hint)hint.textContent='Manual entry selected. Fill in star rank, level, points spent, and each white, gold and cyan value below. No image needed.';
+  const hint=$('entryMethodHint');if(hint)hint.textContent='Manual entry selected. Fill in star rank, level, points spent, and white and gold values. Blank cyan bonuses count as 0.';
   review.classList.add('manual-entry-mode'); const correctionTools=$('scanCorrectionTools');if(correctionTools)correctionTools.open=true;
   const apply=$('applyScreenshot');if(apply)apply.textContent='✓ Save manual build & mark caught';
-  const notice=$('shotImportNote');if(notice)notice.textContent='Manual entry mode — no screenshot required. Enter every capability before saving.';
+  const notice=$('shotImportNote');if(notice)notice.textContent='Manual entry mode. Leave cyan bonuses blank if none apply.';
   const progress=review.querySelector('.scan-progress-top');if(progress)progress.hidden=true;
   const guide=$('scanGuided');if(guide)guide.hidden=true;
   const selected=$('shotSelectedPreview');if(selected)selected.hidden=true;
+  review.refreshCapabilityDraft?.();
   review.manualDraftBaseline??=capabilityDraftSnapshot(review);
   const target=$('shotStars');if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
  };
- if(scanButton)scanButton.onclick=()=>{const apply=$('applyScreenshot');if(apply)apply.textContent='✓ Confirm & save build';review.classList.remove('manual-entry-mode');delete review.manualDraftBaseline;const hint=$('entryMethodHint');if(hint)hint.textContent='Select a screenshot to scan, then review and correct its values.';file.click();};
+ if(scanButton)scanButton.onclick=()=>{const apply=$('applyScreenshot');if(apply)apply.textContent='✓ Confirm & save build';review.classList.remove('manual-entry-mode');review.refreshCapabilityDraft?.();delete review.manualDraftBaseline;const hint=$('entryMethodHint');if(hint)hint.textContent='Select a screenshot to scan, then review and correct its values.';file.click();};
  let objectUrl=null;
  let scanGeneration=0;
  const setScanning=(active,message)=>{if(!review.isConnected)return;const area=review,btn=scanButton;area.classList.toggle("scan-busy",active);area.setAttribute('aria-busy',String(active));if(btn){btn.classList.toggle("scan-busy",active);btn.disabled=active;btn.textContent=active?'Reading screenshot…':'Scan screenshot';}if(manualButton)manualButton.disabled=active;const progress=area.querySelector('.scan-progress-top');if(progress)progress.hidden=!active;const chip=$("scanCaughtNotice");if(chip)chip.textContent=active?'':(message||'');if(note&&message)note.textContent=message;const topText=area.querySelector("#scanProgressTopText");if(topText&&message)topText.textContent=message;};
@@ -4445,11 +4452,11 @@ function setupBuildScreenshot(name){
  const innateInputsForReview=statInputs(review,'data-shotinnate');
  const updateEffective=()=>{
   syncStars();
-  review.querySelectorAll('[data-review-value]').forEach(cell=>{const [kind,i]=cell.dataset.reviewValue.split(':');const input=review.querySelector(`[data-shot${kind}="${i}"]`);const missing=!input||input.value==='';const text=missing?'?':kind==='bonus'?'+'+input.value:input.value;if(cell.textContent!==text)cell.textContent=text;cell.classList.toggle('scan-value-missing',missing);if(input)input.classList.toggle('scan-value-missing',missing);});
+  review.querySelectorAll('[data-review-value]').forEach(cell=>{const [kind,i]=cell.dataset.reviewValue.split(':');const input=review.querySelector(`[data-shot${kind}="${i}"]`);const bonusValue=kind==='bonus'&&input?capabilityBonusInput(review,input):null;const missing=kind==='bonus'?bonusValue===null:!input||input.value==='';const text=missing?'?':kind==='bonus'?'+'+bonusValue:input.value;if(cell.textContent!==text)cell.textContent=text;cell.classList.toggle('scan-value-missing',missing);if(input)input.classList.toggle('scan-value-missing',missing);});
 
   const base=statInputs(review,'data-shotstat').map(el=>el.value===""?null:Number(el.value));
-  const bonus=statInputs(review,'data-shotbonus').map(el=>el.value===""?null:Number(el.value));
-  review.querySelectorAll('[data-shot-total]').forEach(el=>{const i=Number(el.dataset.shotTotal);const ok=base[i]!==null&&bonus[i]!==null;el.textContent=ok?String(base[i]+bonus[i]):'?';el.classList.toggle('missing',!ok);const row=el.closest('.scan-table-row');if(row){const vals=['innate','acquired','bonus'].map(k=>{const f=row.querySelector('[data-shot'+k+']');return f&&f.value!==''?Number(f.value):null;});const valid=ok&&vals.every(v=>v!==null&&Number.isFinite(v)&&v>=0);const sum=valid?vals.reduce((a,b)=>a+b,0):0;row.style.setProperty('--rc17-innate',sum?100*vals[0]/sum+'%':'0%');row.style.setProperty('--rc17-acquired',sum?100*(vals[0]+vals[1])/sum+'%':'0%');row.classList.toggle('rc17-composition',valid&&sum>0);}});
+  const bonus=statInputs(review,'data-shotbonus').map(el=>capabilityBonusInput(review,el));
+  review.querySelectorAll('[data-shot-total]').forEach(el=>{const i=Number(el.dataset.shotTotal);const ok=base[i]!==null&&bonus[i]!==null;el.textContent=ok?String(base[i]+bonus[i]):'?';el.classList.toggle('missing',!ok);const row=el.closest('.scan-table-row');if(row){const vals=['innate','acquired','bonus'].map(k=>{const f=row.querySelector('[data-shot'+k+']');return k==='bonus'?bonus[i]:f&&f.value!==''?Number(f.value):null;});const valid=ok&&vals.every(v=>v!==null&&Number.isFinite(v)&&v>=0);const sum=valid?vals.reduce((a,b)=>a+b,0):0;row.style.setProperty('--rc17-innate',sum?100*vals[0]/sum+'%':'0%');row.style.setProperty('--rc17-acquired',sum?100*(vals[0]+vals[1])/sum+'%':'0%');row.classList.toggle('rc17-composition',valid&&sum>0);}});
   // RC29: presentation only; preserve the exact existing totals and validation.
   const relative=review.querySelector('.rc29-relative'), breakdown=review.querySelector('.rc29-breakdown');
   if(relative){
@@ -4521,10 +4528,11 @@ function setupBuildScreenshot(name){
  const nextButton=$('scanNextAttention');
  if(nextButton){nextButton.disabled=!attention.length;nextButton.onclick=()=>{const card=attention[0];if(!card)return;card.scrollIntoView({behavior:'smooth',block:'center'});const fields=[...card.querySelectorAll('input')];(fields.find(el=>el.value==='')||fields[0])?.focus({preventScroll:true});};}
  const readiness=$('scanReadiness');
- if(readiness){readiness.textContent=ready?'✓ All required fields entered and acquired points reconcile. Compare against the screenshot, then save.':`Review required: base ${confirmedBase}/6 · bonus ${confirmedBonus}/6 · acquired ${acquiredConfirmed}/6 · ${starsReady?'stars ✓':'stars ?'} · ${levelReady?'level ✓':'level ?'} · ${matched?'points ✓':'points need review'}.`;readiness.style.color=ready?'var(--green)':'var(--yellow)';}
+ if(readiness){readiness.textContent=ready?(review.classList.contains('manual-entry-mode')?'✓ Ready to save. Blank bonuses count as 0.':'✓ All required fields entered and acquired points reconcile. Compare against the screenshot, then save.'):`Review required: base ${confirmedBase}/6 · bonus ${confirmedBonus}/6 · acquired ${acquiredConfirmed}/6 · ${starsReady?'stars ✓':'stars ?'} · ${levelReady?'level ✓':'level ?'} · ${matched?'points ✓':'points need review'}.`;readiness.style.color=ready?'var(--green)':'var(--yellow)';}
  const missing=bonus.filter(v=>v===null).length;
   $("shotEffective").textContent=missing?`${missing} bonus ${missing===1?'value needs':'values need'} confirmation. Tap ? to enter it; open screenshot details to check.`:'All six totals calculated. Confirm the values before saving.';updateScreenshotEvidence(review);
  };
+ review.refreshCapabilityDraft=updateEffective;
  const innateInputs=statInputs(review,'data-shotinnate');
  const circleInputs=statInputs(review,'data-shotstat');
  const syncArcBreakdown=(i,edited)=>{
@@ -4584,15 +4592,20 @@ function setupBuildScreenshot(name){
  $("applyScreenshot").onclick=async()=>{
   if(!review.isConnected||review.classList.contains("scan-busy")||review.dataset.rc29Saving==="1")return;
   const scannerInputs=[...review.querySelectorAll('[data-shotstat],[data-shotbonus],[data-shotinnate],[data-shotacquired],#shotSpent,#shotLevel,#shotStars')];
-  const invalid=scannerInputs.find(el=>el.value!==''&&!Number.isSafeInteger(Number(el.value)));if(invalid){invalid.focus();alert('Capability values, stars, level and points must be whole numbers.');return;}
+  const invalid=scannerInputs.find(el=>{
+   if(el.hasAttribute('data-shotbonus')&&review.classList.contains('manual-entry-mode')&&el.value.trim()==='?')return false;
+   return el.validity.badInput||el.value!==''&&!Number.isSafeInteger(Number(el.value));
+  });if(invalid){invalid.focus();alert('Capability values, stars, level and points must be whole numbers.');return;}
   const vals=statInputs(review,'data-shotstat').map(el=>el.value===""?null:Number(el.value));
   const level=$("shotLevel").value===""?null:Number($("shotLevel").value);
   const observed=$("shotSpent").value===""?null:Number($("shotSpent").value);
   const stars=$("shotStars").value===""?null:Number($("shotStars").value);
   if(!Number.isInteger(stars)||stars<1||stars>7){alert("Choose a whole-number star rank from 1–7 before saving.");return;}
-  const bonus=statInputs(review,'data-shotbonus').map(el=>el.value===""?null:Number(el.value));
+  const bonus=statInputs(review,'data-shotbonus').map(el=>capabilityBonusInput(review,el));
   
-  if(bonus.some(v=>v===null||!Number.isInteger(v)||v<0||v>30)){alert("Confirm all six bonus values. Enter 0 only if you have verified no bonus exists; a missing blue number does not mean zero.");return;}
+  if(bonus.some(v=>v===null||!Number.isInteger(v)||v<0||v>30)){
+   alert(review.classList.contains('manual-entry-mode')?'Bonus points must be whole numbers from 0 to 30.':'Confirm all six bonus values from the screenshot before saving.');return;
+  }
   if(vals.some(v=>v===null||!Number.isInteger(v)||v<0||v>99)){alert("Verify all six displayed capability values.");return;}
   if(level===null||!Number.isInteger(level)||level<1||level>70){alert("Confirm a level between 1 and 70.");return;}
   if(observed===null||!Number.isInteger(observed)||observed<0){alert("Confirm the Awakening Points spent.");return;}
@@ -6126,9 +6139,10 @@ function personalitySave(name){
   const hint=document.getElementById('entryMethodHint');if(hint)hint.textContent='Manual entry enabled. No screenshot required.';
   const heading=review.querySelector('.scan-stage-label strong');if(heading)heading.textContent='Enter capability values';
   const apply=document.getElementById('applyScreenshot');if(apply)apply.textContent='✓ Save manual build & mark caught';
-  const note=document.getElementById('shotImportNote');if(note)note.textContent='Enter star rank, level, points spent, and your six capability values, then save.';
+  const note=document.getElementById('shotImportNote');if(note)note.textContent='Enter star rank, level, points spent, and your six capability values. Blank bonuses count as 0.';
   const full=document.getElementById('buildFullMode');if(full)full.click();
   review.querySelectorAll('.shot-stat-card.build-collapsed').forEach(card=>card.classList.remove('build-collapsed'));
+  review.refreshCapabilityDraft?.();
   review.manualDraftBaseline??=capabilityDraftSnapshot(review);
   const first=document.getElementById('shotStars')||review.querySelector('input');
   if(first)requestAnimationFrame(()=>first.scrollIntoView({behavior:'smooth',block:'center'}));
@@ -7144,9 +7158,7 @@ function init(){
  const review=document.getElementById('shotReview');
  if(!review)return;
  review.querySelectorAll('[data-shotbonus]').forEach(input=>{
-  if(review.classList.contains('manual-entry-mode') && input.value===''){
-   input.value='0';input.dispatchEvent(new Event('input',{bubbles:true}));
-  }
+  input.placeholder=review.classList.contains('manual-entry-mode')?'0':'?';
  });
  review.querySelectorAll('select.manual-cap-select').forEach(select=>select.remove());
 }
@@ -7662,7 +7674,7 @@ new MutationObserver(schedule).observe(dialog,{childList:true,subtree:true});new
  const primary=foot.querySelector('.rc29-save');primary.addEventListener('click',async()=>{if(busy||save.disabled||!save.isConnected||r.classList.contains('scan-busy'))return;busy=true;primary.disabled=true;try{save.click();}finally{busy=false;if(primary.isConnected){primary.disabled=save.disabled;schedule();}}});
  foot.querySelector('.rc29-discard').addEventListener('click',()=>{if(!busy&&discard.isConnected&&!discard.disabled)discard.click();});
  }
- const reviewHeading=r.querySelector('.rc343-review-heading');if(reviewHeading){const manual=r.classList.contains('manual-entry-mode');const heading=reviewHeading.querySelector('h2');const label=manual?'Enter capabilities':'Review capabilities';if(heading.textContent!==label)heading.textContent=label;const instructions=manual?'Enter the white innate, gold acquired, and cyan bonus values. Enter 0 for any category with no points.':'Check the detected values before saving.';const hint=reviewHeading.querySelector('p');if(hint.textContent!==instructions)hint.textContent=instructions;const rescan=reviewHeading.querySelector('.rc343-rescan');if(rescan.hidden!==manual)rescan.hidden=manual;}
+ const reviewHeading=r.querySelector('.rc343-review-heading');if(reviewHeading){const manual=r.classList.contains('manual-entry-mode');const heading=reviewHeading.querySelector('h2');const label=manual?'Enter capabilities':'Review capabilities';if(heading.textContent!==label)heading.textContent=label;const instructions=manual?'Enter white innate and gold acquired values. Blank cyan bonuses count as 0.':'Check the detected values before saving.';const hint=reviewHeading.querySelector('p');if(hint.textContent!==instructions)hint.textContent=instructions;const rescan=reviewHeading.querySelector('.rc343-rescan');if(rescan.hidden!==manual)rescan.hidden=manual;}
  const primary=foot.querySelector('.rc29-save'),secondary=foot.querySelector('.rc29-discard');const label=window.rc16Guide?.name?"Confirm & continue →":save.textContent.trim();if(primary.textContent!==label)primary.textContent=label;if(primary.disabled!==(busy||save.disabled||r.dataset.rc29Saving==='1'))primary.disabled=busy||save.disabled||r.dataset.rc29Saving==='1';if(secondary.disabled!==(busy||discard.disabled||r.dataset.rc29Saving==='1'))secondary.disabled=busy||discard.disabled||r.dataset.rc29Saving==='1';
  }
  function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;sync();});}
@@ -12782,8 +12794,16 @@ html[data-aniimo-theme="light"] #dialog .focused-binding-pair{background:var(--p
  html[data-portrait-backgrounds="off"] :is(#collection,.collection-preview-scope) .creature :is(.premium-art,.portrait),
  html[data-portrait-backgrounds="off"] #dialog.companion-sheet .studio-hero-rc2,
  html[data-portrait-backgrounds="off"] #dialog.companion-sheet #appearanceGallery .appearance-select-photo,
- html[data-portrait-backgrounds="off"] #dialog.companion-sheet #rc18Preview .rc342-preview-panel {
+ html[data-portrait-backgrounds="off"] #dialog.companion-sheet #rc18Preview .rc342-preview-panel,
+ html[data-portrait-backgrounds="off"] #dialog.companion-sheet .companion-sheet-portrait,
+ html[data-portrait-backgrounds="off"] #dialog .collection-form-thumb,
+ html[data-portrait-backgrounds="off"] #elementMatchups {
   background:var(--panel2) !important;
+ }
+ /* Dual types also paint a scene on the inner art window, independent of the card backdrop. */
+ html[data-portrait-backgrounds="off"] :is(#collection,.collection-preview-scope) .creature :is(.premium-art,.portrait) .art-window,
+ html[data-portrait-backgrounds="off"] #dialog.companion-sheet .studio-hero-rc2 > img {
+  background:none !important;
  }
  html[data-portrait-backgrounds="off"] :is(#collection,.collection-preview-scope) .creature :is(.premium-art,.portrait,.art-window)::before,
  html[data-portrait-backgrounds="off"] :is(#collection,.collection-preview-scope) .creature :is(.premium-art,.portrait,.art-window)::after,
@@ -12854,6 +12874,8 @@ html body #modal.modal #dialog.dialog:has(> [data-quick-start]) .rc484-row input
  let thematic=true;
  try{thematic=localStorage.getItem(key)!=='off';}catch{}
  apply(thematic);
+ // Settings initializes before this saved value is restored. Sync its button state.
+ control.dispatchEvent(new Event('change'));
  const savePreference=enabled=>{
   apply(enabled);
   try{localStorage.setItem(key,document.documentElement.dataset.portraitBackgrounds);}catch{}
@@ -12861,7 +12883,8 @@ html body #modal.modal #dialog.dialog:has(> [data-quick-start]) .rc484-row input
  control.addEventListener('change',()=>savePreference(control.checked));
  document.getElementById('dialog').addEventListener('change',event=>{
   if(event.target.matches('input[name="quickPortraitBackgrounds"]:checked')){
-   savePreference(event.target.value==='on');
+   control.checked=event.target.value==='on';
+   control.dispatchEvent(new Event('change'));
   }
  });
 })();

@@ -1,5 +1,5 @@
 """Release safety checks; optional BETA_REFERENCE points to a checkout of current beta."""
-import os, threading
+import os, re, threading
 from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +38,15 @@ def check_season2_gallery(browser, url, mobile, engine):
     page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
     page.evaluate("window.exploreWithoutSetup();closeDialog();document.querySelector('[data-portrait-choice=basic]').click()")
     expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","off")
+    page.evaluate("setCollectionLayout('large')")
+    scene=page.locator('#creatures article[data-species="Malevsera"] .art-window')
+    if scene.count():
+        expect(scene).to_have_css("background-image","none")
+    page.evaluate("openCollectionForms('Malevsera')")
+    expect(page.locator("#dialog .collection-form-thumb").first).to_have_css("background-image","none")
+    page.evaluate("previewCollectionForm('Malevsera')")
+    expect(page.locator(".collection-preview-scope .art-window")).to_have_css("background-image","none")
+    page.evaluate("closeDialog()")
     gallery=page.locator("#appearanceGallery")
     expected_looks=["Basic","I","II","III","IV","V","VI","VII","VIII","IX","X","Dazzling","Shadow"]
     for name, variant, number in (("Frostwingel","I","01"),("Malevsera","Shadow","12")):
@@ -75,6 +84,7 @@ def check_season2_gallery(browser, url, mobile, engine):
     page.reload(wait_until="commit",timeout=90000)
     page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
     expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","off")
+    expect(page.locator('[data-portrait-choice="basic"]')).to_have_attribute("aria-pressed","true")
     assert page.evaluate("""()=>{
         const c=data.creatures.find(x=>x.name==='Malevsera');
         return c.caught&&chosenAppearance(c)==='Shadow'&&unlockedLooks(c).includes('Shadow');
@@ -165,7 +175,12 @@ try:
         if not CANDIDATE:
             added = ("Scrubbit","Squashel","Eklue","Wavwal","Streap","Jartillary","Stashix","Stromp")
             basic = ("Frostwingel","Malevsera","Wavwal","Jartillary","Streap","Stromp","Stashix","Jargoyle","Tempelody")
-            forms = ("Frostwingel", "Malevsera", *added, *(name+"-basic" for name in basic))
+            variants = {
+                "Malevsera-seacliff":"Volt Hustle","Wavwal-tempest":"Sand Surge",
+                "Jargoyle-snowfield":"Freezing Grapple","Tempelody-coraldune":"Breaking Wave",
+                "Stashix-coraldune":"Rock the Reef","Stashix-nighttime":"You've Been Warned",
+            }
+            forms = ("Frostwingel", "Malevsera", *added, *(name+"-basic" for name in basic), *variants)
             page.evaluate("""(forms)=>{
                 closeDialog();
                 const before=JSON.parse(JSON.stringify(data));
@@ -307,8 +322,22 @@ try:
             jargoyle_skills.get_by_role("button",name="Close").click()
             assert page.evaluate("""()=>getFormGuideSkills6325('Wavwal-basic').every(s=>s.name!=='Silence Falls')
                &&getFormGuideSkills6325('Wavwal').some(s=>s.name==='Silence Falls')""")
+            for form, exclusive_move in variants.items():
+                search.fill(form.split("-")[0])
+                card=other.locator(f'article[data-species="{form}"]')
+                expect(card).to_be_visible()
+                art=card.locator('img.creature-art')
+                expect(art).to_have_attribute("src",f"assets/portraits-hd/{form.lower()}-season2.webp")
+                assert art.evaluate("(img)=>{img.loading='eager';return img.decode().then(()=>img.naturalWidth>0)}")
+                assert page.evaluate("""([id,move])=>{
+                    const c=data.creatures.find(c=>c.name===id), f=formFor(id);
+                    const skills=getFormGuideSkills6325(id).filter(s=>s.category==='Combat skill');
+                    return f.stage==='Nova'&&!f.prismana&&!shownInCollection(c)&&!supportsAlpha(c)
+                       &&skills.length===4&&skills.some(s=>s.name===move)&&acquisitionFor(id).length===2;
+                }""",[form,exclusive_move])
             search.fill("")
             other.locator("summary").first.click()
+            print(f"{engine}: six alternate Nova cards, art, routes and exact moves passed",flush=True)
             check_season2_gallery(browser,dev,mobile,engine)
             guide = page.locator("#season2Preview")
             page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
@@ -417,6 +446,41 @@ try:
           const d=scanner.draftFrom(sample);d.gold[0]=3;return {innate:d.vals,bonus:d.bonus,sourceArc:sample.arcs[0].value};
         }""")
         assert scanner=={"innate":[8,7,6,5,4,3],"bonus":[1,0,2,0,0,0],"sourceArc":2},scanner
+        if not CANDIDATE:
+            page.evaluate("closeDialog();window.rc16Guide=null;openBuild('Scorchhowl');document.querySelector('#scanPanel').open=true")
+            page.locator("#startManualBuild").click()
+            expect(page.locator("#shotReview")).to_have_class(re.compile("manual-entry-mode"))
+            page.locator('[data-rank="2"]').click()
+            page.locator("#shotLevel").fill("60")
+            page.locator("#shotSpent").fill("0")
+            page.evaluate("""()=>{
+              for(let i=0;i<6;i++){
+                const innate=document.querySelector('[data-shotinnate="'+i+'"]');
+                innate.value=String(8-i); innate.dispatchEvent(new Event('input',{bubbles:true}));
+              }
+              const set=(i,value)=>{
+                const field=document.querySelector('[data-shotbonus="'+i+'"]');
+                field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));
+              };
+              set(1,'?');set(2,'3');set(3,'');
+            }""")
+            expect(page.locator('[data-shot-total="0"]')).to_have_text("8")
+            expect(page.locator('[data-shot-total="1"]')).to_have_text("7")
+            expect(page.locator('[data-shot-total="2"]')).to_have_text("9")
+            page.locator(".rc29-footer .rc29-save").click()
+            page.wait_for_function("data.builds.Scorchhowl?.userConfirmedBuild===true")
+            assert page.evaluate("data.builds.Scorchhowl.bonuses.join(',')==='0,0,3,0,0,0'")
+            page.reload(wait_until="commit",timeout=90000)
+            page.wait_for_function("typeof openPrismanaMarkPlanner==='function'")
+            assert page.evaluate("""()=>{
+              const b=data.builds.Scorchhowl;
+              const field=document.createElement('input');field.value='?';
+              const scan=document.createElement('div');
+              const unknown=capabilityBonusInput(scan,field)===null;
+              scan.className='manual-entry-mode';
+              return b.bonuses.join(',')==='0,0,3,0,0,0'&&unknown&&capabilityBonusInput(scan,field)===0;
+            }""")
+            print(f"{engine}: manual blank and '?' bonuses save as zero; scan review stays strict",flush=True)
         assert not errors,errors
         saved = "same-key beta save and guest fallback, " if CANDIDATE else "beta fixture import and reload, " if beta else ""
         print(f"PASS {engine}: boot, {saved}read-only planner and scanner correction")
