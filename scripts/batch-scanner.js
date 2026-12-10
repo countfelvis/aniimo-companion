@@ -132,6 +132,10 @@
   };
   const badgeText={queued:'Queued',reading:'Scanning',duplicate:'Duplicate',ready:'Ready',review:'Needs review',saved:'Saved',skipped:'Skipped'};
   let computed={blocked:new Map(),ready:[],replace:[]};
+  function selectVisual(r){
+   if(!r.visual||r.appearance||r.target&&r.target!==r.visual.id)return;
+   r.target=r.visual.id;Object.assign(r,suggestions(r));r.appearance||=r.visual.appearance;r.visualDismissed=true;
+  }
   function refresh(){
    computed=calculate();
    const {blocked,ready,replace}=computed,allowed=ready.filter(r=>!replacements(r)||allow.checked);
@@ -154,7 +158,10 @@
     r.action.setAttribute('aria-expanded',String(opened===r));
     r.remove.hidden=!!r.saved;r.remove.disabled=running;
     r.name.textContent=titleFor(r)||r.file.name;
-    r.sub.textContent=r.target?[!profileOnly(r)&&'Capabilities',r.appearance&&appearanceLabel(r.appearance),r.personality].filter(Boolean).join(' · '):r.state==='duplicate'?'Repeated screenshot':r.targetHint||'';
+    r.sub.textContent=r.target?[!profileOnly(r)&&'Capabilities',r.appearance&&appearanceLabel(r.appearance),r.personality].filter(Boolean).join(' · '):r.state==='duplicate'?'Repeated screenshot':r.visual?'Appearance suggestion available':r.targetHint||'';
+    const v=r.visual&&data.creatures.find(c=>c.name===r.visual.id);
+    r.matchButton.hidden=!v||!['review','ready'].includes(state)||opened===r||!!r.appearance||r.visualDismissed||!!r.target&&r.target!==v.name;
+    if(!r.matchButton.hidden)r.matchButton.textContent='Use '+displayName(v)+' · '+appearanceLabel(r.visual.appearance);
     if(r.notice)r.notice.textContent=blocked.get(r)||'';
    }
   }
@@ -180,6 +187,15 @@
    const candidates=(r.candidates||[]).map(id=>data.creatures.find(c=>c.name===id)).filter(Boolean);
    function reopen(){opened=null;panel.remove();edit(r)}
    const choose=value=>{r.target=value;Object.assign(r,suggestions(r));reopen()};
+   const visual=r.visual;
+   if(visual&&(!r.target||r.target===visual.id)&&!r.appearance&&!r.visualDismissed){
+    const v=data.creatures.find(c=>c.name===visual.id),look=appearanceLabel(visual.appearance);
+    const use=button('Use '+displayName(v)+' · '+look,()=>{
+     selectVisual(r);reopen();
+    });
+    const img=el('img');img.src=artFor(v,visual.appearance);img.alt='';use.prepend(img);
+    const match=el('div',null,'batch-candidates');match.append(el('small','Suggested from screenshot colors'),use);panel.append(match);
+   }
    if(!r.target&&candidates.length){
     const choices=el('div',null,'batch-candidates');choices.setAttribute('aria-label','Suggested Aniimo forms');
     for(const c of candidates){const b=button(displayName(c),()=>choose(c.name)),path=artFor(c,'Basic');if(path){const img=el('img');img.src=path;img.alt='';b.prepend(img)}choices.append(b)}panel.append(choices)
@@ -237,7 +253,9 @@
    r.action=button('Review',()=>{if(r.skip){r.skip=false;refresh()}else edit(r)});
    r.remove=button('Remove',()=>{if(running)return;rows.splice(rows.indexOf(r),1);if(opened===r)opened=null;r.card.remove();URL.revokeObjectURL(r.url);refresh()},'btn batch-remove');
    r.remove.setAttribute('aria-label','Remove '+file.name);
-   text.append(r.name,r.badge,r.sub);h.append(img,text,r.action,r.remove);r.card.append(h);list.append(r.card);rows.push(r);
+   r.matchButton=button('Use suggested appearance',()=>{selectVisual(r);refresh()});
+   r.matchButton.hidden=true;
+   text.append(r.name,r.badge,r.sub);h.append(img,text,r.action,r.remove);r.card.append(h,r.matchButton);list.append(r.card);rows.push(r);
   }
   function statusOnEnd(){status.textContent=stop?'Paused. Resume when you’re ready.':'Scan complete. Review flagged results or save the ready ones.'}
   async function scan(){
@@ -264,7 +282,12 @@
      let match=identify(r.identity);if(!match.candidates.length&&r.profileText!==r.identity)match=identify(r.profileText);
      r.target=match.target;r.candidates=match.candidates;
      r.kind=result.kind==='profile'?'profile':'build';Object.assign(r,suggestions(r));r.draft=draftFrom(result);
+     const hasLookLabel=/\b(?:sparkling\s+type|(?:active|current|equipped)\s+(?:appearance|look))\b/i.test(r.profileText);
+     if(r.kind==='build'&&!hasLookLabel&&!r.appearance&&r.candidates.length&&result.spent!=null&&result.values?.filter(v=>v!=null).length>=4){
+      r.visual=await window.aniimoSparklingMatch?.(img,r.target?[r.target]:r.candidates);
+     }
     }catch(e){r.error='Could not read this photo. Review it manually or skip it.';r.draft=draftFrom({})}
+    if(closed)break;
     r.state='review';refresh();
    }}finally{
     if(session.worker){try{await session.worker.terminate()}catch{}session.worker=null}

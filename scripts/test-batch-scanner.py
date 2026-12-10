@@ -40,6 +40,7 @@ try:
       c.caught=true;const b=buildFor(c.name);
       Object.assign(b,{cp:700,userConfirmedBuild:true});
       save();
+      window.aniimoSparklingMatch=async (_,ids)=>ids.includes('Wavwal-tempest')?{id:'Wavwal-tempest',appearance:'III'}:null;
       window.scans=0;window.workers=0;window.stops=0;
       scanAniimoScreenshot=async (img,progress,{session})=>{
         if(!session.worker){window.workers++;session.worker={terminate:async()=>{window.stops++}}}
@@ -77,9 +78,10 @@ try:
     d.get_by_role('button',name='Needs review',exact=True).click()
     wav=d.locator('.batch-row').filter(has_text='photo-02.png')
     wav.get_by_role('button',name='Review',exact=True).click()
-    expect(wav.locator('.batch-candidates img')).to_have_count(3)
-    wav.get_by_role('button',name='Wavwal · Tempest',exact=True).click()
-    d.locator('.batch-row').filter(has_text='Wavwal · Tempest').get_by_role('button',name='Done',exact=True).last.click()
+    expect(wav.locator('.batch-candidates img')).to_have_count(4)
+    wav.locator('.batch-editor').get_by_role('button',name='Done',exact=True).click()
+    wav.get_by_role('button',name='Use Wavwal · Tempest · Type III').click()
+    assert page.evaluate("!data.creatures.find(c=>c.name==='Wavwal-tempest').appearanceConfirmed")
     jar=d.locator('.batch-row').filter(has_text='Jargoyle · Snowfield')
     jar.get_by_role('button',name='Review',exact=True).click()
     expect(jar.locator('.batch-fields input')).to_have_count(1)
@@ -97,6 +99,7 @@ try:
       return ['Frostwingel','Malevsera','Jargoyle-snowfield','Wavwal-tempest'].every(n=>
         data.creatures.find(c=>c.name===n).caught&&data.builds[n].cp===1234)&&rc392Persisted()
     }""")
+    assert page.evaluate("chosenAppearance(data.creatures.find(c=>c.name==='Wavwal-tempest'))==='III'")
     assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     assert not errors,errors
     print(engine+': 20-photo import, pause/resume, duplicate, exact form, cyan exception, overwrite opt-in, save, undo passed')
