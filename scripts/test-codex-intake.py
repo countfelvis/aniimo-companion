@@ -7,8 +7,9 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,dire
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as p:
- for width,height in [(390,844),(1440,900)]:
-  browser=p.chromium.launch(executable_path=os.environ.get("ANIIMO_CHROMIUM") or None,args=["--no-sandbox"])
+ engine=p.webkit if os.environ.get("ANIIMO_TEST_ENGINE")=="webkit" else p.chromium
+ for width,height in [(320,700),(390,844),(430,932),(1440,900)]:
+  browser=engine.launch(**({"executable_path":os.environ["ANIIMO_CHROMIUM"],"args":["--no-sandbox"]} if engine.name=="chromium" and os.environ.get("ANIIMO_CHROMIUM") else {}))
   page=browser.new_page(viewport={'width':width,'height':height})
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
@@ -19,6 +20,16 @@ with sync_playwright() as p:
   assert page.locator('#intakePrismGallery .bulk-choice').count()>20
   assert page.locator('#intakeOther .bulk-choice').count()>0
   assert page.locator('#dialog [data-open-batch-scan]').count()==1
+  ids=('#intakePrismGallery .bulk-choice','#intakeOther .bulk-choice')
+  page.locator('#intakeOther summary').click()
+  for sel in ids:
+   assert page.locator(sel).evaluate_all('''cards=>cards.every(card=>{
+    if(!card.getClientRects().length)return true;
+    const r=card.getBoundingClientRect(), bounds=q=>card.querySelector(q).getBoundingClientRect();
+    const a=bounds('.bulk-choice-portrait'),n=bounds('.bulk-choice-name'),c=bounds('input');
+    return r.width>180&&n.width>=85&&a.right<=n.left+1&&n.right<=c.left+1&&c.right<=r.right;
+   })'''),f"Collapsed or overlapping Quick Start card at {width}px in {sel}"
+
   page.evaluate('document.querySelector("[data-intake-select=\\\"1\\\"]").click()')
   assert page.locator('#intakePrismGallery input:checked').count()>20
   assert page.locator('#bulklist input[data-starter]:checked').count()==0

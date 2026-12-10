@@ -14,3 +14,16 @@
 .codex-wild{border:1px solid var(--codex-mint);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:10px}
 .codex-wild-heading{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--codex-mint)}
 .codex-wild p{margin:0}.codex-condition{font-weight:600}.codex-coordinates{display:grid;gap:4px;font-variant-numeric:tabular-nums}.codex-map-link{display:block;text-align:center;white-space:normal;min-height:44px}
+
+/* Keep the gallery and row tracks in agreement when the modal narrows. */
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery){
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+}
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice{
+ grid-template: "art name check" auto "art code check" auto / 44px minmax(0,1fr) 24px!important;
+ gap:1px 8px!important;text-align:start;margin:0!important;
+}
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice-portrait{grid-area:art!important}
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice-name{grid-area:name!important;display:block}
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) .bulk-choice-number{grid-area:code!important}
+html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is(#intakePrismGallery,.codex-gallery) input[type=checkbox]{grid-area:check!important;justify-self:end}
