@@ -34,21 +34,35 @@
  const atlasUrl=world=>world==='isles'?'https://aniimoguide.com/interactive-map/whisperwake':'https://aniimoguide.com/interactive-map';
  // TH.GL documents this iframe route. Its current map and markers remain on the provider.
  const liveFull='https://aniimo.th.gl/maps/Idyll',liveEmbed='https://aniimo.th.gl/embed/maps/Idyll';
- const liveRegions=['Sunset Shoals','Tidehaze Isle','Icewind Coast','Frostbound Reaches'];
- // Map view centers are copied from TH.GL’s public Embed this map control, not in-game coordinates.
- const liveCenters={
-  'Sunset Shoals':['-1996.66,2754.9','3.74','region_22100'],
-  'Tidehaze Isle':['-2563,3083.5','3.8','region_22200'],
-  'Icewind Coast':['-3190.72,2323.28','3.56','region_22301'],
-  'Frostbound Reaches':['-3486.72,1908.84','2.98','region_22300']
+ // Centers and zooms come from the provider's public map-share controls.
+ const liveAreas={
+  plains:{
+   'Beast Fang Ridge':['1340.14,-1272.43','3.75','region_21100'],
+   'The Argent Strait':['388.23,-1509.42','3.18','region_20400'],
+   'Sea of Flowers':['821.55,-369.74','3.32','region_20600'],
+   'Nimbus Fields':['856.12,-1200.4','4.18','region_20200']
+  },
+  isles:{
+   'Sunset Shoals':['-1996.66,2754.9','3.74','region_22100'],
+   'Tidehaze Isle':['-2563,3083.5','3.8','region_22200'],
+   'Icewind Coast':['-3190.72,2323.28','3.56','region_22301'],
+   'Frostbound Reaches':['-3486.72,1908.84','2.98','region_22300']
+  }
  };
- function liveAddress(region){
-  const url=new URL(liveEmbed);
-  const center=liveCenters[region]||liveCenters['Sunset Shoals'];
+ const atlasLayers={travel:['Travel waypoints','bloom,bonfire'],flow:['Prismana Flows','prismana_flow'],all:['All markers','']};
+ const worldNames={plains:'Breezy Plains',isles:'Whisperwake Isles'};
+ function liveAddress(world,area,layer,full=false){
+  const url=new URL(full?liveFull:liveEmbed),center=liveAreas[world][area];
   if(center){url.searchParams.set('center',center[0]);url.searchParams.set('zoom',center[1]);}
+  if(full&&center?.[2])url.searchParams.set('region',center[2]);
+  if(atlasLayers[layer]?.[1])url.searchParams.set('types',atlasLayers[layer][1]);
   return url.href;
  }
- const liveRegionFor=name=>liveRegions.find(r=>normalize(r)===normalize(name))||'Sunset Shoals';
+ function liveRegionFor(world,name){
+  const query=normalize(name).replace(/^the /,'');
+  const labels=Object.keys(liveAreas[world]);
+  return labels.find(r=>normalize(r).replace(/^the /,'')===query)||labels[0]||'';
+ }
 
  const pointLinks=Object.fromEntries(plains.slice(0,26).map((p,i)=>[p.name,["https://aniimomap.org/locations/idyll-bloom-brightbough-plateau-f742911ffa6c/", "https://aniimomap.org/locations/idyll-bloom-argent-strait-f96473454288/", "https://aniimomap.org/locations/idyll-bloom-beachside-sandbars-6d2f66705f5d/", "https://aniimomap.org/locations/idyll-bloom-beast-fang-ridge-01fe46b4b551/", "https://aniimomap.org/locations/idyll-bloom-berylline-causeway-62fec6ca4178/", "https://aniimomap.org/locations/idyll-bloom-blitzwood-3e41f14bf651/", "https://aniimomap.org/locations/idyll-bloom-bloomville-891361978d0c/", "https://aniimomap.org/locations/idyll-bloom-crystal-cave-87d7c29ddc8a/", "https://aniimomap.org/locations/idyll-bloom-driftwise-meadow-de912ecd292b/", "https://aniimomap.org/locations/idyll-bloom-echoback-landing-73a15b5612b7/", "https://aniimomap.org/locations/idyll-bloom-forest-of-falling-stars-e48591d245d3/", "https://aniimomap.org/locations/idyll-bloom-forgotten-mine-fad379d680e7/", "https://aniimomap.org/locations/idyll-bloom-freshsprout-hill-84c3d32e2203/", "https://aniimomap.org/locations/idyll-bloom-hot-spring-reef-97f28dfb8cc4/", "https://aniimomap.org/locations/idyll-bloom-mistwoods-b62c2b7fecef/", "https://aniimomap.org/locations/idyll-bloom-mudstone-pass-84f58863744d/", "https://aniimomap.org/locations/idyll-bloom-nimbus-fields-caac632740cd/", "https://aniimomap.org/locations/idyll-bloom-rainbow-woods-d7813547552c/", "https://aniimomap.org/locations/idyll-bloom-rosetower-woods-d90baef3d83e/", "https://aniimomap.org/locations/idyll-bloom-sandcastle-hill-8f00632a880c/", "https://aniimomap.org/locations/idyll-bloom-sea-of-flowers-af31ff5bc5ce/", "https://aniimomap.org/locations/idyll-bloom-sub-idyllian-ruins-cba8dbc84f27/", "https://aniimomap.org/locations/idyll-bloom-tideblossom-coast-11c38b8fc2a9/", "https://aniimomap.org/locations/idyll-bloom-twister-peaks-c0e67e6e4c68/", "https://aniimomap.org/locations/idyll-bloom-whiterose-tower-864c762eae14/", "https://aniimomap.org/locations/idyll-bloom-zephyrus-landbridge-3a4895d4fb86/"][i]]));
  function open(world='plains',region='',context={}){
@@ -65,39 +79,57 @@
   const sidebar=document.createElement('section');sidebar.className='atlas-side';mapShell.after(sidebar);sidebar.append(panel);
   const directory=document.createElement('details');directory.className='atlas-directory';directory.open=false;directory.innerHTML='<summary>Bloom locations</summary>';directory.append(rows);sidebar.append(directory);mapShell.before(searchLabel);searchLabel.className='atlas-search';
   const layout=document.createElement('div');layout.className='atlas-layout';mapShell.before(layout);layout.append(mapShell,sidebar);
-  const liveControls=document.createElement('div');liveControls.className='live-atlas-options';liveControls.hidden=true;
-  liveControls.innerHTML='<button type="button" class="btn live-atlas-toggle" aria-pressed="true">Older Bloom reference</button>';
-  const livePanel=document.createElement('section');livePanel.className='live-atlas-panel';livePanel.hidden=true;livePanel.setAttribute('aria-label','Season 2 interactive map');
-  livePanel.innerHTML='<div class="live-atlas-heading"><div><small>SEASON 2 · UPDATED TERRAIN</small><h3>Whisperwake Isles</h3></div></div><div class="live-atlas-routes"><label>Jump to area<select aria-label="Jump to Season 2 area"></select></label><a class="btn live-atlas-region" target="_blank" rel="noopener noreferrer">Open area guide ↗</a></div><div class="live-atlas-frame"></div><div class="live-atlas-credit"><a target="_blank" rel="noopener noreferrer">Full Aniimo map by TH.GL ↗</a><small>Community markers · check weather and event timing for spawns.</small></div>';
-  searchLabel.before(liveControls,livePanel);
-  const livePicker=livePanel.querySelector('select'),liveRegionLink=livePanel.querySelector('.live-atlas-region'),credit=livePanel.querySelector('.live-atlas-credit a');
-  livePicker.append(...liveRegions.map(r=>new Option(r,r)));
-  livePicker.value=liveRegionFor(region);
-  const liveToggle=liveControls.querySelector('button');
-  let legacy=false;
+  const liveControls=document.createElement('div');liveControls.className='live-atlas-options';
+  liveControls.innerHTML='<button type="button" class="btn live-atlas-toggle" aria-pressed="false">Bloom directory</button>';
+  d.querySelector('.bloom-atlas-world').after(liveControls);
+  const livePanel=document.createElement('section');livePanel.className='live-atlas-panel';livePanel.setAttribute('aria-label','Interactive terrain map');
+  livePanel.innerHTML='<div class="live-atlas-routes"><label>Jump to area<select aria-label="Jump to map area"></select></label><label>Markers<select aria-label="Map marker layer"></select></label></div><div class="live-atlas-frame"><aside class="live-area-sheet" id="liveAtlasArea" aria-label="Area details" hidden><div><strong></strong><button type="button" class="btn" aria-label="Close area details">×</button></div><p></p><a target="_blank" rel="noopener noreferrer">Wild encounter guide ↗</a></aside></div><div class="live-atlas-credit"><a target="_blank" rel="noopener noreferrer">Full map by TH.GL ↗</a><button class="btn live-area-toggle" type="button" aria-controls="liveAtlasArea" aria-expanded="false">Area details</button></div>';
+  searchLabel.before(livePanel);
+  const livePicker=livePanel.querySelector('[aria-label="Jump to map area"]'),layerPicker=livePanel.querySelector('[aria-label="Map marker layer"]');
+  const credit=livePanel.querySelector('.live-atlas-credit a'),liveToggle=liveControls.querySelector('button');
+  const sheet=livePanel.querySelector('.live-area-sheet'),detailToggle=livePanel.querySelector('.live-area-toggle');
+  const box=livePanel.querySelector('.live-atlas-frame'),frames={};
+  const areaByWorld={plains:liveRegionFor('plains',world==='plains'?region:''),isles:liveRegionFor('isles',world==='isles'?region:'')};
+  const firstLayer=Object.keys(atlasLayers)[0],layerByWorld={plains:firstLayer,isles:firstLayer};
+  let legacy=context.reference===true,pickerWorld='';
+  function showDetails(show){
+   sheet.hidden=!show;detailToggle.setAttribute('aria-expanded',String(show));
+   if(show)sheet.querySelector('button').focus({preventScroll:true});
+  }
+  layerPicker.append(...Object.entries(atlasLayers).map(([id,[label]])=>new Option(label,id)));
   function refreshWorldMode(){
-   const isles=world==='isles',showLive=isles&&!legacy;
-   liveControls.hidden=!isles;livePanel.hidden=!showLive;layout.hidden=searchLabel.hidden=showLive;
-   liveToggle.textContent=legacy?'Show current Season 2 map':'Older Bloom reference';
+   const showLive=!legacy;
+   d.classList.toggle('atlas-live-mode',showLive);
+   livePanel.hidden=!showLive;layout.hidden=searchLabel.hidden=showLive;
+   liveToggle.textContent=legacy?'Interactive map':'Bloom directory';
    liveToggle.setAttribute('aria-pressed',String(legacy));
    for(const tab of d.querySelectorAll('[data-bloom-world]'))tab.setAttribute('aria-pressed',String(tab.dataset.bloomWorld===world));
-   const area=livePicker.value;
-   liveRegionLink.href=atlasUrl('isles')+(area?'?'+new URLSearchParams({region:normalize(area)}):'');
-   liveRegionLink.textContent=area?'Open area map ↗':'Open Whisperwake guide ↗';
-   credit.href=liveFull+(liveCenters[area]?.[2]?'?'+new URLSearchParams({region:liveCenters[area][2]}):'');
+   if(pickerWorld!==world){livePicker.replaceChildren(...Object.keys(liveAreas[world]).map(r=>new Option(r,r)));pickerWorld=world;}
+   const area=areaByWorld[world],layer=layerByWorld[world];
+   livePicker.value=area;layerPicker.value=layer;
+   const address=liveAddress(world,area,layer);
+   credit.href=liveAddress(world,area,layer,true);
+   sheet.querySelector('strong').textContent=area||worldNames[world];
+   const targets=regionTargets({region:area,world}).slice(0,3).map(({c})=>formFor(c.name)?.species||displayName(c));
+   sheet.querySelector('p').textContent=targets.length?'Uncaught Prismana listed for this area: '+targets.join(', ')+'. These are area notes, not pins.':'Teleport Blooms are travel waypoints. Check weather and event timing for Prismana Flows and wild sightings.';
+   sheet.querySelector('a').href=atlasUrl(world)+'?'+new URLSearchParams({region:normalize(area)});
    if(showLive){
-    const box=livePanel.querySelector('.live-atlas-frame'),url=liveAddress(area);
-    if(box.firstElementChild?.getAttribute('src')!==url){
+    if(frames[world]?.getAttribute('src')!==address){
+     frames[world]?.remove();
      const iframe=document.createElement('iframe');
-     iframe.title='Aniimo Season 2 interactive map by TH.GL';iframe.loading='lazy';
-     iframe.referrerPolicy='no-referrer';iframe.src=url;iframe.allowFullscreen=true;
-     box.replaceChildren(iframe);
+     iframe.title=worldNames[world]+' interactive map by TH.GL';iframe.loading='lazy';
+     iframe.referrerPolicy='no-referrer';iframe.src=address;iframe.allowFullscreen=true;
+     box.prepend(iframe);frames[world]=iframe;
     }
+    for(const [id,frame] of Object.entries(frames))frame.hidden=id!==world;
    }
   }
-  livePicker.onchange=refreshWorldMode;
-  liveToggle.onclick=()=>{legacy=!legacy;sync();};
-
+  livePicker.onchange=()=>{areaByWorld[world]=livePicker.value;showDetails(false);refreshWorldMode();};
+  layerPicker.onchange=()=>{layerByWorld[world]=layerPicker.value;showDetails(false);refreshWorldMode();};
+  liveToggle.onclick=()=>{legacy=!legacy;showDetails(false);sync();};
+  detailToggle.onclick=()=>showDetails(sheet.hidden);
+  sheet.querySelector('button').onclick=()=>{showDetails(false);detailToggle.focus({preventScroll:true});};
+  sheet.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();showDetails(false);detailToggle.focus({preventScroll:true});}});
   const q=s=>d.querySelector(s),input=q('input[type=search]'),plot=q('.bloom-atlas-plot'),detail=q('.bloom-atlas-detail'),list=q('.bloom-atlas-list');let selected=null;const scene=q('.bloom-map-scene');let scale=1,dx=0,dy=0;const pointers=new Map();let moved=false;
   function paint(){scene.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';scene.style.setProperty('--pin-scale',1/scale)}
   function clamp(){const w=plot.clientWidth,h=plot.clientHeight;dx=Math.max(-w*(scale-1)/2,Math.min(w*(scale-1)/2,dx));dy=Math.max(-h*(scale-1)/2,Math.min(h*(scale-1)/2,dy));paint()}
@@ -138,8 +170,8 @@
    if(!visible.length){detail.textContent='No Blooms match. Clear search or choose another world.';return}
    select((initialRegion&&visible.find(p=>normalize(p.name)===initialRegion))||(initialRegion&&visible.find(p=>normalize(p.region)===initialRegion))||visible.find(p=>normalize(p.name)===terms)||visible.find(p=>p===selected)||visible[0]);initialRegion='';
   }
-  function sync(){refreshWorldMode();if(world!=='isles'||legacy){fit();render();}}
-  for(const b of d.querySelectorAll('[data-bloom-world]'))b.onclick=()=>{world=b.dataset.bloomWorld;input.value='';selected=null;initialRegion='';legacy=false;sync();};
+  function sync(){refreshWorldMode();if(legacy){fit();render();}}
+  for(const b of d.querySelectorAll('[data-bloom-world]'))b.onclick=()=>{world=b.dataset.bloomWorld;input.value='';selected=null;initialRegion='';showDetails(false);sync();};
   input.addEventListener('input',render);q('header button').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(!leavingPathfinder)context.onReturn?.()},{once:true});document.body.append(d);d.showModal();sync();if(region&&selected)q('[data-map-center]').click();
  }
  window.openBloomAtlas=open;
@@ -156,7 +188,7 @@
   const world=/whisperwake/i.test(r.event||catalogFor(c)[1]||'')?'isles':'plains';
   return '<button class="btn codex-card-bloom" type="button" data-bloom-atlas="'+world+'" data-bloom-region="'+esc(r.location)+'">✦ Bloom map</button>';
  };
- document.addEventListener('click',e=>{const b=e.target.closest('[data-bloom-atlas]');if(!b)return;e.preventDefault();e.stopPropagation();open(b.dataset.bloomAtlas||'plains',b.dataset.bloomRegion||'')});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-bloom-atlas]');if(!b)return;e.preventDefault();e.stopPropagation();open(b.dataset.bloomAtlas||'plains',b.dataset.bloomRegion||'',{reference:true})});
 })();
 /* Concise, verified acquisition context; the location itself remains the single action. */
 window.aniimoAcquisitionHint=c=>{

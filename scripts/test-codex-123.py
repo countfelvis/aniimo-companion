@@ -16,7 +16,7 @@ with sync_playwright() as p:
   page.goto(url,wait_until='commit')
   page.locator('#creatures .creature').first.wait_for(state='attached',timeout=90000)
   page.locator('#codex-showcase').wait_for(state='attached',timeout=90000)
-  page.evaluate("closeDialog();openBloomAtlas()")
+  page.evaluate("closeDialog();openBloomAtlas('plains','',{reference:true})")
   d=page.locator('#bloomAtlasDialog')
   assert d.locator('.bloom-atlas-pin').count()==27
   d.locator('.bloom-atlas-row').filter(has_text='Beast Fang Ridge').first.evaluate('(b)=>b.click()')

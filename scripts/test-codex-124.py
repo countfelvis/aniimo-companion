@@ -16,7 +16,7 @@ with sync_playwright() as p:
   page.goto(url,wait_until='domcontentloaded',timeout=90000)
   page.locator('#creatures .creature').first.wait_for(state='attached',timeout=90000)
   page.locator('#codex-showcase').wait_for(state='attached',timeout=90000)
-  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
+  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge',{reference:true})")
   d=page.locator('#bloomAtlasDialog')
   assert d.locator('.bloom-atlas-row').count()==2
   assert d.locator('[data-bloom-progress]').text_content()=='0 / 27 Blooms activated'
@@ -32,7 +32,7 @@ with sync_playwright() as p:
   assert d.locator('.bloom-region-progress').count()==1
   d.locator('header button').evaluate('(b)=>b.click()')
   page.wait_for_function("!document.getElementById('bloomAtlasDialog')")
-  page.evaluate("openBloomAtlas('plains','Beast Fang Ridge')")
+  page.evaluate("openBloomAtlas('plains','Beast Fang Ridge',{reference:true})")
   assert d.locator('[data-bloom-progress]').text_content()=='1 / 27 Blooms activated'
   assert not errors,errors
   print(f'PASS {width}x{height}: Bloom progress, validated portable backup, regional targets and filter')

@@ -110,12 +110,12 @@ with sync_playwright() as p:
  if width>=750: assert page.locator('#creatures [data-species=Inferlupa] .destination-eyebrow').count()>=1
  page.evaluate("localStorage.setItem(SAVE_KEY+'::bloom-progress-v1',JSON.stringify(['plains:Beast Fang Ridge']))")
  assert not page.locator('#season2Preview').evaluate('(e)=>e.open'), 'Season preview should start collapsed'
- page.evaluate("closeDialog();openBloomAtlas('plains','The Argent Strait')")
+ page.evaluate("closeDialog();openBloomAtlas('plains','The Argent Strait',{reference:true})")
  assert page.locator('#bloomAtlasDialog .bloom-atlas-pin').count()==1, 'Argent Strait must have one Bloom'
  assert page.locator('#bloomAtlasDialog .bloom-atlas-row').count()==1
  page.locator('#bloomAtlasDialog header button').click()
  page.wait_for_function("!document.getElementById('bloomAtlasDialog')")
- page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
+ page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge',{reference:true})")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==1
  assert d.locator('[data-bloom-progress], [data-bloom-unvisited], .bloom-discovered').count()==0

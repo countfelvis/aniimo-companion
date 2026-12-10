@@ -48,7 +48,7 @@ with sync_playwright() as p:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled')
- page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
+ page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge',{reference:true})")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==2
  assert d.locator('[data-bloom-progress]').text_content()=='0 / 27 Blooms activated'

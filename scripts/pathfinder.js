@@ -33,7 +33,7 @@
    const routes=regionRoutes(region);
    rows.push({id:'s2-region:'+region.id,kind:'region',title:region.name,region:'Whisperwake Isles',world:'isles',detail:routes.map(({entry})=>entry.name).join(' · ')||'Season 2 area',searchText:region.aliases?.join(' '),done:false,action:trigger=>{atlasOrigin=trigger.dataset.pfRecord;show('season',region.id)},inDialog:true});
   }
-  for(const p of s.blooms)rows.push({id:'b:'+bloomKey(p),kind:'bloom',title:p.name,region:p.region,world:p.world,detail:p.entrance?'Entrance only · '+p.note:p.world==='isles'?'Recorded map position':'Community game coordinates',done:s.done.has(bloomKey(p)),favorite:false,weather:false,source:p.source,action:()=>window.openBloomAtlas(p.world,p.name)});
+  for(const p of s.blooms)rows.push({id:'b:'+bloomKey(p),kind:'bloom',title:p.name,region:p.region,world:p.world,detail:p.entrance?'Entrance only · '+p.note:p.world==='isles'?'Recorded map position':'Community game coordinates',done:s.done.has(bloomKey(p)),favorite:false,weather:false,source:p.source,action:()=>window.openBloomAtlas(p.world,p.name,{reference:true})});
   for(const c of data.creatures.filter(c=>!isAlpha(c)&&!hiddenStarter(c))){
    for(const [i,r] of acquisitionFor(c.name).entries()){
     if(r.personal||!r.location||!['habitat','permanent-bloom','event-bloom'].includes(r.kind))continue;
