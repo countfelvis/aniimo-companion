@@ -31,6 +31,67 @@ def local_page(browser, url, mobile):
                if route.request.url.startswith((url, "data:", "blob:")) else route.abort())
     return page, errors
 
+def check_season2_gallery(browser, url, mobile, engine):
+    page,errors=local_page(browser,url,mobile)
+    page.set_default_timeout(20000)
+    page.goto(url,wait_until="commit",timeout=90000)
+    page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
+    page.evaluate("window.exploreWithoutSetup();closeDialog();document.querySelector('[data-portrait-choice=basic]').click()")
+    expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","off")
+    gallery=page.locator("#appearanceGallery")
+    expected_looks=["Basic","I","II","III","IV","V","VI","VII","VIII","IX","X","Dazzling","Shadow"]
+    for name, variant, number in (("Frostwingel","I","01"),("Malevsera","Shadow","12")):
+        page.evaluate("""(name)=>{
+            data.creatures.find(c=>c.name===name).caught=true;
+            window.rc16Guide=null;openAppearance(name);
+        }""",name)
+        expect(gallery.locator(".appearance-select-photo img")).to_have_count(13)
+        assert gallery.locator(".appearance-select-photo").evaluate_all(
+            "(items) => items.map(e=>e.dataset.previewLook)"
+        )==expected_looks
+        assert gallery.locator(".appearance-select-photo img").evaluate_all("""async nodes => {
+            nodes.forEach(img=>img.loading='eager');
+            const decoded=await Promise.all(nodes.map(img=>img.decode().then(()=>img.naturalWidth===544)));
+            return decoded.every(Boolean) && new Set(nodes.map(img=>img.getAttribute('src'))).size===13;
+        }""")
+        assert gallery.locator(".appearance-select-photo").evaluate_all("""items => {
+            const color=getComputedStyle(items[0]).backgroundColor;
+            return items.every(e=>getComputedStyle(e).backgroundImage==='none'
+                && getComputedStyle(e).backgroundColor===color);
+        }"""), "Basic must use the same plain backdrop on every type"
+        pick=gallery.locator(f'[data-preview-look="{variant}"]')
+        if mobile: pick.tap()
+        else: pick.click()
+        preview=page.get_by_role("dialog",name="Appearance preview")
+        path=f"assets/portraits-hd/{name.lower()}-prismana-sparkling-{number}.webp"
+        expect(preview.locator("img")).to_have_attribute("src",path)
+        assert preview.locator(".rc342-preview-panel").evaluate("(e)=>getComputedStyle(e).backgroundImage")== "none"
+        apply_look=preview.get_by_role("button",name="Mark owned & set active")
+        if mobile: apply_look.tap()
+        else: apply_look.click()
+        expect(page.locator("#rc18Active")).to_contain_text("2 of 13 unlocked")
+        page.evaluate("closeDialog()")
+        expect(page.locator(f'#creatures article[data-species="{name}"] img.creature-art')).to_have_attribute("src",path)
+    page.reload(wait_until="commit",timeout=90000)
+    page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures article')",timeout=90000)
+    expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","off")
+    assert page.evaluate("""()=>{
+        const c=data.creatures.find(x=>x.name==='Malevsera');
+        return c.caught&&chosenAppearance(c)==='Shadow'&&unlockedLooks(c).includes('Shadow');
+    }""")
+    page.evaluate("""()=>{
+        closeDialog();document.querySelector('[data-portrait-choice=focus]').click();
+        window.rc16Guide=null;openAppearance('Malevsera');
+    }""")
+    expect(page.locator("html")).to_have_attribute("data-portrait-backgrounds","on")
+    if mobile:
+        page.wait_for_function("""()=>getComputedStyle(document.querySelector(
+            '#appearanceGallery .appearance-select-photo')).backgroundImage.includes('url(')""",timeout=6000)
+    page.evaluate("closeDialog();window.scrollTo(0,0)")
+    assert not errors,errors
+    print(f"{engine}: all 26 portraits, Basic/themed backgrounds and appearance save passed",flush=True)
+    page.close()
+
 dev_server, dev = serve(Path(CANDIDATE) if CANDIDATE else ROOT)
 beta_server, beta = serve(BETA) if BETA else (None, None)
 try:
@@ -200,6 +261,7 @@ try:
                 print("webkit: Skills taps passed on the 5/6 and 6/6 mobile cards",flush=True)
             page.evaluate("setCollectionLayout('compact'); window.scrollTo(0,0)")
             print(f"{engine}: first Season 2 cards rendered and old save migrated",flush=True)
+            check_season2_gallery(browser,dev,mobile,engine)
             guide = page.locator("#season2Preview")
             page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
             guide.locator("summary").first.click()

@@ -39,7 +39,10 @@
    c.acquisitionReference[name]=[{kind:e.acquisitionKind,event:'Season 2 Part 1',
       detail:e.detail+' Requires '+e.requirement+'. '+e.start+' to '+e.end+' (Americas server dates).',
       source:e.source,verification:'official',seasonEntryId:entryId}];
-   c.artManifest[name]={Basic:'assets/portraits-hd/'+slug+'-prismana.webp'};
+   // Source slots Sparkling I–X, Dazzling, and Shadow on the exact Prismana gallery above.
+   const looks=['I','II','III','IV','V','VI','VII','VIII','IX','X','Dazzling','Shadow'];
+   c.artManifest[name]={Basic:'assets/portraits-hd/'+slug+'-prismana.webp',
+     ...Object.fromEntries(looks.map((look,i)=>[look,'assets/portraits-hd/'+slug+'-prismana-sparkling-'+String(i+1).padStart(2,'0')+'.webp']))};
    c.aniimoSkillDatabase.forms[name]={formId:name,source,status:'published-form-reference',
     skills:skills.map(([id,skill,category,element,might,ep,cooldown,ultimateCost,description])=>({
       id:slug+'-prismana-'+id,name:skill,category,element,might,ep,cooldown,ultimateCost,description
