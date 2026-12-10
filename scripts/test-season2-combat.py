@@ -34,7 +34,8 @@ with sync_playwright() as p:
         cmp.get_by_label("Aniimo form").select_option("Frostwingel")
         assert "Waveguard Shield" in cmp.inner_text() and "Not owned" in cmp.inner_text()
         cmp.get_by_label("Aniimo form").select_option("Tempelody-basic")
-        assert "Ring of Tidal Surge" in cmp.inner_text()
+        assert "Spirited Feather" in cmp.locator(".workshop-compare-card").nth(1).inner_text()
+        assert "Ring of Tidal Surge" not in cmp.locator(".workshop-compare-card").nth(1).inner_text()
         assert page.evaluate("JSON.stringify(data)") == before_preview
         page.evaluate("""()=>{
             const f=data.creatures.find(c=>c.name==='Frostwingel');

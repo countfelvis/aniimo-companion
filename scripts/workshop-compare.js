@@ -15,11 +15,9 @@
   'Ferocious Fang':['General damage option without a specific skill trigger.','ferocious-fang'],
   'Miraculous Fleece':['Healing option; look for a kit that regularly overheals.','miraculous-fleece']
  };
- const picks={
-  Frostwingel:[shield,'Glacial Ward generates shields, giving this item a dependable trigger to test.','Ferocious Fang'],
-  Malevsera:['Gargantuan Horn','A BREAK-first starting point. Try Waveguard Shield instead if Unmasked keeps shields up.',shield],
-  Wavwal:[ring,'Wavwal qualifies as Regen. Compare with a personal REGEN option if energy generation matters more.','Spirited Feather'],
-  Tempelody:[ring,'Tempelody qualifies as Regen. Only one copy’s enhanced team bonus applies.','Spirited Feather']
+ const pick=c=>{
+  const t=globalThis.ANIIMO_CATALOG.season2BuildSuggestions?.[c.name];
+  return t?[t.item,(t.preview?'Provisional: ':'')+t.why,t.alternate]:null;
  };
  const box=el('details','','workshop-compare');
  box.append(el('summary','Compare held items'));
@@ -48,7 +46,7 @@
  }
  function draw(){
   const c=get();if(!c)return;
-  const rec=picks[formFor(c.name)?.species||c.name],suggested=rec?.[0]||c.ideal||'';
+  const rec=pick(c),suggested=rec?.[0]||c.ideal||'';
   const current=displayBinding(c)||'';
   out.replaceChildren(card('Current binding',current,c,current?'':'No held item recorded for this form.'),
    card('Suggested to try',suggested,c,rec?.[1]||(!suggested?'No recommendation for this form yet.':'')),
@@ -56,7 +54,7 @@
  }
  function choices(keep=''){
   const c=get();if(!c)return;
-  const rec=picks[formFor(c.name)?.species||c.name],suggested=rec?.[0]||c.ideal;
+  const rec=pick(c),suggested=rec?.[0]||c.ideal;
   const current=displayBinding(c);
   const items=Object.keys(data.items).filter(i=>data.items[i]>0&&i!==current&&i!==suggested).sort((a,b)=>
    Number(available(b)>0||hasBinding(c,b))-Number(available(a)>0||hasBinding(c,a))||a.localeCompare(b));

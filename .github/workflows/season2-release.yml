@@ -28,6 +28,7 @@ jobs:
         run: |
           python scripts/test-season2-release.py
           python scripts/test-season2-combat.py
+          python scripts/test-season2-build-suggestions.py
           python scripts/test-batch-scanner.py
           python scripts/test-mobile-card-polish.py
           python scripts/test-codex-129.py
