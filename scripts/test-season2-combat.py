@@ -28,6 +28,28 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#creatures .creature') && document.querySelector('script[src*=season2-combat]') && typeof window.exploreWithoutSetup === 'function'")
         page.evaluate("window.exploreWithoutSetup?.(); closeDialog()")
         page.locator("#tabs").get_by_role("button", name="Workshop", exact=True).click()
+        cmp = page.locator("#items .workshop-compare")
+        before_preview = page.evaluate("JSON.stringify(data)")
+        cmp.locator("summary").click()
+        cmp.get_by_label("Aniimo form").select_option("Frostwingel")
+        assert "Waveguard Shield" in cmp.inner_text() and "Not owned" in cmp.inner_text()
+        cmp.get_by_label("Aniimo form").select_option("Tempelody-basic")
+        assert "Ring of Tidal Surge" in cmp.inner_text()
+        assert page.evaluate("JSON.stringify(data)") == before_preview
+        page.evaluate("""()=>{
+            const f=data.creatures.find(c=>c.name==='Frostwingel');
+            Object.assign(f,{caught:true,bound:'Ferocious Fang',boundItems:['Ferocious Fang']});
+            data.items['Waveguard Shield']=1;
+            data.items['Ferocious Fang']=1;
+            data.items['Spirited Feather']=2;
+        }""")
+        seeded = page.evaluate("JSON.stringify(data)")
+        cmp.get_by_label("Aniimo form").select_option("Frostwingel")
+        cmp.get_by_label("Owned alternative").select_option("Spirited Feather")
+        assert "Bound to this Aniimo" in cmp.inner_text() and "2 free" in cmp.inner_text()
+        assert "1 free" in cmp.inner_text() and page.evaluate("JSON.stringify(data)") == seeded
+        assert cmp.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+        cmp.locator("summary").click()
         workshop = page.locator("#items .s2-egg-heist")
         workshop.locator("summary").click()
         before = page.evaluate("JSON.stringify(data)")
