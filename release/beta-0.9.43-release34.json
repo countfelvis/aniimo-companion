@@ -3,9 +3,9 @@
   "version": "BETA 0.9.43",
   "candidate": {
     "files": 2636,
-    "bytes": 24824281,
-    "file_list_sha256": "90fcad791c862032865c0c41ba0d8a446cbf58e9ef09324d0048ae579649ebf3",
-    "index_sha256": "bcdc8b202c87b2257174a403d4f459411d51daf53f1777f936d09187d1fc21d5",
+    "bytes": 24824763,
+    "file_list_sha256": "8dd1824b0bec98e0ddbb537540196e7c5570ec8b3003395bad6c112375aa6095",
+    "index_sha256": "151cfd4129298ac0d05fcf79b6a8cc31a5bb939bdd0a76260cdad28000f086fb",
     "worker_sha256": "64074b52a1dd993d3a1bc5ed2d7a1b1a62703a149156c02f76bf897d7d5eb1bb"
   },
   "recovery": {

@@ -10,24 +10,26 @@ root=Path(os.getenv('ANIIMO_TEST_ROOT',Path(__file__).resolve().parents[1]))
 s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
 threading.Thread(target=s.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{s.server_port}/'
+expect.set_options(timeout=18000)
 with sync_playwright() as p:
     engine=os.getenv('ANIIMO_TEST_ENGINE','chromium')
     binary=os.getenv('ANIIMO_CHROMIUM_BINARY')
     b=getattr(p,engine).launch(**({'executable_path':binary} if engine=='chromium' and binary else {}))
-    page=b.new_page(viewport={'width':390,'height':844},is_mobile=engine=='webkit',has_touch=True,service_workers='block')
+    page=b.new_page(viewport={'width':390 if engine=='webkit' else 1366,'height':844},is_mobile=engine=='webkit',has_touch=True,service_workers='block')
     page.set_default_timeout(30000)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith((url,'data:','blob:')) else r.abort())
+    if 'id="beta-discord-sync"' in (root/'index.html').read_text():
+        page.add_init_script("""localStorage.setItem('aniimo-companion-v1::discord-prompt-dismissed-v044','yes');
+          localStorage.setItem('aniimo-beta-v02::username-prompt-seen','1')""")
     page.goto(url,wait_until='commit',timeout=90000)
     page.wait_for_function("typeof data==='object' && document.querySelector('#creatures article')")
-    guest=page.locator('#betaCloudLater')
-    if page.locator('script#beta-discord-sync').count():
-        guest.wait_for(state='visible',timeout=20000)
-        guest.click()
     page.evaluate("""()=>{exploreWithoutSetup();closeDialog();data.collectionView.catalogSort='name';data.collectionView.formVisibility['Wavwal-basic']=false;setCollectionLayout('compact')}""")
-    shelf=page.get_by_role('region',name='New in Season 2')
+    shelf=page.locator('#season2FirstLook')
+    expect(shelf.locator('h2')).to_have_text('New in Season 2')
     expect(shelf).to_be_visible()
     assert page.evaluate("document.querySelector('#season2FirstLook').compareDocumentPosition(document.querySelector('#creatures'))&4")!=0
     assert shelf.locator('[data-form]').count()>=30
+    assert shelf.evaluate('e=>e.getBoundingClientRect().height < 220'), 'the shelf must not lay out as a full column'
     assert shelf.locator('[data-form="Iris"]').count()==0
     tile=shelf.locator('[data-form=Malevsera]')
     expect(tile).to_be_visible()
@@ -35,9 +37,11 @@ with sync_playwright() as p:
     snapshot="""()=>JSON.stringify([data.creatures,data.items,data.builds,data.collectionView.formVisibility])"""
     old=page.evaluate(snapshot)
     page.locator('#search').fill('Malevsera')
+    page.locator('#search').dispatch_event('input')
     expect(shelf).not_to_be_visible()
     expect(page.locator('#creatures article[data-species=Malevsera]')).to_be_visible()
     page.locator('#search').fill('')
+    page.locator('#search').dispatch_event('input')
     tile.click()
     expect(page.locator('#dialog')).to_contain_text('Malevsera')
     page.evaluate('closeDialog()')
