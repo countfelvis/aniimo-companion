@@ -10,7 +10,9 @@
 .pf-season-callout,.pf-season-hero{padding:15px;border:1px solid color-mix(in srgb,var(--yellow) 45%,var(--line));border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--yellow) 8%,var(--panel)),var(--panel2));margin:0}
 .pf-season-hero small{color:var(--green);letter-spacing:.11em;font-size:10px;font-weight:700}.pf-season-hero h3{font-size:25px;color:var(--yellow);margin:7px 0}.pf-season-hero p{margin:0;color:var(--muted);font-size:13px}
 .pf-season-entry{display:grid;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);min-width:0}.pf-season-entry strong{font:700 17px Georgia,serif}.pf-season-entry small{color:var(--muted);font-size:12px}.pf-season-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pf-season a.btn{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--green)}
-.pf-map-links:has(>button:only-child){grid-template-columns:1fr}
+.pf-map-links>button:only-child{grid-column:1/-1}
+#pathfinderDialog .pf-map-links{margin-bottom:0}
+#pathfinderDialog .pf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 #pathfinderDialog .pf-season-regions{gap:8px}
 #pathfinderDialog .pf-region-route{align-content:start;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
@@ -18,3 +20,8 @@
 #pathfinderDialog .pf-region-encounter{display:grid;gap:2px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 #pathfinderDialog .pf-region-encounter a{color:var(--green);font-size:13px;font-weight:650;line-height:1.3}
 @media(max-width:420px){#pathfinderDialog .pf-season-regions{grid-template-columns:1fr}}
+
+#pathfinderDialog .pf-encounter-top{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
+#pathfinderDialog .pf-encounter-top .pf-season-jump{min-height:44px;white-space:normal;text-align:left;font-weight:700}
+#pathfinderDialog .pf-encounter-top a{min-height:44px;display:inline-flex;align-items:center;font-size:11px}
+#pathfinderDialog article[data-pf-season-entry]:focus{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}
