@@ -46,3 +46,6 @@ html body #modal.modal #dialog.dialog#dialog:has(.first-setup-head) [data-quick-
 .showcase-checklist>summary::-webkit-details-marker{display:none}
 .showcase-checklist>summary::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}
 .showcase-checklist[open]>summary::before{transform:rotate(45deg)}
+#dialog :is(.appearance-select-photo:has(>img[data-look-framed]),.look-preview-art){overflow:hidden}
+#dialog .look-preview-art{width:min(100%,clamp(130px,38vh,250px));aspect-ratio:1;align-self:center}
+#dialog :is(.appearance-select-photo>img[data-look-framed],.look-preview-art>img){display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;object-fit:contain!important;transform-origin:0 0!important;transform:translate(var(--look-x),var(--look-y)) scale(var(--look-scale))!important;scale:none!important;translate:none!important}
