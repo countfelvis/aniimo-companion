@@ -121,3 +121,19 @@
 #bloomAtlasDialog#bloomAtlasDialog .atlas-directory summary::before{content:"▸"}
 #bloomAtlasDialog#bloomAtlasDialog .atlas-directory[open] summary::before{content:"▾"}
 @media(max-width:759px){#bloomAtlasDialog#bloomAtlasDialog{border-radius:15px 15px 0 0!important;padding:12px 12px max(12px,env(safe-area-inset-bottom))!important}}
+
+/* Current Season 2 map uses the provider's documented embed, not copied terrain. */
+#bloomAtlasDialog :is(.live-atlas-options,.live-atlas-panel,.atlas-layout,.atlas-search)[hidden]{display:none!important}
+#bloomAtlasDialog .live-atlas-options{display:flex;justify-content:flex-end;margin:0 0 8px}
+#bloomAtlasDialog .live-atlas-toggle{min-height:36px;font-size:12px;color:var(--muted)}
+#bloomAtlasDialog .live-atlas-panel{min-width:0;color:var(--text)}
+#bloomAtlasDialog .live-atlas-heading{margin:4px 0 8px}
+#bloomAtlasDialog .live-atlas-heading small{font-size:10px;letter-spacing:.11em;color:var(--green);font-weight:750}
+#bloomAtlasDialog .live-atlas-heading h3{margin:2px 0;font-size:20px}
+#bloomAtlasDialog .live-atlas-routes{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+#bloomAtlasDialog .live-atlas-routes label{display:grid;gap:4px;margin:0;color:var(--muted);font-size:11px}
+#bloomAtlasDialog .live-atlas-routes select,#bloomAtlasDialog .live-atlas-region{min-height:38px;max-width:100%;font-size:12px}
+#bloomAtlasDialog .live-atlas-region{display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+#bloomAtlasDialog .live-atlas-frame{height:clamp(260px,54dvh,620px);overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#bloomAtlasDialog .live-atlas-frame iframe{display:block;border:0;width:100%;height:100%}
+#bloomAtlasDialog .live-atlas-credit{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 12px;margin:8px 0;color:var(--muted);font-size:11px}

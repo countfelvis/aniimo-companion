@@ -59,10 +59,10 @@
  const kindIcon={region:'⌖',bloom:'✦',wild:'⌖',hunt:'◇',alpha:'⚔',gear:'◆',profile:'✓'};
  const statusText=r=>r.kind==='region'?'Area guide':r.kind==='bloom'?(r.detail.startsWith('Entrance only')?'Entrance':'Map reference'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
  let d,body,atlasFilters,atlasOrigin;
- function terrain(world,trigger){
+ function terrain(world,trigger,region=""){
   const parent=d;
   trigger.focus();
-  window.openBloomAtlas(world,'',{fromPathfinder:true,onNavigate:()=>parent.close(),onReturn:()=>trigger.focus({preventScroll:true})});
+  window.openBloomAtlas(world,region,{fromPathfinder:true,onNavigate:()=>parent.close(),onReturn:()=>trigger.focus({preventScroll:true})});
  }
  function focusRecord(record){
   if(!record)return;
@@ -137,7 +137,7 @@
   const hero=node('section','pf-season-hero');hero.append(node('small','','SEASON 2 · '+(schedule?.phase()||'Field guide').toUpperCase()),node('h3','',season.name),node('p','',season.announcedCount+' new Aniimo in Part I'));body.append(hero);
   body.append(node('p','pf-muted','Times use the Americas server clock (UTC−4). Unverified forms do not count toward your collection.'));
   body.append(node('h3','','Whisperwake Isles routes'));
-  body.append(node('p','pf-muted','Area-level guidance only. Exact Bloom and spawn pins aren’t verified for these areas.'));
+  body.append(node('p','pf-muted','The interactive map shows community-marked locations. The routes below describe encounter areas, not guaranteed spawns.'));
   const tools=node('div','pf-map-links');
   const map=button('Open Whisperwake map ›',()=>terrain('isles',map),'btn pf-primary');
   tools.append(map);
@@ -147,7 +147,8 @@
   for(const r of season.regions||[]){
    const n=node('section','pf-season-entry pf-region-route');n.dataset.regionRoute=r.id;n.tabIndex=-1;
    if(r.id===regionId)selected=n;
-   n.append(node('strong','',r.name));
+   const regionMap=button('View on map ›',()=>terrain('isles',regionMap,r.name),'btn pf-season-jump');
+   regionMap.setAttribute('aria-label','Open '+r.name+' on the map');n.append(node('strong','',r.name),regionMap);
    if(r.aliases?.length)n.append(node('small','','Also called '+r.aliases.join(', ')));
    const routes=regionRoutes(r);
    for(const {entry,status,source,windows} of routes){

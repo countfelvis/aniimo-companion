@@ -408,6 +408,13 @@ try:
             map_button.click()
             atlas = page.get_by_role("dialog", name="World atlas")
             expect(atlas.get_by_role("button", name="Whisperwake Isles")).to_have_attribute("aria-pressed", "true")
+            region_jump = atlas.get_by_label("Jump to Season 2 area")
+            expect(atlas.locator("iframe")).to_have_attribute("src", re.compile(r"^https://aniimo\.th\.gl/embed/maps/Idyll\?center="))
+            region_jump.select_option("Tidehaze Isle")
+            expect(atlas.locator("iframe")).to_have_attribute("src", re.compile(r"center=-2563%2C3083\.5"))
+            expect(atlas.get_by_text("Full Aniimo map by TH.GL", exact=False)).to_have_attribute("href", re.compile("region=region_22200"))
+            expect(atlas.locator(".atlas-layout")).not_to_be_visible()
+
             back = atlas.get_by_role("button", name="Back to Pathfinder")
             assert back.evaluate("(b) => b.scrollWidth <= b.clientWidth"), "Map back label is clipped"
             back.click()
