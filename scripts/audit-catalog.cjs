@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),cp=require('child_process'),assert=require('assert');
 const files=fs.readdirSync('data').filter(f=>f.endsWith('.js')&&f!=='season2-cards.js').concat('season2-cards.js');
 function read(base){const ctx=vm.createContext({});for(const f of files){let raw;try{raw=base?cp.execFileSync('git',['show',base+':data/'+f],{encoding:'utf8',maxBuffer:20e6,stdio:['ignore','pipe','ignore']}):fs.readFileSync('data/'+f,'utf8')}catch(e){if(base)continue;throw e}vm.runInContext(raw,ctx,{filename:f})}return ctx}
-const current=read(),c=current.ANIIMO_CATALOG,old=read(process.argv[2]||'c1218af27e4fe4fd43f170e7a259973999cb134c').ANIIMO_CATALOG;
+const current=read(),c=current.ANIIMO_CATALOG,old=read(process.argv[2]||'9924e7194dac80de8ea79c5bf8c3308763a7a7a8').ANIIMO_CATALOG;
 for(const field of ['companionForms','aniilogCatalog','artManifest','initialItems','acquisitionReference','personalityRecommendations']){
  for(const id of Object.keys(old[field]))assert(Object.hasOwn(c[field],id),'Removed stable catalog key: '+field+'/'+id);
 }
