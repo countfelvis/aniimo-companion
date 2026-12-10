@@ -13,7 +13,8 @@ url=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as p:
  engine=p.webkit if os.environ.get('ANIIMO_TEST_ENGINE')=='webkit' else p.chromium
  width,height=(390,844) if engine.name=='webkit' else (1440,900)
- browser=engine.launch()
+ chromium_path=os.environ.get('ANIIMO_CHROMIUM_PATH') if engine.name=='chromium' else None
+ browser=engine.launch(**({'executable_path':chromium_path} if chromium_path else {}))
  page=browser.new_page(viewport={'width':width,'height':height},has_touch=width<750,service_workers='block')
  page.set_default_timeout(120000)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -21,7 +22,9 @@ with sync_playwright() as p:
  page.goto(url,wait_until='commit',timeout=90000)
  page.wait_for_function("typeof window.openPathfinder==='function' && document.querySelector('#creatures .creature')",timeout=120000)
  page.evaluate("window.exploreWithoutSetup?.();closeDialog()")
- assert page.evaluate("""()=>{const first=portableSnapshot36();checkPortableSchema36(first);const absent=first.creatures.at(-1);const older=structuredClone(first);older.creatures.pop();const restored=prepareBackup(older);return restored.next.creatures.length===first.creatures.length&&restored.next.creatures.some(c=>c.name===absent.name&&c.caught===absent.caught)&&!data.creatures.some(c=>['Tempestra','Malevsera','Conchkid','Frostwingel'].includes(c.name))}""")
+ assert page.evaluate("""()=>{const first=portableSnapshot36();checkPortableSchema36(first);const absent=first.creatures.at(-1);const older=structuredClone(first);older.creatures.pop();const restored=prepareBackup(older);return restored.next.creatures.length===first.creatures.length&&restored.next.creatures.some(c=>c.name===absent.name&&c.caught===absent.caught)}"""), 'Older saves must preserve data and regain new catalog defaults'
+ # Check upcoming exclusions without treating already released Season 2 cards as unreleased.
+ assert page.evaluate("""()=>!data.creatures.some(c=>['Tempestra','Conchkid'].includes(c.name))"""), 'Unreleased species must not be present'
  # Scanner regression: explicit appearance labels, ambiguity and independent draft arrays.
  assert page.evaluate("""()=>{const s=window.aniimoBatchScanner,c=data.creatures.find(c=>c.name==='Scorchhowl');const options=appearanceOptionsFor(c);if(!options.includes('VII')||!options.includes('IV'))return false;const source={values:[8,7,6,5,4,3],arcs:[{value:2,confidence:.95},{value:1,confidence:.2}],bonus:[1,0,2,0,0,0],level:60,stars:2,spent:3,cp:2229};const d=s.draftFrom(source);d.gold[1]=1;return s.appearanceMatch('Sparkling Type: VII',c)==='VII'&&s.appearanceMatch('Current appearance: Sparkling Type - 4',c)==='IV'&&s.appearanceMatch('Rank VII',c)===''&&s.appearanceMatch('Sparkling VII Sparkling IV',c)===''&&d.vals.join(',')==='8,7,6,5,4,3'&&d.bonus.join(',')==='1,0,2,0,0,0'&&d.gold[0]===2&&d.gold[1]===1&&source.arcs[1].confidence===.2&&d.cp===2229&&d.stars===2}"""), 'Scanner appearance or draft correction regression'
  page.evaluate("openPathfinder('journal')")

@@ -244,8 +244,9 @@ try:
                     c.caught=true;c.appearanceConfirmed=true;c.personality='ESTJ';
                     data.builds.Malevsera={level:60,stars:2,cp:2100,innate:[8,7,6,5,4,3],
                         spent:[0,0,0,0,0,0],bonuses:[0,0,0,0,0,0],observedSpent:0,userConfirmedBuild:true};
-                    localStorage.setItem(SAVE_KEY+'::skill-loadouts-v1',JSON.stringify(
-                        {Malevsera:{active:['malevsera-prismana-claws','malevsera-prismana-halo']}}));
+                    const loadouts={Malevsera:{active:['malevsera-prismana-claws','malevsera-prismana-halo'],ultimate:'malevsera-prismana-verdict'}};
+                    validateExtras34({'skill-loadouts-v1':loadouts});
+                    localStorage.setItem(SAVE_KEY+'::skill-loadouts-v1',JSON.stringify(loadouts));
                     setCollectionLayout('large');
                 }""")
                 card=page.locator('#creatures article[data-species="Malevsera"]')
