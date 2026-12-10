@@ -848,7 +848,7 @@ html[data-portrait-backgrounds="on"][data-portrait-focus="on"] :is(#collection,.
 <div class="settings-footer"><button class="btn" type="button" onclick="openSettingsTools()">Tools & feedback</button><button class="btn" type="button" onclick="openSettingsPrivacy()">Storage & privacy</button></div>
 
 <details class="settings-card build-about"><summary>About</summary><p>Build <strong>DEV 7.1.0 RC54.129</strong> · <code>Bloom discovery and regional planning</code></p><p class="muted">Ability art from the <a href="https://wiki.aniimo.com/" target="_blank" rel="noopener noreferrer">official Aniimo Wiki</a> and supplemental trait art referenced by <a href="https://wikily.gg/aniimo/traits" target="_blank" rel="noopener noreferrer">Wikily</a>. Most ability images require a connection. Artwork © Pawprint Interactive Entertainment. Public redistribution permission has not been verified.</p><p class="muted">Development build · Local-only data. This test series retains existing local collection data. Do not deploy this file as Beta.</p><button class="btn" type="button" id="checkPublishedBuild">Check hosted build</button><p class="muted" id="publishedBuildStatus" role="status"></p></details><details class="settings-card rc523-data"><summary>Data management</summary><p class="muted">Export a backup before resetting your collection.</p><div class="settings-bottom"><span>Saved on this device</span><button class="settings-reset" id="reset" type="button">Reset collection</button></div></details>
-</section><section id="battle" class="hide" aria-label="Battle"></section></main><div id="elementMatchups" role="region" aria-labelledby="elementMatchupTitle" tabindex="-1" hidden></div><div id="modal" class="modal hide"><div class="dialog" id="dialog" tabindex="-1"></div></div><script src="data/aniimo.js"></script><script src="data/forms.js"></script><script src="data/skills.js"></script><script src="data/held-items.js"></script><script src="data/personalities.js"></script><script src="data/acquisition.js"></script><script src="data/artwork.js"></script><script src="data/portrait-quality.js"></script><script src="data/portrait-tones.js"></script><script src="data/seasons.js"></script><script id="portrait-focus-setting">(()=>{const control=document.getElementById('portraitFocus'),key='aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-focus';let enabled=true;try{enabled=localStorage.getItem(key)!=='off';document.documentElement.dataset.portraitBackgrounds=localStorage.getItem('aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-backgrounds')==='off'?'off':'on'}catch{document.documentElement.dataset.portraitBackgrounds='on'}const apply=()=>{document.documentElement.dataset.portraitFocus=enabled?'on':'off';control.checked=enabled};apply();control.addEventListener('change',()=>{enabled=control.checked;apply();try{localStorage.setItem(key,enabled?'on':'off')}catch{}});const season=globalThis.ANIIMO_SEASONS.seasons.find(x=>x.id==='season-2');const grid=document.querySelector('#season2Preview .season2-grid');if(grid&&season){grid.replaceChildren(...season.entries.map(entry=>{const card=document.createElement('article'),name=document.createElement('strong'),label=document.createElement('small');name.textContent=entry.name;label.textContent=entry.label;card.append(name,label);return card}));}})();</script><script src="scripts/companion-refinement.js"></script><script src="scripts/batch-scanner.js"></script><script src="scripts/wild-spawns.js"></script><script src="scripts/bloom-atlas.js"></script><script>
+</section><section id="battle" class="hide" aria-label="Battle"></section></main><div id="elementMatchups" role="region" aria-labelledby="elementMatchupTitle" tabindex="-1" hidden></div><div id="modal" class="modal hide"><div class="dialog" id="dialog" tabindex="-1"></div></div><script src="data/aniimo.js"></script><script src="data/forms.js"></script><script src="data/skills.js"></script><script src="data/held-items.js"></script><script src="data/personalities.js"></script><script src="data/acquisition.js"></script><script src="data/artwork.js"></script><script src="data/portrait-quality.js"></script><script src="data/portrait-tones.js"></script><script src="data/seasons.js"></script><script src="data/season2-cards.js"></script><script id="portrait-focus-setting">(()=>{const control=document.getElementById('portraitFocus'),key='aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-focus';let enabled=true;try{enabled=localStorage.getItem(key)!=='off';document.documentElement.dataset.portraitBackgrounds=localStorage.getItem('aniimo-dev-v710rc426::aniimo-companion-dev-v155-data::portrait-backgrounds')==='off'?'off':'on'}catch{document.documentElement.dataset.portraitBackgrounds='on'}const apply=()=>{document.documentElement.dataset.portraitFocus=enabled?'on':'off';control.checked=enabled};apply();control.addEventListener('change',()=>{enabled=control.checked;apply();try{localStorage.setItem(key,enabled?'on':'off')}catch{}});const season=globalThis.ANIIMO_SEASONS.seasons.find(x=>x.id==='season-2');const grid=document.querySelector('#season2Preview .season2-grid');if(grid&&season){grid.replaceChildren(...season.entries.map(entry=>{const card=document.createElement('article'),name=document.createElement('strong'),label=document.createElement('small');name.textContent=entry.name;label.textContent=entry.label;card.append(name,label);return card}));}})();</script><script src="scripts/companion-refinement.js"></script><script src="scripts/batch-scanner.js"></script><script src="scripts/wild-spawns.js"></script><script src="scripts/bloom-atlas.js"></script><script>
 const STAR_REF_KEY = "aniimo-dev-v710rc426::star-reference";
 const base=globalThis.ANIIMO_CATALOG.base;
 // Add a species here after its Nova card data has been reviewed.
@@ -938,7 +938,7 @@ function migrateCornetRecord(save){
 function addMissingOptionalForms(stored){
  if(stored?.version===1&&Array.isArray(stored.creatures)&&stored.creatures.length<all.length){
  const byName=new Map(stored.creatures.map(c=>[c.name,c]));
- if(byName.size===stored.creatures.length&&[...byName.keys()].every(name=>all.some(c=>c.name===name))&&all.every(c=>c.name==='Iris'||isOptionalNova(c)||byName.has(c.name))){
+ if(byName.size===stored.creatures.length&&[...byName.keys()].every(name=>all.some(c=>c.name===name))&&all.every(c=>c.name==='Iris'||isOptionalNova(c)||companionForms[c.name]?.catalogAddedIn===2||byName.has(c.name))){
   stored.creatures=all.map(c=>byName.get(c.name)||{...c,caught:false,bound:null,alpha:false});
  }
 }
@@ -1042,7 +1042,7 @@ const boundCount=item=>{
 };
 const available=item=>(data.items[item]||0)-boundCount(item);
 const isIrisForm=name=>name==="Iris"||formFor(name)?.species==="Iris";
-const supportsAlpha=c=>c.name!=="Irisalis"&&!isStarter(c)&&!(c.name!=="Iris"&&isIrisForm(c.name));
+const supportsAlpha=c=>companionForms[c.name]?.alphaEligible!==false&&c.name!=="Irisalis"&&!isStarter(c)&&!(c.name!=="Iris"&&isIrisForm(c.name));
 const isAlpha=c=>supportsAlpha(c)&&!!c.alpha;
 const status=c=>!c.caught?"none":isIrisForm(c.name)?"complete":(isAlpha(c)||c.bound)?"complete":"progress";
 function profileChecklist(c){
@@ -1408,7 +1408,7 @@ function acquisitionFor(name){
   detail:String(r.detail||"").slice(0,280),
   event:String(r.event||"").slice(0,120),
   availability:r.availability==="active"?"active":r.availability==="ended"?"ended":r.availability==="permanent"?"permanent":"unverified",
-  personal:!!r.personal,source:String(r.source||""),verification:r.verification||"unverified",windows:Array.isArray(r.windows)?r.windows:[],source:/^https:\/\//.test(r.source||"")?String(r.source):""
+  personal:!!r.personal,source:String(r.source||""),verification:r.verification||"unverified",seasonEntryId:typeof r.seasonEntryId==="string"&&!r.personal?r.seasonEntryId:"",windows:Array.isArray(r.windows)?r.windows:[],source:/^https:\/\//.test(r.source||"")?String(r.source):""
  }));
 }
 const acquisitionSafe=v=>esc(String(v??""));
@@ -1422,6 +1422,12 @@ const acqRegion=()=>{try{const value=localStorage.getItem(ACQ_REGION_KEY);return
 window.setAcqRegion=v=>{if(!acqRegions[v])return;try{localStorage.setItem(ACQ_REGION_KEY,v)}catch{}render()};
 function acquisitionToday(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:acqRegions[acqRegion()]||acqRegions.americas,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t)?.value;return `${get("year")}-${get("month")}-${get("day")}`}
 function acquisitionLiveStatus(r){
+ if(r.seasonEntryId){
+  const entry=globalThis.ANIIMO_SEASONS?.seasons.find(s=>s.id==='season-2')?.entries.find(e=>e.id===r.seasonEntryId);
+  const start=Date.parse(entry?.startsAt),end=Date.parse(entry?.endsBefore),now=Date.now();
+  if(!Number.isFinite(start)||!Number.isFinite(end))return "unknown";
+  return now<start?"upcoming":now>=end?"ended":"active";
+ }
  if(r.kind==="permanent-bloom"||r.kind==="starter"||["habitat","evolution"].includes(r.kind))return "permanent";
  if(r.kind!=="event-bloom"||acqRegion()!=="americas"||!r.windows.length)return "unknown";
  const today=acquisitionToday();
@@ -1519,6 +1525,7 @@ function acquisitionShortLabel(name,r=acquisitionFor(name)[0]){
  if(name==="Fulmintis")return "S1P1 Handbook";
  if(name==="Hypnyto")return "S1P2 Handbook";
  if(r.kind==="handbook")return `${prefix||"Season"} Handbook`;
+ if(r.kind==="achievement"&&r.seasonEntryId)return `${prefix||"Season"} Achievement`;
  if(r.kind==="evolution")return "Evolution";
  if(r.kind==="exchange")return "Item Exchange";
  if(r.kind==="quest")return "Quest";

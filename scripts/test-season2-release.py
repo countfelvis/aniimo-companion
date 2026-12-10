@@ -102,6 +102,66 @@ try:
                 data.builds.Scorchhowl={innate:[8,7,6,5,4,3],recommended:[0,1],capafruit:false,inputMode:'before'}
             }""")
         if not CANDIDATE:
+            forms = ("Frostwingel", "Malevsera")
+            page.evaluate("""(forms)=>{
+                closeDialog();
+                const before=JSON.parse(JSON.stringify(data));
+                before.creatures=before.creatures.filter(c=>!forms.includes(c.name));
+                const c=before.creatures.find(c=>c.name==='Scorchhowl');
+                c.caught=true;c.favorite=true;c.bound='Explosive Gauntlet';
+                before.items['Explosive Gauntlet']=2;
+                localStorage.setItem(SAVE_KEY,JSON.stringify(before));
+            }""", list(forms))
+            page.reload(wait_until="commit", timeout=90000)
+            page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures .creature')", timeout=90000)
+            assert page.evaluate("""(forms)=>{
+                const old=data.creatures.find(c=>c.name==='Scorchhowl');
+                return !startupBlocked37&&valid(data)&&old.caught&&old.favorite&&old.bound==='Explosive Gauntlet'
+                 &&data.items['Explosive Gauntlet']===2&&data.builds.Scorchhowl.innate[0]===8
+                 &&!data.creatures.some(c=>/^Malangel(?:-|$)/.test(c.name))
+                 &&forms.every(name=>data.creatures.filter(c=>c.name===name&&!c.caught&&c.bound===null).length===1);
+            }""", list(forms)), "Season 2 catalog migration changed the existing save"
+            page.evaluate("closeDialog(); setCollectionRegion('all')")
+            page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
+            screenshot_dir=os.environ.get("ANIIMO_CARD_QA_DIR")
+            for name, role, acquisition, move, skill_id, ep, cooldown in (
+                ("Frostwingel", "DPS", "Companion Handbook", "Whiteout", "frostwingel-prismana-whiteout", "20", "15s"),
+                ("Malevsera", "BREAK", "Season Achievement", "Halo Hustle", "malevsera-prismana-halo", "10", "1s"),
+            ):
+                for layout in (("compact", "large", "cards") if mobile else ("compact",)):
+                    page.evaluate("(mode)=>setCollectionLayout(mode)",layout)
+                    expect(page.locator("#creatures")).to_have_attribute("data-layout",layout)
+                    card=page.locator(f'#creatures article[data-species="{name}"]')
+                    expect(card).to_have_count(1)
+                    card.scroll_into_view_if_needed()
+                    portrait=card.locator("img.creature-art")
+                    expect(portrait).to_have_attribute("src",f"assets/portraits-hd/{name.lower()}-prismana.webp")
+                    expect(portrait).to_be_visible()
+                    assert portrait.evaluate("(img) => img.complete && img.naturalWidth>0 || img.decode().then(()=>img.naturalWidth>0)")
+                    assert card.locator('[data-element="Light"]').count() and card.locator('[data-element="Ice"]').count(),(name,layout)
+                assert page.evaluate("(n)=>personalityRole(n)",name)==role
+                menu=card.locator("details.premium-menu")
+                if screenshot_dir:
+                    card.screenshot(path=str(Path(screenshot_dir)/f"{engine}-{name}.png"))
+                menu.locator("summary").click()
+                menu.get_by_role("button",name="Acquisition details",exact=True).click()
+                acq=page.locator("#dialog")
+                expect(acq).to_contain_text(acquisition)
+                expect(acq).to_contain_text("Available")
+                page.evaluate("closeDialog()")
+                menu=card.locator("details.premium-menu")
+                menu.locator("summary").click()
+                menu.get_by_role("button",name="Skills",exact=True).click()
+                skill=page.get_by_role("dialog",name=f"{name} · Prismana skill guide")
+                move_row=skill.locator(f'details.sg-skill[data-skill-id="{skill_id}"]')
+                expect(move_row.locator("summary")).to_contain_text(move)
+                move_row.locator("summary").click()
+                expect(move_row.locator(".sg-metrics")).to_contain_text(ep)
+                expect(move_row.locator(".sg-metrics")).to_contain_text(cooldown)
+                expect(move_row).not_to_contain_text("0 stacks")
+                skill.get_by_role("button",name="Close").click()
+            page.evaluate("setCollectionLayout('compact'); window.scrollTo(0,0)")
+            print(f"{engine}: first Season 2 cards rendered and old save migrated",flush=True)
             guide = page.locator("#season2Preview")
             page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
             guide.locator("summary").first.click()
