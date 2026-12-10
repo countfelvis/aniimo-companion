@@ -77,7 +77,7 @@
    for(const path of paths){if(!offline.isConnected)break;try{const response=await fetch(path);if(response.ok&&await caches.match(new URL(path,location.href).href))saved++}catch{}offlineStatus.textContent=saved+' / '+paths.length+' portraits cached';}
    prepare.disabled=false;
   });offline.append(prepare,offlineStatus);body.append(offline);
-  const summary=node('div','pf-season pf-season-callout');summary.append(node('strong','','Season 2 · Echoes of the Singing Sea'),node('small','','December 10 · 69 new Aniimo announced. Prepare your collection.'));summary.append(button('Season 2 field guide ›',()=>show('season')));body.insertBefore(summary,body.firstChild);
+  const summary=node('div','pf-season pf-season-callout');summary.append(node('strong','','Season 2 · Echoes of the Singing Sea'),node('small','','Check what’s available and when the next hunt opens.'));summary.append(button('Season 2 field guide ›',()=>show('season')));body.insertBefore(summary,body.firstChild);
  }
  function atlas(){
   const s=snapshot(),all=atlasRows(s);body.replaceChildren();
@@ -102,14 +102,20 @@
  }
  function seasonGuide(){
   const season=globalThis.ANIIMO_SEASONS?.seasons?.find(x=>x.id==='season-2');body.replaceChildren();if(!season)return;
-  const hero=node('section','pf-season-hero');hero.append(node('small','','SEASON 2 · ANNOUNCED'),node('h3','',season.name),node('p','','December 10 · '+season.announcedCount+' new Aniimo announced'));body.append(hero);
-  const notice=node('p','pf-muted','Preview only. Dates are subject to change; check your game server. Announced forms will not affect collection totals until catalog data is verified.');body.append(notice);
-  body.append(node('h3','','Announced rewards'));
-  const fmt=v=>v?new Date(v+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'';
-  for(const e of season.entries){const n=node('article','pf-season-entry');n.append(node('strong','',e.name),node('small','',e.label),node('small','',e.start?fmt(e.start)+' – '+fmt(e.end):'Availability dates not announced'));if(e.regions?.length)n.append(node('small','',e.regions.join(' · ')));body.append(n)}
+  const schedule=globalThis.aniimoSeasonSchedule;
+  const hero=node('section','pf-season-hero');hero.append(node('small','','SEASON 2 · '+(schedule?.phase()||'Field guide').toUpperCase()),node('h3','',season.name),node('p','',season.announcedCount+' new Aniimo in Part I'));body.append(hero);
+  body.append(node('p','pf-muted','Times use the Americas server clock (UTC−4). Unverified forms do not count toward your collection.'));
+  body.append(node('h3','','Acquisition guide'));
+  for(const e of season.entries){
+   const n=node('article','pf-season-entry');n.append(node('strong','',e.name),node('small','',e.label),node('small','',schedule?.status(e)||'Check the official schedule'));
+   for(const w of schedule?.windows(e)||[])n.append(node('small','',schedule.windowLabel(w)));
+   if(e.requirement)n.append(node('small','','Requires '+e.requirement));
+   if(e.detail)n.append(node('small','',e.detail));
+   body.append(n);
+  }
   body.append(node('h3','','New areas'));
   const regions=node('div','pf-season-regions');for(const r of season.regions||[]){const n=node('div','pf-season-entry');n.append(node('strong','',r.name),node('small','',r.aliases?.length?'Also announced as '+r.aliases.join(', ')+' · map pending verification':'Map and encounters pending verification'));regions.append(n)}body.append(regions);
-  const links=node('div','pf-season');for(const [key,label] of [['announcement','Official season announcement ↗'],['preview','Official update preview ↗'],['guide','Community release dates ↗']]){if(!season.sources?.[key])continue;const a=node('a','btn',label);a.href=season.sources[key];a.target='_blank';a.rel='noopener noreferrer';links.append(a)}body.append(links);
+  const links=node('div','pf-season');for(const [key,label] of [['patchNotes','Official patch notes ↗'],['knownIssues','Known issues and balance changes ↗']]){if(!season.sources?.[key])continue;const a=node('a','btn',label);a.href=season.sources[key];a.target='_blank';a.rel='noopener noreferrer';links.append(a)}body.append(links);
   body.append(button('Export collection backup',()=>exportBackup(),'btn pf-primary'));
  }
  function show(tab){for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():tab==='season'?seasonGuide():journal()}

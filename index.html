@@ -1649,7 +1649,7 @@ function saveCollectionPreset(){const name=prompt('Name this filter preset');if(
 function applyCollectionPreset(){const v=$('collectionPresetChoice')?.value;if(v==null||v==='')return;const p=readCollectionPresets()[Number(v)];if(!p)return;const allowed=new Set(FILTER_GROUPS.collection.flatMap(g=>g.items.map(i=>i[0])));multiFilters.collection=p.filters.filter(x=>allowed.has(x));multiFilters.matchup=defaultMatchupFilter();data.collectionView.region=collectionRegions.includes(p.region)?p.region:'all';data.collectionView.favoritesOnly=!!p.favorites;data.collectionView.catalogSort=catalogSortModes.includes(p.sort)?p.sort:'aniilog';$('search').value=typeof p.query==='string'?p.query:'';try{localStorage.setItem(MULTI_FILTER_KEY,JSON.stringify(multiFilters))}catch{}render();toggleMultiFilters('collection',true)}
 function deleteCollectionPreset(){const v=$('collectionPresetChoice')?.value;if(v==null||v==='')return;const p=readCollectionPresets();if(!p[Number(v)]||!confirm('Delete this preset?'))return;p.splice(Number(v),1);try{localStorage.setItem(collectionPresetKey,JSON.stringify(p));updateMultiFilterUI('collection')}catch{alert('Unable to delete preset.')}}
 
-function quickCollectionFilters(){return '<div class="filter-quick"><small>Quick filters</small><div>'+[['none','Not caught'],['source-active','Available now'],['progress','In progress']].map(([id,label])=>`<button type="button" aria-pressed="${multiFilters.collection.includes(id)}" onclick="setMultiFilter('collection','${id}',!multiFilters.collection.includes('${id}'))">${label}</button>`).join('')+'</div></div>';}
+function quickCollectionFilters(){return '<div class="filter-quick"><small>Quick filters</small><div>'+[['none','Not caught'],['source-active','Available now'],['progress','In progress']].map(([id,label])=>`<button type="button" id="collection-filter-quick-${id}" aria-pressed="${multiFilters.collection.includes(id)}" onclick="setMultiFilter('collection','${id}',!multiFilters.collection.includes('${id}'))">${label}</button>`).join('')+'</div></div>';}
 function activeCollectionFilterMarkup(){const active=FILTER_GROUPS.collection.flatMap(g=>g.items).filter(([id])=>multiFilters.collection.includes(id));return active.length?`<div class="active-filter-chips" aria-label="Selected filters">${active.map(([id,name])=>`<button type="button" aria-label="Remove ${esc(name)} filter" onclick="setMultiFilter('collection','${id}',false)">${esc(name)} <span aria-hidden="true">×</span></button>`).join('')}</div>`:'';}
 function updateMultiFilterUI(type){const panel=$(type==="collection"?"collectionFilterPanel":"inventoryFilterPanel"),label=$(type==="collection"?"collectionFilterLabel":"inventoryFilterLabel");if(!panel||!label)return;
  const collection=type==="collection";
@@ -1666,7 +1666,20 @@ function updateMultiFilterUI(type){const panel=$(type==="collection"?"collection
 }
 window.setMultiFilter=(type,id,checked)=>{if(!FILTER_GROUPS[type]?.some(g=>g.items.some(i=>i[0]===id)))return;const a=multiFilters[type];multiFilters[type]=checked?[...new Set([...a,id])]:a.filter(v=>v!==id);try{localStorage.setItem(MULTI_FILTER_KEY,JSON.stringify(multiFilters))}catch{}render();updateMultiFilterUI(type)};
 window.clearMultiFilters=type=>{multiFilters[type]=[];if(type==="collection")multiFilters.matchup=defaultMatchupFilter();try{localStorage.setItem(MULTI_FILTER_KEY,JSON.stringify(multiFilters))}catch{}render();updateMultiFilterUI(type)};
-window.toggleMultiFilters=(type,force)=>{const panel=$(type==="collection"?"collectionFilterPanel":"inventoryFilterPanel"),trigger=$(type==="collection"?"collectionFilterTrigger":"inventoryFilterTrigger");if(!panel)return;const open=typeof force==="boolean"?force:panel.classList.contains("hide");panel.classList.toggle("hide",!open);trigger?.setAttribute("aria-expanded",String(open));if(type==="collection"){document.body.classList.toggle("collection-filter-open",open);panel.setAttribute("aria-modal",String(open));}if(open){if(type==='collection'){panel.querySelectorAll('.filter-accordion').forEach(d=>{d.open=Boolean(FILTER_GROUPS.collection.find(g=>g.title===d.dataset.group)?.items.some(i=>multiFilters.collection.includes(i[0])));});}updateMultiFilterUI(type);if(type==="collection")panel.querySelector(".filter-close")?.focus({preventScroll:true});}else if(type==="collection"&&panel.contains(document.activeElement))trigger?.focus({preventScroll:true});};
+window.toggleMultiFilters=(type,force)=>{
+ const collection=type==="collection",panel=$(collection?"collectionFilterPanel":"inventoryFilterPanel"),trigger=$(collection?"collectionFilterTrigger":"inventoryFilterTrigger");
+ if(!panel)return;
+ const wasOpen=!panel.classList.contains("hide"),open=typeof force==="boolean"?force:!wasOpen;
+ // The desktop sticky toolbar is a lower stacking context than the gallery; mount this sheet at page level.
+ if(collection&&open&&panel.parentElement!==document.body)document.body.append(panel);
+ panel.classList.toggle("hide",!open);trigger?.setAttribute("aria-expanded",String(open));
+ if(collection){document.body.classList.toggle("collection-filter-open",open);panel.setAttribute("aria-modal",String(open))}
+ if(open){
+  if(collection)panel.querySelectorAll('.filter-accordion').forEach(d=>{d.open=Boolean(FILTER_GROUPS.collection.find(g=>g.title===d.dataset.group)?.items.some(i=>multiFilters.collection.includes(i[0])))});
+  updateMultiFilterUI(type);
+  if(collection)panel.querySelector(".filter-close")?.focus({preventScroll:true});
+ }else if(collection&&wasOpen)trigger?.focus({preventScroll:true});
+};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("collection-filter-open"))toggleMultiFilters("collection",false)});
 document.addEventListener("click",e=>{for(const type of ["collection","inventory"]){const panel=$(type==="collection"?"collectionFilterPanel":"inventoryFilterPanel"),trigger=$(type==="collection"?"collectionFilterTrigger":"inventoryFilterTrigger");if(panel&&!panel.classList.contains("hide")&&!e.composedPath().includes(panel)&&!e.composedPath().includes(trigger))toggleMultiFilters(type,false)}});
 function updateCollectionHeading(){

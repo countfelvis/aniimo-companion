@@ -85,14 +85,21 @@ with sync_playwright() as p:
    glameep=page.locator('#creatures [data-species="Glameep"] .premium-art[data-built-in-basic] img.creature-art').first
    assert glameep.evaluate('''e=>{const s=getComputedStyle(e), art=e.getBoundingClientRect(), frame=e.closest('.premium-art').getBoundingClientRect();return parseFloat(s.paddingBottom)>parseFloat(s.paddingTop)+5 && art.top>=frame.top-1 && art.bottom<=frame.bottom+1}'''), 'Tall portrait needs floor clearance within the frame'
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled',scale='css')
- page.evaluate("toggleMultiFilters('collection',true)")
+ filter_trigger=page.locator('#collectionFilterTrigger')
+ filter_trigger.click()
  filters=page.locator('#collectionFilterPanel')
  assert filters.is_visible()
  assert filters.locator('.filter-quick button').count()==3
- filters.locator('.filter-quick button').first.click()
+ not_caught=filters.get_by_role('button',name='Not caught',exact=True)
+ assert not_caught.evaluate('''e=>{const r=e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}'''), 'Quick filter must be in the viewport and above the card gallery'
+ not_caught.click()
  assert page.locator('#collectionActiveFilters button').count()>=1
  assert filters.locator('.filter-quick button').first.get_attribute('aria-pressed')=='true'
- filters.locator('.filter-close').click()
+ page.keyboard.press('Escape')
+ assert not filters.is_visible()
+ assert filter_trigger.evaluate('e=>document.activeElement===e')
+ filter_trigger.click()
+ page.mouse.click(5,5)
  assert not filters.is_visible()
  page.locator('#collectionActiveFilters button').first.click()
  assert page.locator('#collectionActiveFilters button').count()==0

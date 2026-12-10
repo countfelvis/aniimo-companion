@@ -1,9 +1,10 @@
 """Release safety checks; optional BETA_REFERENCE points to a checkout of current beta."""
 import os, threading
+from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BETA = os.environ.get("BETA_REFERENCE")
@@ -100,6 +101,42 @@ try:
                 const c=data.creatures.find(c=>c.name==='Scorchhowl');c.caught=true;
                 data.builds.Scorchhowl={innate:[8,7,6,5,4,3],recommended:[0,1],capafruit:false,inputMode:'before'}
             }""")
+        if not CANDIDATE:
+            guide = page.locator("#season2Preview")
+            page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
+            guide.locator("summary").first.click()
+            season_filter = guide.get_by_label("Filter seasonal acquisition")
+            availability = lambda key: guide.locator(f'[data-season-entry="{key}"] .s2-season-status').inner_text()
+            expect(guide.locator(".season2-badge")).to_have_text("Part I live")
+            assert availability("frostwingel") == "In season"
+            assert availability("tempestra") == "Upcoming"
+            season_filter.select_option("seasonal")
+            for stamp, expected in [("2026-12-14T07:59:59+00:00","Upcoming"),
+                                    ("2026-12-14T08:00:00+00:00","In season"),
+                                    ("2026-12-21T07:59:59+00:00","In season"),
+                                    ("2026-12-21T08:00:00+00:00","Upcoming")]:
+                page.clock.set_fixed_time(datetime.fromisoformat(stamp))
+                season_filter.select_option("all")
+                season_filter.select_option("seasonal")
+                assert availability("scrubbit-prismana") == expected, stamp
+            for stamp, expected in [("2026-12-18T13:59:59+00:00","Upcoming"),
+                                    ("2026-12-18T14:00:00+00:00","In season"),
+                                    ("2027-03-04T12:00:00+00:00","Ended")]:
+                page.clock.set_fixed_time(datetime.fromisoformat(stamp))
+                season_filter.select_option("all")
+                season_filter.select_option("legendary-journey")
+                assert availability("tempestra") == expected, stamp
+            guide.locator("summary").first.click()
+            page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
+            page.evaluate("openPathfinder('season')")
+            pathfinder = page.locator("#pathfinderDialog")
+            expect(pathfinder.locator(".pf-season-hero small")).to_have_text("SEASON 2 · PART I LIVE")
+            tempestra = pathfinder.locator(".pf-season-entry").filter(has=page.get_by_text("Tempestra", exact=True))
+            expect(tempestra).to_contain_text("Upcoming")
+            expect(tempestra).to_contain_text("weekly limit")
+            pathfinder.get_by_role("button", name="Close Pathfinder").click()
+            pathfinder.wait_for(state="detached")
+            print(f"{engine}: official Season 2 calendar boundaries passed", flush=True)
         page.evaluate("""()=>{
             closeDialog();window.releaseCheckBefore=[JSON.stringify(data),localStorage.getItem(SAVE_KEY)];
             openPrismanaMarkPlanner('Scorchhowl');

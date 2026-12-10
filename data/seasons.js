@@ -5,7 +5,7 @@ globalThis.ANIIMO_SEASONS = {
       "id": "season-2",
       "name": "Echoes of the Singing Sea",
       "releaseDate": "2026-12-10",
-      "status": "upcoming",
+      "status": "released",
       "announcedCount": 69,
       "entries": [
         {
@@ -23,7 +23,11 @@ globalThis.ANIIMO_SEASONS = {
             "Ice"
           ],
           "acquisitionKind": "handbook",
-          "part": 1
+          "part": 1,
+          "startsAt": "2026-12-10T03:00:00-04:00",
+          "endsBefore": "2027-01-20T20:00:00-04:00",
+          "requirement": "Student I",
+          "detail": "The Advanced Handbook awards a Perfect Potential Prismana Frostwingel. Weekly Handbook quests reset Monday at 04:00 server time."
         },
         {
           "id": "malevsera-prismana",
@@ -40,7 +44,11 @@ globalThis.ANIIMO_SEASONS = {
             "Ice"
           ],
           "acquisitionKind": "achievement",
-          "part": 1
+          "part": 1,
+          "startsAt": "2026-12-10T03:00:00-04:00",
+          "endsBefore": "2027-01-20T20:00:00-04:00",
+          "requirement": "Student I",
+          "detail": "Earn through Season Achievement, not a wild encounter."
         },
         {
           "id": "conchkid",
@@ -51,7 +59,11 @@ globalThis.ANIIMO_SEASONS = {
           "end": "2027-01-20",
           "collectionEligibility": "pending-verification",
           "season": 2,
-          "source": "https://www.aniimo.com/newslist/detail/100386"
+          "source": "https://www.aniimo.com/newslist/detail/100386",
+          "startsAt": "2026-12-18T10:00:00-04:00",
+          "endsBefore": "2027-01-20T20:00:00-04:00",
+          "requirement": "Student I",
+          "acquisitionKind": "event"
         },
         {
           "id": "tempestra",
@@ -65,7 +77,9 @@ globalThis.ANIIMO_SEASONS = {
           "source": "https://www.aniimo.com/newslist/detail/100386",
           "acquisitionKind": "legendary-journey",
           "requirement": "Student I",
-          "detail": "Earn Echoes of the Sea, craft Legendary Aniipod: Tempestra, and enter its Rift Realm."
+          "detail": "Earn Echoes of the Sea up to the weekly limit, craft Tempestra’s Legendary Aniipod, then enter its Rift Realm. Twine with Tempestra to unlock Gift of Blessings.",
+          "startsAt": "2026-12-18T10:00:00-04:00",
+          "endsBefore": "2027-03-04T08:00:00-04:00"
         },
         {
           "id": "squashel-prismana",
@@ -130,7 +144,9 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Rosy Mirelands",
                 "Nimbus Fields"
-              ]
+              ],
+              "startsAt": "2026-12-14T04:00:00-04:00",
+              "endsBefore": "2026-12-21T04:00:00-04:00"
             },
             {
               "start": "2027-01-11",
@@ -138,9 +154,12 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Rosy Mirelands",
                 "Nimbus Fields"
-              ]
+              ],
+              "startsAt": "2027-01-11T04:00:00-04:00",
+              "endsBefore": "2027-01-18T04:00:00-04:00"
             }
-          ]
+          ],
+          "requirement": "Student II"
         },
         {
           "id": "jartillary-prismana",
@@ -165,7 +184,9 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Tidehaze Isle",
                 "Zephyrus Landbridge"
-              ]
+              ],
+              "startsAt": "2026-12-21T04:00:00-04:00",
+              "endsBefore": "2026-12-28T04:00:00-04:00"
             },
             {
               "start": "2027-01-11",
@@ -173,9 +194,12 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Tidehaze Isle",
                 "Zephyrus Landbridge"
-              ]
+              ],
+              "startsAt": "2027-01-11T04:00:00-04:00",
+              "endsBefore": "2027-01-18T04:00:00-04:00"
             }
-          ]
+          ],
+          "requirement": "Student II"
         },
         {
           "id": "stashix-prismana",
@@ -200,7 +224,9 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Sunset Shoals",
                 "The Argent Strait"
-              ]
+              ],
+              "startsAt": "2026-12-28T04:00:00-04:00",
+              "endsBefore": "2027-01-04T04:00:00-04:00"
             },
             {
               "start": "2027-01-11",
@@ -208,9 +234,12 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Sunset Shoals",
                 "The Argent Strait"
-              ]
+              ],
+              "startsAt": "2027-01-11T04:00:00-04:00",
+              "endsBefore": "2027-01-18T04:00:00-04:00"
             }
-          ]
+          ],
+          "requirement": "Student II"
         },
         {
           "id": "stromp-prismana",
@@ -235,7 +264,9 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Frostbound Reaches",
                 "Beast Fang Ridge"
-              ]
+              ],
+              "startsAt": "2027-01-04T04:00:00-04:00",
+              "endsBefore": "2027-01-11T04:00:00-04:00"
             },
             {
               "start": "2027-01-11",
@@ -243,16 +274,20 @@ globalThis.ANIIMO_SEASONS = {
               "regions": [
                 "Frostbound Reaches",
                 "Beast Fang Ridge"
-              ]
+              ],
+              "startsAt": "2027-01-11T04:00:00-04:00",
+              "endsBefore": "2027-01-18T04:00:00-04:00"
             }
-          ]
+          ],
+          "requirement": "Student II"
         }
       ],
       "sources": {
         "announcement": "https://www.aniimo.com/newslist/detail/100342",
         "preview": "https://www.aniimo.com/newslist/detail/100372",
         "guide": "https://aniimotools.dev/guides/december-10-update/",
-        "patchNotes": "https://www.aniimo.com/newslist/detail/100386"
+        "patchNotes": "https://www.aniimo.com/newslist/detail/100386",
+        "knownIssues": "https://www.aniimo.com/newslist/detail/100398"
       },
       "regions": [
         {
@@ -326,7 +361,8 @@ globalThis.ANIIMO_SEASONS = {
           "availability": "permanent",
           "specificSpeciesPendingVerification": true
         }
-      }
+      },
+      "americaStartsAt": "2026-12-10T03:00:00-04:00"
     }
   ]
 };

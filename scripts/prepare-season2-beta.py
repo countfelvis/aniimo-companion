@@ -50,7 +50,9 @@ def build(beta_ref, output):
         raise ValueError("Missing beta cloud contract")
     html += "\n"+block(beta,"style","beta-login-dialog-hotfix")+"\n"+auth+"\n"
     sw = (DEV/"sw.js").read_text(encoding="utf-8")
-    sw = once(sw, "VERSION='aniimo-codex-season2-release1',PREFIX='aniimo-codex-'", "VERSION='aniimo-beta-season2-release1',PREFIX='aniimo-beta-season2-'")
+    sw, n = re.subn(r"VERSION='aniimo-codex-(season2-release\d+)',PREFIX='aniimo-codex-'", r"VERSION='aniimo-beta-\1',PREFIX='aniimo-beta-season2-'", sw)
+    if n != 1:
+        raise ValueError("Expected one versioned dev service worker prefix")
     paths = [p for directory in ("assets","data","styles","scripts") for p in (DEV/directory).rglob("*")
              if p.is_file() and p.suffix.lower() not in {".pyc",".py",".cjs",".md"}]
     total = sum(p.stat().st_size for p in paths)+len(html.encode())+len(sw.encode())
