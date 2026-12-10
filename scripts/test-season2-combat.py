@@ -25,7 +25,7 @@ with sync_playwright() as p:
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
         page.goto(url, wait_until="commit")
-        page.wait_for_function("document.querySelector('#creatures .creature')")
+        page.wait_for_function("document.querySelector('#creatures .creature') && document.querySelector('script[src*=season2-combat]') && typeof window.exploreWithoutSetup === 'function'")
         page.evaluate("window.exploreWithoutSetup?.(); closeDialog()")
         page.locator("#tabs").get_by_role("button", name="Workshop", exact=True).click()
         workshop = page.locator("#items .s2-egg-heist")
@@ -56,7 +56,7 @@ with sync_playwright() as p:
             assert page.locator("#battle select[data-enemy]").input_value() in expected
         assert "Jeburst" in holo.inner_text()
         page.reload(wait_until="commit")
-        page.wait_for_function("document.querySelector('#creatures .creature')")
+        page.wait_for_function("document.querySelector('#creatures .creature') && document.querySelector('script[src*=season2-combat]') && typeof window.exploreWithoutSetup === 'function'")
         page.evaluate("closeDialog()")
         if not page.locator("#items").is_visible():
             page.locator("#tabs").get_by_role("button", name="Workshop", exact=True).click()

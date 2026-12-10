@@ -1349,9 +1349,9 @@ function portraitFor(c){
  const variant=chosenAppearance(c),selected=artFor(c,variant),fallback=artFor(c,'Basic'),src=selected||fallback;
  const label=appearanceLabel(variant);
  const caption=(!selected&&fallback)?'Default art · '+label+' selected':label;
- return src?`<div class="art-window" data-portrait-tone="${portraitTone(src)}"><span class="portrait-focus" aria-hidden="true"></span><img class="creature-art" style="filter:var(--portrait-subject-filter,drop-shadow(0 3px 4px #060b1650))!important" src="${esc(artworkFrameCache.get(src)||src)}" data-creature="${esc(c.name)}" alt="${esc(displayName(c))} · ${esc(caption)}" loading="lazy" decoding="async" onload="scheduleArtworkFraming(this)" data-fallback="${esc(globalThis.ANIIMO_PORTRAITS_HD[builtInArt(c,variant)]===src?builtInArt(c,variant):fallback)}" data-label="${esc(label)}" onerror="recoverPortrait(this)"><span class="art-caption">${esc(caption)}</span></div>`:`<div class="portrait-empty">${icon}<span>${isOptionalNova(c)?"Artwork pending":"Portrait not supplied"}</span></div>`;
+ return src?`<div class="art-window has-live-portrait" data-portrait-tone="${portraitTone(src)}"><span class="portrait-focus" aria-hidden="true"></span><img class="creature-art" style="filter:var(--portrait-subject-filter,drop-shadow(0 3px 4px #060b1650))!important" src="${esc(artworkFrameCache.get(src)||src)}" data-creature="${esc(c.name)}" alt="${esc(displayName(c))} · ${esc(caption)}" loading="lazy" decoding="async" onload="scheduleArtworkFraming(this)" data-fallback="${esc(globalThis.ANIIMO_PORTRAITS_HD[builtInArt(c,variant)]===src?builtInArt(c,variant):fallback)}" data-label="${esc(label)}" onerror="recoverPortrait(this)"><span class="art-caption">${esc(caption)}</span></div>`:`<div class="portrait-empty">${icon}<span>${isOptionalNova(c)?"Artwork pending":"Portrait not supplied"}</span></div>`;
 }
-window.recoverPortrait=img=>{const fallback=img.dataset.fallback;if(fallback&&img.getAttribute('src')!==fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;img.alt+=' · default reference';img.nextElementSibling.textContent='Default art · '+img.dataset.label+' selected';return;}img.style.display='none';img.nextElementSibling.textContent='Portrait unavailable';};
+window.recoverPortrait=img=>{const fallback=img.dataset.fallback;if(fallback&&img.getAttribute('src')!==fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;img.alt+=' · default reference';img.nextElementSibling.textContent='Default art · '+img.dataset.label+' selected';return;}img.style.display='none';img.parentElement?.classList.remove('has-live-portrait');img.nextElementSibling.textContent='Portrait unavailable';};
 const heldItemArt=globalThis.ANIIMO_CATALOG.heldItemArt;
 function heldThumb(item){const src=heldItemArt[item];return src?`<img class="held-item-art" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="held-fallback" style="display:none">${heldItemGlyph}</span>`:heldItemGlyph;}
 // Neutral equipment pictogram; authentic held-item thumbnails can replace it later.
@@ -12249,7 +12249,7 @@ html:not([data-aniimo-theme="light"]):not([data-aniimo-theme="rainbow"])
   [data-species="Scorchhowl-highland"],[data-species="Inferlupa"],[data-species="Stellarys"],
   [data-species="Somniwing"],[data-species="Thornblade"],[data-species="Glynsera"],
   [data-species="Blazen"],[data-species="Fulmintis"],[data-species="Hypnyto"]
- ) .premium-art .art-window:has(>img.creature-art:not([style*="display: none"]))::before{
+ ) .premium-art .art-window.has-live-portrait::before{
   content:"";position:absolute;pointer-events:none;
   top:var(--contact-y);left:var(--contact-x);width:var(--contact-width);height:8%;
   transform:translate(-50%,-50%);
