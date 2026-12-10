@@ -69,6 +69,19 @@ with sync_playwright() as p:
         season.select_option("2")
         assert gear.input_value() == "S2 sample" and core.input_value() == "BREAK" and chip.input_value() == "Survival"
         assert page.evaluate("JSON.stringify(data)") == before
+        page.evaluate("""()=>{
+            const members=['Frostwingel','Malevsera','Frostwingel-basic','Malevsera-basic'];
+            const builds={};
+            for(const id of [...members,'Jargoyle-basic']){
+                const c=data.creatures.find(x=>x.name===id);c.caught=true;
+                const skills=getFormGuideSkills6325(id);
+                const active=skills.filter(m=>m.category==='Combat skill'&&!/Unmasked|Whiteout/.test(m.name)).slice(0,2).map(m=>m.id);
+                builds[id]={active,ultimate:skills.find(m=>m.category==='Ultimate')?.id||''};
+            }
+            localStorage.setItem(SAVE_KEY+'::battle-rosters-v1',JSON.stringify([{name:'Test Ice roster',members}]));
+            localStorage.setItem(SAVE_KEY+'::skill-loadouts-v1', JSON.stringify(builds));
+        }""")
+        before_battle = page.evaluate("[JSON.stringify(data),localStorage.getItem(SAVE_KEY+'::battle-rosters-v1'),localStorage.getItem(SAVE_KEY+'::skill-loadouts-v1')]")
         page.locator("#tabs").get_by_role("button", name="Battle", exact=True).click()
         page.locator("#battle .codex-battle-tabs").get_by_role("button", name="Find counters", exact=True).click()
         holo = page.locator("#battle .s2-holo-battle")
@@ -77,6 +90,21 @@ with sync_playwright() as p:
             holo.get_by_role("button", name=f"Check {label} matchups").click()
             assert page.locator("#battle select[data-enemy]").input_value() in expected
         assert "Jeburst" in holo.inner_text()
+        page.locator("#battle [data-finder-mode=opponent]").click()
+        finder = page.locator("#battle .rc52-counter select[data-kind]").first
+        finder.select_option("typing")
+        page.locator("#battle [data-types] select").first.select_option("Lightning")
+        page.locator("#battle [data-find]").first.click()
+        plan = page.get_by_role("region", name="Fight plan", exact=True)
+        copy = plan.inner_text()
+        assert "Test Ice roster" in copy and "Claws Out" in copy and "Biting Squall" in copy
+        assert "Whiteout" not in copy and "Unmasked" not in copy
+        page.locator("#battle [data-types] select").first.select_option("Fire")
+        page.locator("#battle [data-find]").first.click()
+        copy = plan.inner_text()
+        assert "No clear Break move recorded" in copy and "Jargoyle" in copy
+        assert "Gain:" in copy and "give up" in copy and plan.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+        assert before_battle == page.evaluate("[JSON.stringify(data),localStorage.getItem(SAVE_KEY+'::battle-rosters-v1'),localStorage.getItem(SAVE_KEY+'::skill-loadouts-v1')]")
         page.reload(wait_until="commit")
         page.wait_for_function("document.querySelector('#creatures .creature') && document.querySelector('script[src*=season2-combat]') && typeof window.exploreWithoutSetup === 'function'")
         page.evaluate("closeDialog()")
