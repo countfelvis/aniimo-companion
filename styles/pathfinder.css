@@ -26,3 +26,10 @@
 #pathfinderDialog .pf-encounter-top a{min-height:44px;display:inline-flex;align-items:center;font-size:11px}
 #pathfinderDialog article[data-pf-season-entry]:focus{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}
 #bloomAtlasDialog#bloomAtlasDialog header .atlas-back{width:auto;flex:none;padding:0 10px!important;white-space:nowrap;font-size:12px}
+.pf-filter-menu summary{box-sizing:border-box;min-height:44px;display:grid;place-items:center;list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-weight:650;font-size:13px}
+.pf-filter-menu summary::-webkit-details-marker{display:none}.pf-filter-menu[open] summary{margin-bottom:6px}.pf-map-links:has(.pf-filter-menu[open]){grid-template-columns:1fr}.pf-filter-menu>button{margin-top:6px}
+#pathfinderDialog .pf-encounter:has(button[aria-expanded=true]){border:1px solid color-mix(in srgb,var(--green) 46%,var(--line));border-radius:12px;background:var(--panel2)}
+.pf-encounter .pf-arrow{rotate:90deg}.pf-encounter button[aria-expanded=true] .pf-arrow{rotate:-90deg}.pf-encounter button[aria-expanded=true] .pf-detail{display:none}
+.pf-hunt-brief{padding:4px 12px 10px}.pf-hunt-brief p{margin:5px 0 8px;color:var(--text);font-size:13px;line-height:1.45}
+.pf-hunt-labels,.pf-hunt-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pf-hunt-labels{margin:0 0 8px}.pf-hunt-labels span{border:1px solid var(--line);border-radius:20px;padding:3px 8px;font-size:11px;color:var(--muted)}
+.pf-hunt-actions .btn{min-height:44px;white-space:normal}.pf-map-precision{flex-basis:100%;font-size:11px;color:var(--muted);order:1}

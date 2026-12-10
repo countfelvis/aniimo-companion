@@ -52,7 +52,7 @@
  const atlasLayers={travel:['Travel waypoints','bloom,bonfire'],flow:['Prismana Flows','prismana_flow'],all:['All markers','']};
  const worldNames={plains:'Breezy Plains',isles:'Whisperwake Isles'};
  function liveAddress(world,area,layer,full=false){
-  const url=new URL(full?liveFull:liveEmbed),center=liveAreas[world][area];
+  const url=new URL(full?liveFull:liveEmbed),center=liveAreas[world][area]||[Object.values(liveAreas[world])[0][0],'2'];
   if(center){url.searchParams.set('center',center[0]);url.searchParams.set('zoom',center[1]);}
   if(full&&center?.[2])url.searchParams.set('region',center[2]);
   if(atlasLayers[layer]?.[1])url.searchParams.set('types',atlasLayers[layer][1]);
@@ -61,9 +61,10 @@
  function liveRegionFor(world,name){
   const query=normalize(name).replace(/^the /,'');
   const labels=Object.keys(liveAreas[world]);
-  return labels.find(r=>normalize(r).replace(/^the /,'')===query)||labels[0]||'';
+  return labels.find(r=>normalize(r)===query)||(!query?labels[0]:'')||'';
  }
 
+ window.aniimoAtlasHasArea=(world,name)=>!!name&&!!liveAreas[world]&&!!liveRegionFor(world,name);
  const pointLinks=Object.fromEntries(plains.slice(0,26).map((p,i)=>[p.name,["https://aniimomap.org/locations/idyll-bloom-brightbough-plateau-f742911ffa6c/", "https://aniimomap.org/locations/idyll-bloom-argent-strait-f96473454288/", "https://aniimomap.org/locations/idyll-bloom-beachside-sandbars-6d2f66705f5d/", "https://aniimomap.org/locations/idyll-bloom-beast-fang-ridge-01fe46b4b551/", "https://aniimomap.org/locations/idyll-bloom-berylline-causeway-62fec6ca4178/", "https://aniimomap.org/locations/idyll-bloom-blitzwood-3e41f14bf651/", "https://aniimomap.org/locations/idyll-bloom-bloomville-891361978d0c/", "https://aniimomap.org/locations/idyll-bloom-crystal-cave-87d7c29ddc8a/", "https://aniimomap.org/locations/idyll-bloom-driftwise-meadow-de912ecd292b/", "https://aniimomap.org/locations/idyll-bloom-echoback-landing-73a15b5612b7/", "https://aniimomap.org/locations/idyll-bloom-forest-of-falling-stars-e48591d245d3/", "https://aniimomap.org/locations/idyll-bloom-forgotten-mine-fad379d680e7/", "https://aniimomap.org/locations/idyll-bloom-freshsprout-hill-84c3d32e2203/", "https://aniimomap.org/locations/idyll-bloom-hot-spring-reef-97f28dfb8cc4/", "https://aniimomap.org/locations/idyll-bloom-mistwoods-b62c2b7fecef/", "https://aniimomap.org/locations/idyll-bloom-mudstone-pass-84f58863744d/", "https://aniimomap.org/locations/idyll-bloom-nimbus-fields-caac632740cd/", "https://aniimomap.org/locations/idyll-bloom-rainbow-woods-d7813547552c/", "https://aniimomap.org/locations/idyll-bloom-rosetower-woods-d90baef3d83e/", "https://aniimomap.org/locations/idyll-bloom-sandcastle-hill-8f00632a880c/", "https://aniimomap.org/locations/idyll-bloom-sea-of-flowers-af31ff5bc5ce/", "https://aniimomap.org/locations/idyll-bloom-sub-idyllian-ruins-cba8dbc84f27/", "https://aniimomap.org/locations/idyll-bloom-tideblossom-coast-11c38b8fc2a9/", "https://aniimomap.org/locations/idyll-bloom-twister-peaks-c0e67e6e4c68/", "https://aniimomap.org/locations/idyll-bloom-whiterose-tower-864c762eae14/", "https://aniimomap.org/locations/idyll-bloom-zephyrus-landbridge-3a4895d4fb86/"][i]]));
  function open(world='plains',region='',context={}){
   if(document.getElementById('bloomAtlasDialog'))return;
@@ -83,19 +84,20 @@
   liveControls.innerHTML='<button type="button" class="btn live-atlas-toggle" aria-pressed="false">Bloom directory</button>';
   d.querySelector('.bloom-atlas-world').after(liveControls);
   const livePanel=document.createElement('section');livePanel.className='live-atlas-panel';livePanel.setAttribute('aria-label','Interactive terrain map');
-  livePanel.innerHTML='<div class="live-atlas-routes"><label>Jump to area<select aria-label="Jump to map area"></select></label><label>Markers<select aria-label="Map marker layer"></select></label></div><div class="live-atlas-frame"><aside class="live-area-sheet" id="liveAtlasArea" aria-label="Area details" hidden><div><strong></strong><button type="button" class="btn" aria-label="Close area details">×</button></div><p></p><a target="_blank" rel="noopener noreferrer">Wild encounter guide ↗</a></aside></div><div class="live-atlas-credit"><a target="_blank" rel="noopener noreferrer">Full map by TH.GL ↗</a><button class="btn live-area-toggle" type="button" aria-controls="liveAtlasArea" aria-expanded="false">Area details</button></div>';
+  livePanel.innerHTML='<div class="live-atlas-routes"><label>Jump to area<select aria-label="Jump to map area"></select></label><label>Markers<select aria-label="Map marker layer"></select></label></div><div class="live-atlas-frame"></div><section class="live-atlas-hunt" aria-label="Selected encounter" hidden><strong></strong><p></p><small></small></section><div class="live-atlas-credit"><a target="_blank" rel="noopener noreferrer">Full map by TH.GL ↗</a><a class="live-atlas-guide" target="_blank" rel="noopener noreferrer">Wild encounter guide ↗</a></div>';
   searchLabel.before(livePanel);
   const livePicker=livePanel.querySelector('[aria-label="Jump to map area"]'),layerPicker=livePanel.querySelector('[aria-label="Map marker layer"]');
   const credit=livePanel.querySelector('.live-atlas-credit a'),liveToggle=liveControls.querySelector('button');
-  const sheet=livePanel.querySelector('.live-area-sheet'),detailToggle=livePanel.querySelector('.live-area-toggle');
+  const brief=livePanel.querySelector('.live-atlas-hunt');
+  const find=document.createElement('button');find.type='button';find.className='btn live-atlas-find';find.textContent='Find Aniimo';
+  const route=context.route;
+  const routeArea=route?liveRegionFor(world,route.region):null;
+  find.onclick=()=>{leavingPathfinder=true;d.close();if(context.onSearch)context.onSearch();else window.openPathfinder?.('atlas',true)};
+  liveControls.prepend(find);
   const box=livePanel.querySelector('.live-atlas-frame'),frames={};
   const areaByWorld={plains:liveRegionFor('plains',world==='plains'?region:''),isles:liveRegionFor('isles',world==='isles'?region:'')};
-  const firstLayer=Object.keys(atlasLayers)[0],layerByWorld={plains:firstLayer,isles:firstLayer};
+  const firstLayer=Object.keys(atlasLayers)[0],layerByWorld={plains:firstLayer,isles:firstLayer};if(route?.kind==='hunt'&&routeArea)layerByWorld[world]='flow';
   let legacy=context.reference===true,pickerWorld='';
-  function showDetails(show){
-   sheet.hidden=!show;detailToggle.setAttribute('aria-expanded',String(show));
-   if(show)sheet.querySelector('button').focus({preventScroll:true});
-  }
   layerPicker.append(...Object.entries(atlasLayers).map(([id,[label]])=>new Option(label,id)));
   function refreshWorldMode(){
    const showLive=!legacy;
@@ -104,15 +106,18 @@
    liveToggle.textContent=legacy?'Interactive map':'Bloom directory';
    liveToggle.setAttribute('aria-pressed',String(legacy));
    for(const tab of d.querySelectorAll('[data-bloom-world]'))tab.setAttribute('aria-pressed',String(tab.dataset.bloomWorld===world));
-   if(pickerWorld!==world){livePicker.replaceChildren(...Object.keys(liveAreas[world]).map(r=>new Option(r,r)));pickerWorld=world;}
+   if(pickerWorld!==world){livePicker.replaceChildren(new Option('Whole world',''),...Object.keys(liveAreas[world]).map(r=>new Option(r,r)));pickerWorld=world;}
    const area=areaByWorld[world],layer=layerByWorld[world];
    livePicker.value=area;layerPicker.value=layer;
    const address=liveAddress(world,area,layer);
    credit.href=liveAddress(world,area,layer,true);
-   sheet.querySelector('strong').textContent=area||worldNames[world];
-   const targets=regionTargets({region:area,world}).slice(0,3).map(({c})=>formFor(c.name)?.species||displayName(c));
-   sheet.querySelector('p').textContent=targets.length?'Uncaught Prismana listed for this area: '+targets.join(', ')+'. These are area notes, not pins.':'Teleport Blooms are travel waypoints. Check weather and event timing for Prismana Flows and wild sightings.';
-   sheet.querySelector('a').href=atlasUrl(world)+'?'+new URLSearchParams({region:normalize(area)});
+   const guide=livePanel.querySelector('.live-atlas-guide');guide.href=atlasUrl(world)+(area?'?'+new URLSearchParams({region:normalize(area)}):'');
+   brief.hidden=!(route&&route.world===world&&routeArea===area);
+   if(!brief.hidden){
+    brief.querySelector('strong').textContent=route.title+' · '+route.region;
+    brief.querySelector('p').textContent=route.detail;
+    brief.querySelector('small').textContent=route.kind==='wild'?(area?'Search area, not an exact spawn pin.':'World view only. No exact jump for this search area.'):'Bloom waypoints are not spawn pins.';
+   }
    if(showLive){
     if(frames[world]?.getAttribute('src')!==address){
      frames[world]?.remove();
@@ -124,12 +129,9 @@
     for(const [id,frame] of Object.entries(frames))frame.hidden=id!==world;
    }
   }
-  livePicker.onchange=()=>{areaByWorld[world]=livePicker.value;showDetails(false);refreshWorldMode();};
-  layerPicker.onchange=()=>{layerByWorld[world]=layerPicker.value;showDetails(false);refreshWorldMode();};
-  liveToggle.onclick=()=>{legacy=!legacy;showDetails(false);sync();};
-  detailToggle.onclick=()=>showDetails(sheet.hidden);
-  sheet.querySelector('button').onclick=()=>{showDetails(false);detailToggle.focus({preventScroll:true});};
-  sheet.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();showDetails(false);detailToggle.focus({preventScroll:true});}});
+  livePicker.onchange=()=>{areaByWorld[world]=livePicker.value;refreshWorldMode();};
+  layerPicker.onchange=()=>{layerByWorld[world]=layerPicker.value;refreshWorldMode();};
+  liveToggle.onclick=()=>{legacy=!legacy;sync();};
   const q=s=>d.querySelector(s),input=q('input[type=search]'),plot=q('.bloom-atlas-plot'),detail=q('.bloom-atlas-detail'),list=q('.bloom-atlas-list');let selected=null;const scene=q('.bloom-map-scene');let scale=1,dx=0,dy=0;const pointers=new Map();let moved=false;
   function paint(){scene.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';scene.style.setProperty('--pin-scale',1/scale)}
   function clamp(){const w=plot.clientWidth,h=plot.clientHeight;dx=Math.max(-w*(scale-1)/2,Math.min(w*(scale-1)/2,dx));dy=Math.max(-h*(scale-1)/2,Math.min(h*(scale-1)/2,dy));paint()}
@@ -171,7 +173,7 @@
    select((initialRegion&&visible.find(p=>normalize(p.name)===initialRegion))||(initialRegion&&visible.find(p=>normalize(p.region)===initialRegion))||visible.find(p=>normalize(p.name)===terms)||visible.find(p=>p===selected)||visible[0]);initialRegion='';
   }
   function sync(){refreshWorldMode();if(legacy){fit();render();}}
-  for(const b of d.querySelectorAll('[data-bloom-world]'))b.onclick=()=>{world=b.dataset.bloomWorld;input.value='';selected=null;initialRegion='';showDetails(false);sync();};
+  for(const b of d.querySelectorAll('[data-bloom-world]'))b.onclick=()=>{world=b.dataset.bloomWorld;input.value='';selected=null;initialRegion='';sync();};
   input.addEventListener('input',render);q('header button').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(!leavingPathfinder)context.onReturn?.()},{once:true});document.body.append(d);d.showModal();sync();if(region&&selected)q('[data-map-center]').click();
  }
  window.openBloomAtlas=open;

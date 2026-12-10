@@ -37,9 +37,9 @@
   for(const c of data.creatures.filter(c=>!isAlpha(c)&&!hiddenStarter(c))){
    for(const [i,r] of acquisitionFor(c.name).entries()){
     if(r.personal||!r.location||!['habitat','permanent-bloom','event-bloom'].includes(r.kind))continue;
-    const kind=r.kind==='habitat'?'wild':'hunt',status=acquisitionLiveStatus(r),world=worldOf((r.event||'')+' '+(catalogFor(c)[1]||''),r.location);
+    const kind=r.kind==='habitat'?'wild':'hunt',status=acquisitionLiveStatus(r),world=worldOf(r.event||catalogFor(c)[1]||'',r.location);
     const trigger=(window.aniimoWildTriggers?.(c.name)||[]).some(t=>normalize(t.area)===normalize(r.location)&&t.trigger===r.detail);
-    rows.push({id:'c:'+c.name+':'+i,kind,title:displayName(c),region:r.location,world,detail:r.detail,trigger,done:!!c.caught,favorite:wish(c),weather:/\brain\b|rainfall|storm|snow|night/i.test(r.detail),status,source:r.source,action:()=>openAcquisition(c.name)});
+    rows.push({id:'c:'+c.name+':'+i,kind,title:displayName(c),region:r.location,world,detail:r.detail,trigger,creature:c.name,done:!!c.caught,favorite:wish(c),weather:/\brain\b|rainfall|storm|snow|night/i.test(r.detail),status,source:r.source,action:()=>openAcquisition(c.name)});
    }
   }
   for(const b of rows.filter(r=>r.kind==='bloom'))b.favorite=rows.some(r=>r.kind==='hunt'&&!r.done&&r.favorite&&r.world===b.world&&normalize(r.region).replace(/^the /,'')===normalize(b.region).replace(/^the /,''));
@@ -60,18 +60,18 @@
  const kindIcon={region:'⌖',bloom:'✦',wild:'⌖',hunt:'◇',alpha:'⚔',gear:'◆',profile:'✓'};
  const statusText=r=>r.kind==='region'?'Area guide':r.kind==='bloom'?(r.detail.startsWith('Entrance only')?'Entrance':'Map reference'):r.kind==='alpha'||r.kind==='gear'?(r.missing?r.missing+' needed':'No shortage'):(r.done?'Caught':r.status==='ended'?'Event ended':r.status==='upcoming'?'Upcoming':r.status==='unknown'?'Availability unverified':'Not caught');
  let d,body,atlasFilters,atlasOrigin;
- function terrain(world,trigger,region=""){
+ function terrain(world,trigger,region="",route=null){
   const parent=d;
   trigger.focus();
-  window.openBloomAtlas(world,region,{fromPathfinder:true,onNavigate:()=>parent.close(),onReturn:()=>trigger.focus({preventScroll:true})});
+  window.openBloomAtlas(world,region,{fromPathfinder:true,route,onNavigate:()=>parent.close(),onSearch:()=>{show('atlas');body.querySelector('input[type=search]')?.focus()},onReturn:()=>trigger.focus({preventScroll:true})});
  }
  function focusRecord(record){
   if(!record)return;
   record.focus({preventScroll:true});record.scrollIntoView({block:'nearest'});
  }
  const closeThen=fn=>{d.close();fn()};
- function row(r,desc=r.detail){
-  const b=button('',()=>r.inDialog?r.action(b):closeThen(r.action),'btn pf-row');b.dataset.pfRecord=r.id||'';const mark=node('span','pf-mark pf-'+r.kind,kindIcon[r.kind]||'✦');mark.setAttribute('aria-hidden','true');
+ function row(r,desc=r.detail,activate=null){
+  const b=button('',()=>activate?activate(b):r.inDialog?r.action(b):closeThen(r.action),'btn pf-row');b.dataset.pfRecord=r.id||'';const mark=node('span','pf-mark pf-'+r.kind,kindIcon[r.kind]||'✦');mark.setAttribute('aria-hidden','true');
   const text=node('span','pf-row-copy');text.append(node('strong','',r.title),node('small','',r.region||desc||''));if(desc&&r.region&&desc!==r.region)text.append(node('small','pf-detail',desc));
   const tail=node('span','pf-row-tail');tail.append(node('small',r.done?'pf-completed':'',r.kind==='profile'?'Incomplete':statusText(r)),node('span','pf-arrow','›'));b.append(mark,text,tail);return b;
  }
@@ -105,28 +105,56 @@
  }
  function atlas(){
   const s=snapshot(),all=atlasRows(s);body.replaceChildren();
-  const controls=node('div','pf-filter');const search=node('input');search.type='search';search.placeholder='Search Aniimo, Bloom, region or item';search.setAttribute('aria-label','Search exploration atlas');
+  const controls=node('div','pf-filter');const search=node('input');search.type='search';search.placeholder='Find an Aniimo or location';search.setAttribute('aria-label','Search exploration atlas');
   const select=(label,choices)=>{const e=node('select');e.setAttribute('aria-label',label);for(const [v,t] of choices)e.append(new Option(t,v));return e};
   const world=select('World',[['all','All worlds'],['plains','Breezy Plains'],['isles','Whisperwake Isles'],['other','Other / unspecified']]);
   const kind=select('Location type',[['all','All sources'],...Object.entries(kindLabel)]);
   const status=select('Objective filter',[['all','All records'],['todo','Not completed / shortage'],['favorite','Favorites & wishlist'],['weather','Weather / time encounters'],['trigger','Spawn trigger required'],['missing','Missing equipment']]);
-  const filterGrid=node('div','pf-filter-grid');filterGrid.append(world,kind,status);controls.append(search,filterGrid);body.append(controls);
+ const filterGrid=node('div','pf-filter-grid');filterGrid.append(world,kind,status);
+  const filters=node('details','pf-filter-menu');const filterLabel=node('summary','','Filters');filters.append(filterLabel,filterGrid);
+  const active=()=>[world,kind,status].filter(e=>e.value!=='all').length;
+  controls.append(search);body.append(controls);
   const links=node('div','pf-map-links');
   const mapButton=button('',()=>terrain(world.value==='isles'?'isles':'plains',mapButton),'btn pf-primary');
   const reset=button('Clear filters',()=>{search.value='';world.value=kind.value=status.value='all';draw();search.focus()});
-  links.append(mapButton,reset);controls.append(links);
-  const note=node('p','pf-muted','Search all recorded sources. Regional habitats are not exact spawn pins. The terrain atlas offers documented waypoint references.');body.append(note);
+  links.append(mapButton,filters);filterGrid.after(reset);controls.append(links);
   const count=node('p','pf-count');count.setAttribute('aria-live','polite');const list=node('div','pf-list');body.append(count,list);
   search.value=atlasFilters.search;world.value=atlasFilters.world;kind.value=atlasFilters.kind;status.value=atlasFilters.status;
-  let limit=atlasFilters.limit||40;
+  filters.open=!!atlasFilters.filtersOpen;filters.ontoggle=()=>{atlasFilters.filtersOpen=filters.open};
+  let limit=atlasFilters.limit||40,expanded=null;
+  function encounter(r){
+   const item=node('article','pf-encounter'),panel=node('div','pf-hunt-brief');
+   const key='hunt-'+r.id;panel.id=key;panel.hidden=true;
+   const title=node('strong','',r.trigger?'Before you go':'Encounter details');
+   const copy=node('p','',r.detail);
+   const labels=node('div','pf-hunt-labels');
+   const uncertain=/not confirmed|unverified|unknown/i.test(r.detail);
+   labels.append(node('span','',r.kind==='wild'?'Search area, not a pin':'Bloom area'));
+   if(uncertain)labels.append(node('span','',r.trigger?'Trigger partly verified':'Details unverified'));
+   const actions=node('div','pf-hunt-actions');
+   const detail=button('Full acquisition',()=>closeThen(r.action));
+   const b=row(r,(r.trigger?'Spawn trigger required':kindLabel[r.kind])+' · '+r.detail,btn=>{
+    const open=panel.hidden;
+    if(expanded&&expanded!==item){expanded.lastChild.hidden=true;expanded.firstChild.setAttribute('aria-expanded','false')}
+    panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));expanded=open?item:null;
+   });
+   b.setAttribute('aria-controls',key);b.setAttribute('aria-expanded','false');
+   if(r.world==='plains'||r.world==='isles'){
+    const supported=window.aniimoAtlasHasArea?.(r.world,r.region);
+    const map=button(supported?'Show area on map':'Open world map',()=>terrain(r.world,map,r.region,r),'btn pf-primary');actions.append(map);
+    if(!supported)actions.append(node('small','pf-map-precision','No exact map jump for this area.'));
+   }
+   actions.append(detail);panel.append(labels,title,copy,actions);item.append(b,panel);return item;
+  }
   function draw(resetLimit=true){
-   if(resetLimit)limit=40;const q=normalize(search.value);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||normalize([r.title,r.region,r.detail,r.searchText,kindLabel[r.kind]].join(' ')).includes(q))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='trigger'&&r.trigger||status.value==='missing'&&r.missing>0));
-   atlasFilters={search:search.value,world:world.value,kind:kind.value,status:status.value,limit};
-   mapButton.textContent=world.value==='isles'?'Open Whisperwake map ›':world.value==='plains'?'Open Breezy Plains map ›':'Open terrain map ›';
+   if(resetLimit)limit=40;const q=normalize(search.value),terms=q.split(/\s+/).filter(Boolean);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||terms.every(t=>normalize([r.title,r.region,r.detail,r.searchText,kindLabel[r.kind]].join(' ')).includes(t)))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='trigger'&&r.trigger||status.value==='missing'&&r.missing>0));
+   if(q){const rank=r=>terms.every(t=>normalize(r.title).includes(t))?0:terms.every(t=>normalize(r.region).includes(t))?1:2;rows.sort((a,b)=>rank(a)-rank(b))}
+   atlasFilters={search:search.value,world:world.value,kind:kind.value,status:status.value,limit,filtersOpen:filters.open};expanded=null;
+   mapButton.textContent=world.value==='isles'?'Whisperwake map':world.value==='plains'?'Breezy Plains map':'Open map';filterLabel.textContent=active()?'Filters · '+active():'Filters';
    reset.disabled=!(search.value||[world,kind,status].some(e=>e.value!=='all'));
    count.textContent=rows.length+' matching '+(rows.length===1?'record':'records');list.replaceChildren();
    if(!rows.length)list.append(node('p','pf-empty','No matching locations. Clear filters to see all records.'));
-   rows.slice(0,limit).forEach(r=>list.append(row(r,(r.trigger?'Spawn trigger required':kindLabel[r.kind])+' · '+r.detail)));
+   rows.slice(0,limit).forEach(r=>list.append(r.creature?encounter(r):row(r,kindLabel[r.kind]+' · '+r.detail)));
    if(rows.length>limit)list.append(button('Show '+Math.min(40,rows.length-limit)+' more',()=>{limit+=40;draw(false)}));
   }
   search.addEventListener('input',()=>draw());for(const e of [world,kind,status])e.onchange=()=>draw();draw(false);
@@ -182,13 +210,13 @@
   focusRecord(selected);
  }
  function show(tab,regionId){d.scrollTop=0;for(const b of d.querySelectorAll('[data-pf-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pfTab===tab));tab==='atlas'?atlas():tab==='season'?seasonGuide(regionId):journal()}
- window.openPathfinder=function(tab='journal'){
+ window.openPathfinder=function(tab='journal',focusSearch=false){
   if(document.getElementById('pathfinderDialog'))return;
   atlasFilters={search:'',world:'all',kind:'all',status:'all',limit:40};atlasOrigin=null;
   d=node('dialog','pf-dialog');d.id='pathfinderDialog';d.setAttribute('aria-labelledby','pfTitle');
   const h=node('header','pf-header'),copy=node('div');copy.append(node('small','','ANIIMO COMPANION · FIELD GUIDE'),node('h2','','Pathfinder'));copy.lastChild.id='pfTitle';const close=button('×',()=>d.close());close.setAttribute('aria-label','Close Pathfinder');close.autofocus=true;h.append(copy,close);
   const tabs=node('div','pf-tabs');for(const [id,label] of [['journal','Journal'],['atlas','Atlas'],['season','Season 2']]){const b=button(label,()=>show(id));b.dataset.pfTab=id;tabs.append(b)}
-  body=node('div','pf-body');d.append(h,tabs,body);const opened=d;d.addEventListener('close',()=>opened.remove(),{once:true});document.body.append(d);show(tab);d.showModal();
+  body=node('div','pf-body');d.append(h,tabs,body);const opened=d;d.addEventListener('close',()=>opened.remove(),{once:true});document.body.append(d);show(tab);d.showModal();if(focusSearch)body.querySelector('input[type=search]')?.focus();
  };
  window.pathfinderSnapshot=snapshot;window.pathfinderAtlasRows=()=>atlasRows(snapshot());
  document.addEventListener('click',e=>{const b=e.target.closest('[data-open-pathfinder]');if(!b)return;e.preventDefault();openPathfinder(b.dataset.openPathfinder||'journal')});
