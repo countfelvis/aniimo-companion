@@ -447,7 +447,7 @@ try:
         }""")
         assert scanner=={"innate":[8,7,6,5,4,3],"bonus":[1,0,2,0,0,0],"sourceArc":2},scanner
         if not CANDIDATE:
-            page.evaluate("closeDialog();window.rc16Guide=null;openBuild('Scorchhowl');document.querySelector('#scanPanel').open=true")
+            page.evaluate("closeDialog();window.rc16Guide=null;openBuild('Wavwal-tempest');document.querySelector('#scanPanel').open=true")
             page.locator("#startManualBuild").click()
             expect(page.locator("#shotReview")).to_have_class(re.compile("manual-entry-mode"))
             page.locator('[data-rank="2"]').click()
@@ -468,12 +468,12 @@ try:
             expect(page.locator('[data-shot-total="1"]')).to_have_text("7")
             expect(page.locator('[data-shot-total="2"]')).to_have_text("9")
             page.locator(".rc29-footer .rc29-save").click()
-            page.wait_for_function("data.builds.Scorchhowl?.userConfirmedBuild===true")
-            assert page.evaluate("data.builds.Scorchhowl.bonuses.join(',')==='0,0,3,0,0,0'")
+            page.wait_for_function('data.builds["Wavwal-tempest"]?.userConfirmedBuild===true')
+            assert page.evaluate("""data.builds["Wavwal-tempest"].bonuses.join(',')==='0,0,3,0,0,0'""")
             page.reload(wait_until="commit",timeout=90000)
             page.wait_for_function("typeof openPrismanaMarkPlanner==='function'")
             assert page.evaluate("""()=>{
-              const b=data.builds.Scorchhowl;
+              const b=data.builds["Wavwal-tempest"];
               const field=document.createElement('input');field.value='?';
               const scan=document.createElement('div');
               const unknown=capabilityBonusInput(scan,field)===null;
