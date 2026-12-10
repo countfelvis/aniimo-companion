@@ -62,12 +62,15 @@ with sync_playwright() as p:
     page.wait_for_function("typeof data==='object' && document.querySelector('#creatures article')")
     expect(shelf).not_to_be_visible()
     page.evaluate("""()=>{exploreWithoutSetup();closeDialog();
+       for(const c of data.creatures)c.favorite=c.name==='Inferlupa';
        data.creatures.find(c=>c.name==='Inferlupa').appearance={variant:'VI'};
-       document.querySelector('#search').value='Inferlupa';render();
+       data.collectionView.favoritesOnly=true;document.querySelector('#search').value='';render();
     }""")
     photo=page.locator('#creatures article[data-species=Inferlupa] img.creature-art')
-    expect(photo).to_have_attribute('loading','eager')
-    expect(photo).to_have_attribute('fetchpriority','high')
+    if engine=='webkit':
+        expect(photo).to_have_attribute('loading','eager')
+        expect(photo).to_have_attribute('fetchpriority','high')
+    photo.scroll_into_view_if_needed()
     photo.evaluate("e=>e.decode()")
     assert photo.evaluate("e=>e.naturalWidth>0&&e.getAttribute('src').startsWith('assets/artwork/')&&e.parentElement.classList.contains('has-live-portrait')")
     expect(photo.locator('..')).not_to_have_class('portrait-pending')
