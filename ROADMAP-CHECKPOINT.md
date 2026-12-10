@@ -13,3 +13,9 @@ December 8: candidate regression traced to initial region being discarded from s
 December 8 release gate: live dev composition/Atlas deployed; add scanner appearance ambiguity and draft independence assertions to both browser engines. Beta remains gated on verification. Official announcement still dates Season 2 to December 10; no released catalogue data added.
 
 December 8 Atlas gesture candidate: anchor pinch to moving midpoint, capture active drag pointers, retain pin tap behavior; add browser regression. No coordinate or save changes. Await Chromium/WebKit gate before main promotion.
+
+## December 10: Separate dev and beta verification
+
+Dev is the visual and interaction candidate. Keep the live beta unchanged while this pass is underway. The release workflow tests Chromium and WebKit on the dev checkout, then builds and tests the exact unpublished beta package from the pinned public beta reference. Verify that reference still matches beta before promotion. The builder enforces the 25,000,000-byte package cap and preserves the existing beta save namespace and account code.
+
+The packaged fixture check exercises an existing local collection, guest fallback, import/reload, and read-only planning. It deliberately blocks external requests and service workers. It does not establish live Discord sign-in or save synchronization. Before beta promotion, separately verify OAuth, cloud load/save/reload from two isolated browser contexts using a disposable save, and upgrade from an already-cached beta tab. Do not use a live player's collection as a test fixture.

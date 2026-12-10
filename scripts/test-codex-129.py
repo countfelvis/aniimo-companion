@@ -60,6 +60,18 @@ with sync_playwright() as p:
    assert heights and max(heights)-min(heights)<=1, ('Collapsed one-card heights differ', min(heights),max(heights))
    rank=c.locator('.battle631-rank').bounding_box();level=c.locator('.battle631-level').bounding_box()
    assert abs((rank['y']+rank['height']/2)-(level['y']+level['height']/2))<12,(rank,level)
+   guide=second.get_by_role('button',name='Acquisition details for Inferlupa')
+   assert guide.is_visible() and 'Nimbus Fields' in guide.inner_text()
+   assert guide.evaluate('''e=>{
+    const guide=e.getBoundingClientRect(), equipment=e.closest('.premium-info').querySelector('.premium-item-button').getBoundingClientRect();
+    return guide.height>=44 && equipment.top-guide.bottom>=0 && equipment.top-guide.bottom<=28;
+   }'''), 'One-card acquisition and held item must read as one group'
+   region=page.locator('#creatures [data-species="Pouchwisp"] select[aria-label^="Switch region"]')
+   assert region.is_visible()
+   region.select_option('breezy')
+   assert page.locator('#creatures [data-species="Pouchwisp"] .card-destination-copy strong').inner_text()=='Tideblossom Coast'
+   region.select_option('whisperwake')
+   assert page.locator('#creatures [data-species="Pouchwisp"] .card-destination-copy strong').inner_text()=='Rosy Mirelands'
   if width<750 and mode=='cards':
    a=c.locator('.premium-art').bounding_box();b=second.locator('.premium-art').bounding_box()
    assert abs(a['y']-b['y'])<=4,(a,b)
@@ -67,6 +79,8 @@ with sync_playwright() as p:
    for n in ['Glameep','Glacy','Stellarys','Cornet','Pouchwisp']:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
+   stellarys=page.locator('#creatures [data-species="Stellarys"] .premium-art[data-built-in-basic] img.creature-art').first
+   assert stellarys.evaluate('''e=>{const art=e.getBoundingClientRect(), frame=e.closest('.premium-art').getBoundingClientRect();return art.height>0 && art.top>=frame.top-1 && art.bottom<=frame.bottom+1}'''), 'Tall standard Stellarys silhouette must stay inside the frame'
   if mode=='compact':
    glameep=page.locator('#creatures [data-species="Glameep"] .premium-art[data-built-in-basic] img.creature-art').first
    assert glameep.evaluate('''e=>{const s=getComputedStyle(e), art=e.getBoundingClientRect(), frame=e.closest('.premium-art').getBoundingClientRect();return parseFloat(s.paddingBottom)>parseFloat(s.paddingTop)+5 && art.top>=frame.top-1 && art.bottom<=frame.bottom+1}'''), 'Tall portrait needs floor clearance within the frame'

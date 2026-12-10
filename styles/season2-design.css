@@ -254,5 +254,63 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
    position:absolute!important;inset:0!important;object-fit:contain!important;object-position:center!important;
    transform:none!important;translate:none!important;scale:1!important;padding:8% 8% 18%!important;
   }
+  /* The default Stellarys image is 512px tall; remove its intrinsic grid growth. */
+  #collection article.creature.premium-card:is(.premium-cards,.premium-compact)[data-species="Stellarys"]>.premium-art[data-built-in-basic] .art-window>img.creature-art{
+   box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+   position:absolute!important;inset:0!important;object-fit:contain!important;object-position:center!important;
+   transform:none!important;translate:none!important;scale:1!important;padding:5% 5% 10%!important;
+  }
+ }
+}
+
+/* Acquisition reads like a small field-guide entry, not a second card. */
+@layer uniform-single-card {
+ #collection .premium-card .card-destination-button {
+  grid-template-columns:minmax(0,1fr)!important;
+  min-height:44px!important;
+  padding:8px 22px 8px 9px!important;
+  border-left-width:1px!important;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--showcase-edge,var(--green)) 9%,var(--panel)),var(--panel))!important;
+ }
+ #collection .premium-large .showcase-discovery .card-destination-button {
+  min-height:44px!important;
+  padding:8px 22px 8px 9px!important;
+  border-left-width:1px!important;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--showcase-edge,var(--green)) 9%,var(--panel)),var(--panel))!important;
+ }
+ #collection .premium-card .card-destination-button::after{right:7px;font-size:17px}
+ #collection .premium-card .card-destination-copy {
+  grid-column:1/-1!important;
+  justify-self:stretch!important;
+  gap:2px!important;
+ }
+ #collection .premium-card .destination-eyebrow {
+  display:flex!important;align-items:center;gap:4px;
+  line-height:1.18;letter-spacing:.06em!important;
+ }
+ #collection .premium-card .destination-eyebrow svg {width:11px;height:11px;flex:none}
+ #collection .premium-card .card-destination-copy strong {line-height:1.16!important}
+ #collection .premium-card .card-destination-copy small {line-height:1.22!important}
+ #collection .premium-card .destination-availability {
+  margin:2px 0 0!important;padding:0!important;border:0!important;
+ }
+ #collection .premium-card .destination-availability[data-status="ended"] {color:var(--muted)!important}
+ #collection .premium-card .destination-region-select {margin:4px 0 0!important}
+ #collection .premium-card .destination-region-select select {
+  min-height:34px!important;border:1px solid var(--s2-rule)!important;
+  background:color-mix(in srgb,var(--panel2) 75%,transparent)!important;
+ }
+ #collection .premium-cards .card-destination + .card-acquisition-hint:has(>span:only-child) {display:none!important}
+ #collection .premium-compact .density-mini-tools .showcase-source-badge {
+  background:color-mix(in srgb,var(--acq-tone,var(--green)) 9%,var(--panel))!important;
+ }
+ @media(max-width:749px) {
+  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large
+    .rc5430-incomplete>.premium-info:has(.card-destination):not(:has(.showcase-build-action)) {
+   justify-content:center!important;gap:8px!important;
+  }
+  #collection .premium-large .premium-info:has(.card-destination) .rc5432-side-equipment {margin-top:0!important}
+  #collection .premium-cards .premium-info:has(>.card-destination){justify-content:center!important;gap:7px!important}
+  #collection .premium-cards .premium-info:has(>.card-destination)>.premium-equipment{margin-top:0!important}
  }
 }

@@ -10,7 +10,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -29,5 +29,20 @@ jobs:
           python scripts/test-season2-release.py
           python scripts/test-season2-combat.py
           python scripts/test-codex-129.py
+      - name: Check out the deployed beta reference
+        uses: actions/checkout@v4
+        with:
+          repository: countfelvis/aniimo-companion-beta
+          ref: 5fa1936c23ffc7703aadfa779c82c22d77b54b6d
+          path: beta-reference
+          persist-credentials: false
+      - name: Verify the auth-preserving beta package locally (never deploys)
+        env:
+          ANIIMO_TEST_ENGINE: ${{ matrix.browser }}
+          BETA_REFERENCE: beta-reference
+          BETA_CANDIDATE: candidate-beta
+        run: |
+          python scripts/prepare-season2-beta.py "$BETA_REFERENCE" "$BETA_CANDIDATE"
+          python scripts/test-season2-release.py
       - name: Check deployable app size
         run: python -c "from pathlib import Path; p=Path('.'); n=sum(f.stat().st_size for f in [p/'index.html',p/'sw.js',*(x for d in ('assets','data','scripts','styles') for x in (p/d).rglob('*') if x.is_file())]); print(n); assert n<25000000"
