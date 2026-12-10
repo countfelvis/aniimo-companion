@@ -38,7 +38,8 @@
    for(const [i,r] of acquisitionFor(c.name).entries()){
     if(r.personal||!r.location||!['habitat','permanent-bloom','event-bloom'].includes(r.kind))continue;
     const kind=r.kind==='habitat'?'wild':'hunt',status=acquisitionLiveStatus(r),world=worldOf((r.event||'')+' '+(catalogFor(c)[1]||''),r.location);
-    rows.push({id:'c:'+c.name+':'+i,kind,title:displayName(c),region:r.location,world,detail:r.detail,done:!!c.caught,favorite:wish(c),weather:/\brain\b|rainfall|storm|snow|night/i.test(r.detail),status,source:r.source,action:()=>openAcquisition(c.name)});
+    const trigger=(window.aniimoWildTriggers?.(c.name)||[]).some(t=>normalize(t.area)===normalize(r.location)&&t.trigger===r.detail);
+    rows.push({id:'c:'+c.name+':'+i,kind,title:displayName(c),region:r.location,world,detail:r.detail,trigger,done:!!c.caught,favorite:wish(c),weather:/\brain\b|rainfall|storm|snow|night/i.test(r.detail),status,source:r.source,action:()=>openAcquisition(c.name)});
    }
   }
   for(const b of rows.filter(r=>r.kind==='bloom'))b.favorite=rows.some(r=>r.kind==='hunt'&&!r.done&&r.favorite&&r.world===b.world&&normalize(r.region).replace(/^the /,'')===normalize(b.region).replace(/^the /,''));
@@ -108,7 +109,7 @@
   const select=(label,choices)=>{const e=node('select');e.setAttribute('aria-label',label);for(const [v,t] of choices)e.append(new Option(t,v));return e};
   const world=select('World',[['all','All worlds'],['plains','Breezy Plains'],['isles','Whisperwake Isles'],['other','Other / unspecified']]);
   const kind=select('Location type',[['all','All sources'],...Object.entries(kindLabel)]);
-  const status=select('Objective filter',[['all','All records'],['todo','Not completed / shortage'],['favorite','Favorites & wishlist'],['weather','Weather / time encounters'],['missing','Missing equipment']]);
+  const status=select('Objective filter',[['all','All records'],['todo','Not completed / shortage'],['favorite','Favorites & wishlist'],['weather','Weather / time encounters'],['trigger','Spawn trigger required'],['missing','Missing equipment']]);
   const filterGrid=node('div','pf-filter-grid');filterGrid.append(world,kind,status);controls.append(search,filterGrid);body.append(controls);
   const links=node('div','pf-map-links');
   const mapButton=button('',()=>terrain(world.value==='isles'?'isles':'plains',mapButton),'btn pf-primary');
@@ -119,13 +120,13 @@
   search.value=atlasFilters.search;world.value=atlasFilters.world;kind.value=atlasFilters.kind;status.value=atlasFilters.status;
   let limit=atlasFilters.limit||40;
   function draw(resetLimit=true){
-   if(resetLimit)limit=40;const q=normalize(search.value);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||normalize([r.title,r.region,r.detail,r.searchText,kindLabel[r.kind]].join(' ')).includes(q))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='missing'&&r.missing>0));
+   if(resetLimit)limit=40;const q=normalize(search.value);const rows=all.filter(r=>(world.value==='all'||world.value===r.world)&&(kind.value==='all'||kind.value===r.kind)&&(!q||normalize([r.title,r.region,r.detail,r.searchText,kindLabel[r.kind]].join(' ')).includes(q))&&(status.value==='all'||status.value==='todo'&&!r.done||status.value==='favorite'&&r.favorite||status.value==='weather'&&r.weather||status.value==='trigger'&&r.trigger||status.value==='missing'&&r.missing>0));
    atlasFilters={search:search.value,world:world.value,kind:kind.value,status:status.value,limit};
    mapButton.textContent=world.value==='isles'?'Open Whisperwake map ›':world.value==='plains'?'Open Breezy Plains map ›':'Open terrain map ›';
    reset.disabled=!(search.value||[world,kind,status].some(e=>e.value!=='all'));
    count.textContent=rows.length+' matching '+(rows.length===1?'record':'records');list.replaceChildren();
    if(!rows.length)list.append(node('p','pf-empty','No matching locations. Clear filters to see all records.'));
-   rows.slice(0,limit).forEach(r=>list.append(row(r,kindLabel[r.kind]+' · '+r.detail)));
+   rows.slice(0,limit).forEach(r=>list.append(row(r,(r.trigger?'Spawn trigger required':kindLabel[r.kind])+' · '+r.detail)));
    if(rows.length>limit)list.append(button('Show '+Math.min(40,rows.length-limit)+' more',()=>{limit+=40;draw(false)}));
   }
   search.addEventListener('input',()=>draw());for(const e of [world,kind,status])e.onchange=()=>draw();draw(false);

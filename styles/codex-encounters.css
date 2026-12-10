@@ -9,3 +9,6 @@ html[data-portrait-backgrounds="on"][data-portrait-focus="on"] #dialog :is(.appe
 #dialog .codex-encounter-chips span{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:5px 8px;font-size:12px;color:var(--text)}
 #dialog .codex-coordinates .btn{min-height:42px}
 #dialog .codex-coordinates small{line-height:1.4}
+.codex-spawn-trigger{padding:9px 11px;border-inline-start:2px solid var(--green);border-radius:4px;background:var(--panel2)}
+.codex-spawn-trigger>strong{font-size:12px;color:var(--green)}
+.codex-spawn-trigger p{margin:5px 0;font-size:12px;line-height:1.4}
