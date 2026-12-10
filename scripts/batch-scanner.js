@@ -104,19 +104,21 @@
   return selected.length;
  }
  const api={identify,draftFrom,validate,commit,appearanceMatch,personalityMatch,conflict};window.aniimoBatchScanner=api;
- function open(){
+ function open(quick=false){
   if(document.getElementById('batchScannerDialog'))return;
   const intake=!!document.querySelector('#dialog [data-quick-start="1"]');
   const intakeSelected=intake?[...document.querySelectorAll('#bulklist input:checked')].map(i=>i.dataset.name):[];
   const rows=[],session={worker:null};
   const digest=file=>readBytes(file).then(bytes=>crypto.subtle.digest('SHA-256',bytes)).then(hash=>Array.from(new Uint8Array(hash)).join(','));
-  let undo=null,running=false,closed=false,stop=false,opened=null,filter='all';
+  let undo=null,running=false,closed=false,stop=false,opened=null,filter='all',toEquipment=false;
   const d=document.createElement('dialog');d.id='batchScannerDialog';d.setAttribute('aria-labelledby','batchScannerTitle');
   d.innerHTML='<header><div><small>COLLECTION</small><h2 id="batchScannerTitle">Import screenshots</h2></div><button type="button" class="btn" data-batch-close aria-label="Close">✕</button></header><p class="batch-hint">Add up to 20 game screenshots. Review flagged readings, then save the ready ones. Photos stay on this device.</p><label class="batch-upload"><strong>Add screenshots</strong><input type="file" accept="image/*" multiple data-batch-files aria-label="Add screenshots"></label><div class="batch-actions"><button type="button" class="btn" data-batch-start hidden>Resume scanning</button><button type="button" class="btn" data-batch-cancel hidden>Stop after this photo</button></div><p class="batch-progress" data-batch-status role="status">Choose screenshots to start.</p><p class="batch-summary" data-batch-summary></p><div class="batch-filters" role="group" aria-label="Filter results"><button type="button" class="btn" data-filter="all" aria-pressed="true">All</button><button type="button" class="btn" data-filter="review" aria-pressed="false">Needs review</button><button type="button" class="btn" data-filter="ready" aria-pressed="false">Ready</button></div><div data-batch-rows></div><footer><label class="batch-replace" data-batch-replace hidden><input type="checkbox" aria-label="Allow the listed replacements"><span></span></label><button type="button" class="btn primary" data-batch-apply disabled>Save ready results</button><button type="button" class="btn batch-undo" data-batch-undo hidden>Undo last save</button></footer>';
   const q=s=>d.querySelector(s),list=q('[data-batch-rows]'),status=q('[data-batch-status]'),
     start=q('[data-batch-start]'),apply=q('[data-batch-apply]'),replacement=q('[data-batch-replace]'),allow=replacement.firstElementChild;
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
   const button=(text,run,cls='btn')=>{const b=el('button',text,cls);b.type='button';b.onclick=run;return b};
+  const next=quick?button('Continue to equipment',()=>{toEquipment=true;if(!close())toEquipment=false}):null;
+  if(next){next.hidden=true;q('footer').append(next);q('header small').textContent='QUICK START';q('.batch-hint').textContent='For stats, use full landscape Capability Awakening screenshots. Photos stay on this device.';}
   const titleFor=r=>{const c=data.creatures.find(c=>c.name===r.target);return c?displayName(c):''};
   const resolved=r=>r.state==='review'&&!r.skip&&!r.saved;
   const intersects=(a,b)=>a.target===b.target&&fields(a).some(f=>fields(b).includes(f));
@@ -148,7 +150,7 @@
    q('[data-batch-summary]').textContent=rows.length+' photos · '+ready.length+' ready · '+[...blocked.values()].filter(Boolean).length+
      ' to review · '+rows.filter(r=>r.state==='duplicate').length+' duplicate'+(rows.filter(r=>r.state==='duplicate').length===1?'':'s')+' · '+rows.filter(r=>r.saved).length+' saved';
    apply.disabled=running||!allowed.length;apply.textContent=allowed.length?'Save '+allowed.length+' ready result'+(allowed.length===1?'':'s'):'Save ready results';
-   q('[data-batch-undo]').hidden=!undo;
+   q('[data-batch-undo]').hidden=!undo;if(next)next.hidden=running||!rows.some(r=>r.saved);
    for(const r of rows){
     const state=r.saved?'saved':r.skip?'skipped':r.state!=='review'?r.state:blocked.get(r)?'review':'ready';
     r.card.dataset.state=state;r.badge.textContent=badgeText[state];
@@ -326,15 +328,17 @@
     undo=null;status.textContent='Last save undone. The photos are ready to review again.';refresh();
    }catch(e){rc392RestoreObject(data,current);status.textContent=e.message}
   };
-  function close(){if(running){status.textContent='Pause scanning first.';return}if(rows.some(r=>!r.saved&&r.state!=='duplicate')&&!confirm('Discard the remaining unsaved photos?'))return;closed=true;d.close()}
+  function close(){if(running){status.textContent='Pause scanning first.';return false}if(rows.some(r=>!r.saved&&r.state!=='duplicate')&&!confirm('Discard the remaining unsaved photos?'))return false;closed=true;d.close();return true}
   q('[data-batch-close]').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});
   d.addEventListener('close',()=>{closed=true;rows.forEach(r=>URL.revokeObjectURL(r.url));d.remove();
-   if(rows.some(r=>r.saved))setTimeout(()=>{try{render();if(intake){
+   if(rows.some(r=>r.saved))setTimeout(()=>{try{
+    if(quick){rc485Write('equipment',{caught:data.creatures.filter(c=>c.caught).map(c=>c.name)});closeDialog();render();if(toEquipment)openBulkInventory(true);return}
+    render();if(intake){
     rc485Write('collection',{caught:[...new Set([...intakeSelected,...rows.filter(r=>r.saved).map(r=>r.target)])]});openCaughtChecklist(true)
    }}catch(e){console.error('Batch saved; refresh failed',e)}},200)
   },{once:true});
-  document.body.append(d);d.showModal();refresh();
+  document.body.append(d);d.showModal();refresh();if(quick)q('[data-batch-files]').click();
  }
  window.openAniimoBatchScanner=open;
- document.addEventListener('click',e=>{if(e.target.closest('[data-open-batch-scan]')){e.preventDefault();open()}});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-open-batch-scan]');if(b){e.preventDefault();open(b.hasAttribute('data-quick-upload'))}});
 })();

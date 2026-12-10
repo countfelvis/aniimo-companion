@@ -6092,9 +6092,10 @@ function personalitySave(name){
    const modal=document.getElementById('modal'),dialog=document.getElementById('dialog');
    if(!modal||!dialog||!modal.classList.contains('hide'))return;
    dialog.innerHTML=`<div class="first-setup-head"><div class="first-setup-icon">✦</div><div><div class="first-setup-eyebrow">QUICK START</div><h2>Make it yours.</h2></div></div>
-   <p class="first-setup-description">Start with the companions you have caught, then record your equipment. You can return to setup anytime.</p>
+   <p class="first-setup-description">Add the Aniimo you’ve caught from screenshots or enter them manually.</p>
    <div class="first-setup-actions">
-    <button class="btn primary" type="button" onclick="startFirstCollectionCaught()"><span class="rc10-destination-art">${(()=>{try{return caughtChoicePortrait(data.creatures.find(c=>c.name==="Helion"))}catch{return "✦"}})()}</span><span class="rc10-destination-copy"><strong>My collection</strong><small>Record your caught Aniimo</small><em class="rc13-recommended">Recommended first step</em></span><span aria-hidden="true">›</span></button>
+    <button class="btn primary" type="button" data-open-batch-scan data-quick-upload><span class="rc10-destination-art" aria-hidden="true">▣</span><span class="rc10-destination-copy"><strong>Start with screenshots</strong><small>Select up to 20 photos, then review and save.</small></span><span aria-hidden="true">›</span></button>
+    <button class="btn" type="button" onclick="startFirstCollectionCaught()"><span class="rc10-destination-art">${(()=>{try{return caughtChoicePortrait(data.creatures.find(c=>c.name==="Helion"))}catch{return "✦"}})()}</span><span class="rc10-destination-copy"><strong>Set up manually</strong><small>Pick your caught Aniimo from the list.</small></span><span aria-hidden="true">›</span></button>
     <button class="btn" type="button" onclick="startFirstCollectionItems()"><span class="rc10-destination-art">${(()=>{try{return heldThumb("Ferocious Fang")}catch{return "✦"}})()}</span><span class="rc10-destination-copy"><strong>My equipment</strong><small>Record your held items</small></span><span aria-hidden="true">›</span></button>
    </div>
    <div class="first-setup-secondary">

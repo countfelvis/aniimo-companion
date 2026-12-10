@@ -52,6 +52,33 @@ try:
       return look?.id==='Magmarex'&&look.appearance==='VIII';
     }"""),'Tinted Magmarex reference and empty-screen abstention'
     page.evaluate("""()=>{
+      exploreWithoutSetup();closeDialog();window.quickBefore=JSON.stringify(data);
+      openFirstCollectionSetup();
+    }""")
+    upload=page.get_by_role('button',name='Start with screenshots',exact=False)
+    with page.expect_file_chooser() as empty:
+      upload.click()
+    empty.value.set_files([])
+    quick=page.get_by_role('dialog',name='Import screenshots')
+    quick.get_by_role('button',name='Close',exact=True).click()
+    expect(upload).to_be_visible()
+    page.get_by_role('button',name='Set up manually',exact=False).click()
+    expect(page.locator('#bulklist')).to_be_visible()
+    page.evaluate("""()=>{
+      rc485Clear();closeDialog();openFirstCollectionSetup();
+      scanAniimoScreenshot=async()=>({identity:'Malevsera Prismana',values:[5,5,5,5,5,5],bonus:[0,0,0,0,0,0],level:60,stars:2,spent:0,cp:2222});
+    }""")
+    with page.expect_file_chooser() as choice:
+      upload.click()
+    choice.value.set_files(photos[0])
+    expect(quick.locator('[data-batch-apply]')).to_be_enabled()
+    assert page.evaluate("JSON.stringify(data)===quickBefore && !rc485Read()")
+    quick.locator('[data-batch-apply]').click()
+    quick.get_by_role('button',name='Continue to equipment').click()
+    expect(page.locator('#itemWizardQuantityForm')).to_be_visible()
+    assert page.evaluate("rc485Read().stage==='equipment' && data.builds.Malevsera.cp===2222")
+    page.evaluate("rc485Clear();closeDialog();rc392RestoreObject(data,JSON.parse(quickBefore));save()")
+    page.evaluate("""()=>{
       window.exploreWithoutSetup();closeDialog();
       const c=data.creatures.find(x=>x.name==='Frostwingel');
       c.caught=true;const b=buildFor(c.name);
