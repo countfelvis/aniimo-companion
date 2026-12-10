@@ -1,6 +1,6 @@
 /* Release gate: retain stable keys, verify local assets and keep previews out of live collection. */
 const fs=require('fs'),vm=require('vm'),cp=require('child_process'),assert=require('assert');
-const files=fs.readdirSync('data').filter(f=>f.endsWith('.js')&&!['season2-cards.js','season2-nova.js','season2-variants.js'].includes(f)).concat('season2-cards.js','season2-nova.js','season2-variants.js');
+const files=fs.readdirSync('data').filter(f=>f.endsWith('.js')&&!['season2-cards.js','season2-nova.js','season2-variants.js','season2-returning.js'].includes(f)).concat('season2-cards.js','season2-nova.js','season2-variants.js','season2-returning.js');
 function read(base){const ctx=vm.createContext({});for(const f of files){let raw;try{raw=base?cp.execFileSync('git',['show',base+':data/'+f],{encoding:'utf8',maxBuffer:20e6,stdio:['ignore','pipe','ignore']}):fs.readFileSync('data/'+f,'utf8')}catch(e){if(base)continue;throw e}vm.runInContext(raw,ctx,{filename:f})}return ctx}
 const current=read(),c=current.ANIIMO_CATALOG,old=read(process.argv[2]||'9924e7194dac80de8ea79c5bf8c3308763a7a7a8').ANIIMO_CATALOG;
 for(const field of ['companionForms','aniilogCatalog','artManifest','initialItems','acquisitionReference','personalityRecommendations']){

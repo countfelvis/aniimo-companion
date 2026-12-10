@@ -41,33 +41,59 @@
  }
  function mount(){const root=document.getElementById('season2Preview');if(!root||root.dataset.seasonPlanner)return;root.dataset.seasonPlanner='1';const content=root.querySelector('.season2-content');if(!content)return;
   const badge=root.querySelector('.season2-badge');
-  content.replaceChildren();const intro=el('p','muted','Schedule uses Americas server time (UTC−4). Forms without verified collection data are listed here, not added to your collection.');content.append(intro);
-  const filter=el('select');filter.setAttribute('aria-label','Filter seasonal acquisition');[['all','All acquisition methods'],['seasonal','Seasonal Prismana'],['regional','Regional Prismana'],['handbook','Companion Handbook'],['achievement','Season Achievement'],['legendary-journey','Legendary Journey'],['event','Seasonal events']].forEach(([v,t])=>filter.append(new Option(t,v)));content.append(filter);
+  content.replaceChildren();
+  const toolbar=el('div','s2-season-toolbar');
+  const filterLabel=el('label','s2-season-filter','Acquisition method');
+  const filter=el('select');filter.setAttribute('aria-label','Filter seasonal acquisition');
+  [['all','All acquisition methods'],['seasonal','Seasonal Prismana'],['regional','Regional Prismana'],['handbook','Companion Handbook'],['achievement','Season Achievement'],['legendary-journey','Legendary Journey'],['event','Seasonal events']].forEach(([v,t])=>filter.append(new Option(t,v)));
+  filterLabel.append(filter);toolbar.append(filterLabel,el('small','muted','Americas server time · UTC−4'));content.append(toolbar);
   const grid=el('div','season2-grid');content.append(grid);
+  const shortDate=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',timeZone:serverZone});
+  const shortWindow=w=>shortDate.format(new Date(w.startsAt))+' – '+shortDate.format(new Date(Date.parse(w.endsBefore)-60000));
+  const expanded=new Set();
   function draw(){
     const now=Date.now();if(badge)badge.textContent=phase(now);
     grid.replaceChildren();for(const e of season.entries.filter(e=>filter.value==='all'||e.acquisitionKind===filter.value)){
-      const card=el('article','s2-season-entry'),title=el('strong','',e.name),label=el('small','',e.label),state=el('small','s2-season-status',status(e,now));
-      card.dataset.seasonEntry=e.id;card.append(title,label,state);
-      for(const w of windows(e))card.append(el('small','',windowLabel(w)));
-      if(e.encounter){
-        const region=season.regions.find(r=>r.id===e.encounter.regionId);
-        card.append(el('small','',e.encounter.trigger+' · '+(region?.name||'Exact area not confirmed')));
-      }
-      if(e.requirement)card.append(el('small','','Requires '+e.requirement));
-      if(e.detail)card.append(el('small','',e.detail));
-      grid.append(card);
+      const card=el('details','s2-season-entry'),summary=el('summary','s2-season-row'),heading=el('span','s2-season-heading');
+      const schedule=windows(e),label=status(e,now),current=schedule.find(w=>inWindow(w,now))||schedule.find(w=>now<Date.parse(w.startsAt))||schedule.at(-1);
+      const region=e.encounter&&season.regions.find(r=>r.id===e.encounter.regionId);
+      const context=current?shortWindow(current):region?.name;
+      heading.append(el('strong','',e.name),el('small','',e.label));
+      const meta=el('span','s2-season-meta'),state=el('small','s2-season-status',label.startsWith('Regional')?'Regional':label);
+      state.dataset.status=label==='In season'?'live':label==='Upcoming'?'upcoming':label==='Ended'?'ended':'regional';
+      meta.append(state);if(context)meta.append(el('small','s2-season-context',context));
+      const chevron=el('span','s2-season-card-chevron','›');chevron.setAttribute('aria-hidden','true');
+      summary.append(heading,meta,chevron);card.dataset.seasonEntry=e.id;card.open=expanded.has(e.id);
+      card.addEventListener('toggle',()=>card.open?expanded.add(e.id):expanded.delete(e.id));
+      const body=el('div','s2-season-details');
+      if(schedule.length){const list=el('ul','s2-season-windows');for(const w of schedule)list.append(el('li','',windowLabel(w)));body.append(list)}
+      if(e.encounter)body.append(el('p','',e.encounter.trigger+' · '+(region?.name||'Exact area not confirmed')));
+      if(e.requirement)body.append(el('p','','Requires '+e.requirement));
+      if(e.detail)body.append(el('p','',e.detail));
+      if(!schedule.length&&!e.encounter&&!e.requirement&&!e.detail)body.append(el('p','','Check in-game availability.'));
+      card.append(summary,body);grid.append(card);
     }
   }
-  filter.onchange=draw;root.addEventListener('toggle',()=>{if(root.open)draw()});draw();
-  const regions=el('button','btn','Open Whisperwake Isles routes in Pathfinder');regions.type='button';regions.onclick=()=>openPathfinder('season');content.append(regions);
-  const mark=el('button','btn','Open Prismana Mark planner');mark.type='button';mark.onclick=()=>planner();content.append(mark);
-  for(const [label,url] of [['Official Season 2 patch notes ↗',season.sources.patchNotes],['Known issues and balance changes ↗',season.sources.knownIssues]]){if(!url)continue;const link=el('a','',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';content.append(link)}
+  filter.onchange=draw;root.addEventListener('toggle',event=>{if(event.target===root&&root.open)draw()});draw();
+  const actions=el('div','s2-season-actions');
+  const regions=el('button','btn','Whisperwake Isles routes');regions.type='button';regions.onclick=()=>openPathfinder('season');actions.append(regions);
+  const mark=el('button','btn','Prismana Mark planner');mark.type='button';mark.onclick=()=>planner();actions.append(mark);content.append(actions);
+  const notes=el('details','s2-season-notes'),notesBody=el('div','s2-season-notes-body');
+  notes.append(el('summary','','Collection status and sources'),notesBody);
+  const progress=el('p','s2-season-progress');progress.setAttribute('aria-live','polite');
+  notesBody.append(progress,el('p','muted','Announced forms without verified data are listed in this guide before they appear in the Collection.'));
+  for(const [label,url] of [['Official Season 2 patch notes ↗',season.sources.patchNotes],['Known issues and balance changes ↗',season.sources.knownIssues]]){if(!url)continue;const link=el('a','',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';notesBody.append(link)}
+  content.append(notes);
  }
  globalThis.openPrismanaMarkPlanner=planner;
- const match=e=>data.creatures.find(c=>c.name===e.name&&formFor(c.name)?.prismana);
- function updateProgress(){const root=document.getElementById('season2Preview');if(!root)return;const entries=season.entries.filter(e=>e.label.startsWith('Prismana'));let p=root.querySelector('.s2-season-progress');if(!p){p=el('div','s2-season-progress');p.setAttribute('aria-live','polite');root.querySelector('.season2-content')?.prepend(p)}const verified=entries.filter(e=>match(e)),caught=verified.filter(e=>match(e).caught);p.textContent=caught.length+' / '+verified.length+' catalogued seasonal Prismana caught · '+(entries.length-verified.length)+' announced entries awaiting verified cards';}
+ const match=e=>data.creatures.find(c=>c.name===(e.collectionId||e.name)&&formFor(c.name)?.prismana);
+ function updateProgress(){
+  const p=document.querySelector('#season2Preview .s2-season-progress');if(!p)return;
+  const forms=season.entries.filter(e=>e.label.startsWith('Prismana')).map(match),verified=forms.filter(Boolean),caught=verified.filter(c=>c.caught).length,pending=forms.length-verified.length;
+  const next=(verified.length?caught+' of '+verified.length+' catalogued seasonal Prismana caught.':'No seasonal Prismana have verified collection cards yet.')+(pending?' '+pending+' announced '+(pending===1?'form is':'forms are')+' awaiting verification.':'');
+  if(p.textContent!==next)p.textContent=next;
+ }
  function attachStudio(){const root=document.getElementById('dialog');if(!root)return;const setup=root.querySelector('#companionSetup');if(!setup||root.querySelector('.s2-studio-mark'))return;const key=setup.dataset.companionName;const c=data.creatures.find(x=>x.name===key);if(!c?.caught||!formFor(c.name)?.prismana||speciesRules(c).buildEligible===false)return;const b=el('button','btn s2-studio-mark','Plan Prismana Mark upgrades ›');b.type='button';b.onclick=()=>planner(c.name);setup.after(b);}
  mount();updateProgress();
- let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mount();attachStudio();const root=document.getElementById('season2Preview'),p=root?.querySelector('.s2-season-progress');const entries=season.entries.filter(e=>e.label.startsWith('Prismana')),verified=entries.filter(e=>match(e)),caught=verified.filter(e=>match(e).caught);const next=caught.length+' / '+verified.length+' catalogued seasonal Prismana caught · '+(entries.length-verified.length)+' announced entries awaiting verified cards';if(!p||p.textContent!==next)updateProgress()})}).observe(document.body,{childList:true,subtree:true});
+ let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mount();attachStudio();updateProgress()})}).observe(document.body,{childList:true,subtree:true});
 })();
