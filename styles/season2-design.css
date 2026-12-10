@@ -153,9 +153,7 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
  #collection .premium-card .destination-region-select select{border:0!important;background:transparent!important;padding:3px 8px!important;min-height:32px!important;font:inherit!important;font-size:11px!important;color:var(--muted)!important}
  #collection .premium-large .rc5432-side-equipment{margin-top:8px!important}
  @media(max-width:749px){
-  #collection .premium-cards .rc5420-header{min-height:112px!important;height:112px!important;align-content:start!important}
   #collection .premium-cards[data-species="Glameep"] :is(.premium-art,.portrait) img.creature-art{transform:scale(1.15)!important;transform-origin:50% 50%!important;object-position:center!important}
-  #collection .premium-compact[data-species="Glameep"] :is(.premium-art,.portrait) img.creature-art{transform:translateY(-8%) scale(.69)!important;transform-origin:50% 50%!important;object-position:center!important}
   #collection .premium-compact[data-species="Glacy"] :is(.premium-art,.portrait) img.creature-art{transform:translateY(-7%) scale(.68)!important;transform-origin:50% 50%!important;object-position:center!important}
   #collection .premium-compact .density-form-row{margin-top:0!important}
  }
@@ -180,7 +178,7 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
  #collection .premium-card .rc5420-attributes{align-items:center!important}
  #collection .premium-card .rc5432-side-equipment{min-width:0!important}
  @media(max-width:749px){
-  #collection .premium-cards .rc5420-header{height:auto!important;min-height:112px!important;max-height:none!important}
+  #collection .premium-cards .rc5420-header{box-sizing:border-box!important;flex:none!important;height:128px!important;min-height:128px!important;max-height:128px!important;align-content:start!important}
   #collection .premium-cards .rc5420-bottom{min-height:40px!important}
   #collection .premium-cards .rc5420-attributes{align-content:flex-start!important}
   #collection .premium-compact .density-mini-body{gap:3px!important}
@@ -247,3 +245,14 @@ body.collection-filter-open::after{content:"";position:fixed;inset:0;background:
 #season2Preview .s2-season-progress{padding:10px 12px;border-left:2px solid var(--green);background:color-mix(in srgb,var(--green) 6%,var(--panel));border-radius:6px;font-size:12px;line-height:1.45;color:var(--text)}
 #dialog .s2-studio-mark{display:block;width:100%;min-height:44px;text-align:left;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;color:var(--green);background:var(--panel2)}
 #dialog .s2-studio-mark:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+/* Keep Glameep's tall standard portrait inside the mini binder's actual portrait window. */
+@layer uniform-single-card {
+ @media(max-width:749px){
+  #collection article.creature.premium-card.premium-compact[data-species="Glameep"]>.premium-art[data-built-in-basic] .art-window>img.creature-art{
+   box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+   position:absolute!important;inset:0!important;object-fit:contain!important;object-position:center!important;
+   transform:none!important;translate:none!important;scale:1!important;padding:8% 8% 18%!important;
+  }
+ }
+}

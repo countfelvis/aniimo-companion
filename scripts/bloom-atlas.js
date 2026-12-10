@@ -6,7 +6,7 @@
  ['Brightbough Plateau',-1652.24,590.64,'The Argent Strait'],['Argent Strait',-1260.93,664.69,'The Argent Strait'],['Beachside Sandbars',-1225.96,1870.27,'Echoback Landing'],['Beast Fang Ridge',-1285.95,1224.32,'Beast Fang Ridge'],['Berylline Causeway',-788.41,1398.36,'Berylline Vale'],['Blitzwood',-806.9,641.98,'Blitzwood'],['Bloomville',-623.17,853.05,'Sea of Flowers'],['Crystal Cave',-1177.13,819.53,'Nimbus Fields'],['Driftwise Meadow',-588.63,1187.67,'Driftwise Meadow'],['Echoback Landing',-1553.89,1586.45,'Echoback Landing'],['Forest of Falling Stars',-1598.05,1044.42,'Forest of Falling Stars'],['Forgotten Mine',-1250.6,1217.77,'Beast Fang Ridge','Underground; access through the mine.'],['Freshsprout Hill',-1523.93,805.43,'Nimbus Fields'],['Hot Spring Reef',693.02,1473.79,'Zephyrus Landbridge'],['Mistwoods',-953.44,1174.71,'The Mistwoods'],['Mudstone Pass',-1087.56,1713.61,'Berylline Vale'],['Nimbus Fields',-1168.82,809.54,'Nimbus Fields'],['Rainbow Woods',-681.99,1607.14,'Russet Highlands'],['Rosetower Woods',56.49,807.13,'Rosetower Woods'],['Sandcastle Hill',141.75,1792.22,'Zephyrus Landbridge'],['Sea of Flowers',-154.47,729.24,'Sea of Flowers'],['Sub-Idyllian Ruins',-1114.4,744.78,'Nimbus Fields'],['Tideblossom Coast',-160.88,313.13,'Tideblossom Coast'],['Twister Peaks',-161.56,1791.08,'Russet Highlands'],['Whiterose Tower',392.46,898.72,'Rosetower Woods'],['Zephyrus Landbridge',408.07,1429.76,'Zephyrus Landbridge'],['Lumenfly Valley',-366,936,'Sea of Flowers','Entrance only. Progress the story, light the incense and Twine with Flutternym to reach the elevated Bloom.',true]
  ].map(([name,x,z,region,note,entrance])=>({name,x,z,region,note,entrance,source:entrance?entranceSource:plainsSource,world:'plains'}));
  const isles=[['Glimmer Coast',68.81,35.57,'Crescent Bay'],['White Sandbank',64.52,18.53,'Crescent Bay'],['Rosy Mirelands',34.69,43.55,'Rosy Mirelands'],['Cloudreach Falls',19.66,69.94,'Cloudreach Falls'],['Coral Terrace',71.68,60.18,'Whisperwake Isles'],['Wildwater Gorge',15.32,56.73,'Wildwater Gorge'],['Mirrorsea Village',69.90,19.20,'Crescent Bay'],['Woodbay Shoals',42,46.73,'Rosy Mirelands'],['Hanging Falls Cliffsteps',25.24,74.85,'Cloudreach Falls']].map(([name,x,z,region])=>({name,x,z,region,source:islesSource,world:'isles'}));
- const normalize=s=>String(s||'').toLowerCase().replace(/^the /,'').trim();
+ const normalize=s=>String(s||'').trim().toLowerCase().replace(/^the /,'');
  // Brightbough Plateau is not a separate Bloom in the current Argent Strait region.
  // One Bloom per region. Prefer the region-named reference; ambiguous historical
  // landmarks remain unshown rather than presenting multiple unverified Bloom pins.
@@ -14,11 +14,12 @@
   const groups=new Map(),entrances=[];
   for(const p of points){if(p.entrance){entrances.push(p);continue}const k=normalize(p.region);const group=groups.get(k)||[];group.push(p);groups.set(k,group)}
   return [...groups.values()].flatMap(group=>{
-   const canonical=group.find(p=>normalize(p.name)===normalize(p.region));
-   if(canonical)return [canonical];
+   const canonical=group.filter(p=>normalize(p.name)===normalize(p.region));
+   if(canonical.length===1)return canonical;
    if(group.length===1)return group;
    // No verified canonical coordinate: retain searchable regional reference without a pin.
-   return [{...group[0],name:group[0].region,approximateRegion:true,note:'Exact Bloom position unverified. Consult the interactive reference map.'}];
+   const {region,source,world}=group[0];
+   return [{name:region,region,source,world,approximateRegion:true,note:'Exact Bloom position unverified. Consult the interactive reference map.'}];
   }).concat(entrances);
  }
  const entries={plains:uniqueBlooms(plains),isles:uniqueBlooms(isles)};
@@ -74,8 +75,9 @@
    for(const el of d.querySelectorAll('[data-bloom-name]'))el.setAttribute('aria-pressed',String(el.dataset.bloomName===p.name));
   }
   function render(){const terms=normalize(input.value),all=entries[world],visible=all.filter(p=>normalize(p.name+' '+p.region).includes(terms));scene.replaceChildren();const img=document.createElement('img');img.src=alphaCleanMaps[world];scene.style.backgroundImage='url('+img.src+')';img.alt=world==='isles'?'Whisperwake Isles terrain':'Breezy Plains terrain';img.draggable=false;img.onerror=()=>{scene.style.backgroundImage='none';scene.classList.add('map-fallback');q('.bloom-atlas-caption').textContent='Terrain unavailable. Approximate location diagram; use the source for navigation.'};scene.classList.remove('map-fallback');scene.append(img);plot.dataset.world=world;list.replaceChildren();detail.replaceChildren();directory.hidden=visible.length<=1;for(const b of d.querySelectorAll('[data-bloom-world]'))b.setAttribute('aria-pressed',String(b.dataset.bloomWorld===world));
-   for(const p of visible){const [x,y]=position(p);
-    const pin=document.createElement('button');pin.type='button';pin.className='bloom-atlas-pin';pin.dataset.bloomName=p.name;pin.style.left=x+'%';pin.style.top=y+'%';pin.textContent=p.entrance?'◇':'✦';pin.title=p.name;pin.setAttribute('aria-label',p.name+(p.entrance?' entrance':''));pin.onclick=()=>select(p);if(!p.approximateRegion)scene.append(pin);
+   for(const p of visible){
+    if(!p.approximateRegion){const [x,y]=position(p);
+    const pin=document.createElement('button');pin.type='button';pin.className='bloom-atlas-pin';pin.dataset.bloomName=p.name;pin.dataset.bloomRegion=normalize(p.region);if(p.entrance)pin.dataset.bloomEntrance='true';pin.style.left=x+'%';pin.style.top=y+'%';pin.textContent=p.entrance?'◇':'✦';pin.title=p.name;pin.setAttribute('aria-label',p.name+(p.entrance?' entrance':''));pin.onclick=()=>select(p);scene.append(pin);}
     const row=document.createElement('button');row.type='button';row.className='btn bloom-atlas-row';row.dataset.bloomName=p.name;const name=document.createElement('strong');name.textContent=p.name+(p.entrance?' · entrance':'');const sub=document.createElement('small');sub.textContent=p.region;row.append(name);if(normalize(p.name)!==normalize(p.region))row.append(sub);row.onclick=()=>select(p);list.append(row);
    }
    if(!visible.length){detail.textContent='No Blooms match. Clear search or choose another world.';return}

@@ -67,6 +67,9 @@ with sync_playwright() as p:
    for n in ['Glameep','Glacy','Stellarys','Cornet','Pouchwisp']:
     img=page.locator(f'#creatures [data-species="{n}"] img.creature-art').first
     assert img.evaluate("(e)=>getComputedStyle(e).objectFit==='contain'"),n
+  if mode=='compact':
+   glameep=page.locator('#creatures [data-species="Glameep"] .premium-art[data-built-in-basic] img.creature-art').first
+   assert glameep.evaluate('''e=>{const s=getComputedStyle(e), art=e.getBoundingClientRect(), frame=e.closest('.premium-art').getBoundingClientRect();return parseFloat(s.paddingBottom)>parseFloat(s.paddingTop)+5 && art.top>=frame.top-1 && art.bottom<=frame.bottom+1}'''), 'Tall portrait needs floor clearance within the frame'
   page.screenshot(path=str(out/f'{engine.name}-{mode}.png'),timeout=120000,animations='disabled',scale='css')
  page.evaluate("toggleMultiFilters('collection',true)")
  filters=page.locator('#collectionFilterPanel')
@@ -87,6 +90,7 @@ with sync_playwright() as p:
  assert page.locator('#bloomAtlasDialog .bloom-atlas-pin').count()==1, 'Argent Strait must have one Bloom'
  assert page.locator('#bloomAtlasDialog .bloom-atlas-row').count()==1
  page.locator('#bloomAtlasDialog header button').click()
+ page.wait_for_function("!document.getElementById('bloomAtlasDialog')")
  page.evaluate("closeDialog();openBloomAtlas('plains','Beast Fang Ridge')")
  d=page.locator('#bloomAtlasDialog')
  assert d.locator('.bloom-atlas-row').count()==1
@@ -110,6 +114,18 @@ with sync_playwright() as p:
  d.locator('[data-bloom-world=isles]').click()
  page.wait_for_function("document.querySelector('.bloom-map-scene img')?.naturalWidth>0")
  assert d.locator('.bloom-atlas-pin').count()<=5
+ # A regional reference may exist without a verified position. It must never surface as a pin.
+ for world in ('plains','isles'):
+  d.locator(f'[data-bloom-world={world}]').click()
+  assert d.locator('.bloom-atlas-pin:not([data-bloom-entrance])').evaluate_all('''pins=>{
+   const regions=pins.map(p=>p.dataset.bloomRegion);
+   return regions.every(Boolean) && new Set(regions).size===regions.length;
+  }'''), (world,'duplicate rendered Bloom marker')
+  assert d.locator('.bloom-atlas-pin').evaluate_all('''(pins,world)=>{
+   const names=new Set(pins.map(p=>p.dataset.bloomName));
+   return window.bloomAtlasEntries[world].filter(e=>e.approximateRegion)
+      .every(e=>!names.has(e.name) && !('x' in e) && !('z' in e));
+  }''',world), (world,'unverified Bloom published as a marker')
  assert page.evaluate("()=>Object.values(window.bloomAtlasEntries).every(entries=>{const keys=entries.filter(p=>!p.entrance).map(p=>p.region.toLowerCase().replace(/^the /,''));return new Set(keys).size===keys.length})")
  assert d.locator('.bloom-map-scene img').get_attribute('src').endswith('.webp')
  page.evaluate("()=>document.querySelector('.bloom-map-scene img').decode()")

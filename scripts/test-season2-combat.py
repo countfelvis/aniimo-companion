@@ -1,0 +1,71 @@
+"""Browser regression for the isolated Season 2 Battle / Workshop additions."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import os
+from playwright.sync_api import sync_playwright
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+root = Path(__file__).resolve().parent.parent
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(root)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+with sync_playwright() as p:
+    engine = p.webkit if os.environ.get("ANIIMO_TEST_ENGINE") == "webkit" else p.chromium
+    binary = os.environ.get("ANIIMO_CHROMIUM_BINARY") if engine.name == "chromium" else None
+    browser = engine.launch(**({"executable_path": binary} if binary else {}))
+    for width in (int(n) for n in os.environ.get("ANIIMO_TEST_WIDTHS", "390,1440").split(",")):
+        page = browser.new_page(viewport={"width": width, "height": 900}, has_touch=width < 750, service_workers="block")
+        page.set_default_timeout(120_000)
+        page.route("**/*", lambda r: r.continue_() if r.request.url.startswith((url, "data:", "blob:")) else r.abort())
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(url, wait_until="commit")
+        page.wait_for_function("document.querySelector('#creatures .creature')")
+        page.evaluate("window.exploreWithoutSetup?.(); closeDialog()")
+        page.locator("#tabs").get_by_role("button", name="Workshop", exact=True).click()
+        workshop = page.locator("#items .s2-egg-heist")
+        workshop.locator("summary").click()
+        before = page.evaluate("JSON.stringify(data)")
+        season = workshop.get_by_label("Egg Heist gear season")
+        core = workshop.get_by_label("Equipment core")
+        chip = workshop.get_by_label("Chip category")
+        gear = workshop.get_by_role("textbox", name="Gear", exact=True)
+        core.select_option("BREAK")
+        chip.select_option("Survival")
+        gear.fill("S2 sample")
+        workshop.get_by_role("button", name="Save notes").click()
+        season.select_option("1")
+        assert not core.is_visible()
+        gear.fill("S1 sample")
+        chip.select_option("Skill")
+        workshop.get_by_role("button", name="Save notes").click()
+        season.select_option("2")
+        assert gear.input_value() == "S2 sample" and core.input_value() == "BREAK" and chip.input_value() == "Survival"
+        assert page.evaluate("JSON.stringify(data)") == before
+        page.locator("#tabs").get_by_role("button", name="Battle", exact=True).click()
+        page.locator("#battle .codex-battle-tabs").get_by_role("button", name="Find counters", exact=True).click()
+        holo = page.locator("#battle .s2-holo-battle")
+        holo.locator("summary").click()
+        for label, expected in (("Fire", ["Fire"]), ("Electric", ["Electric", "Lightning"]), ("Ice", ["Ice"])):
+            holo.get_by_role("button", name=f"Check {label} matchups").click()
+            assert page.locator("#battle select[data-enemy]").input_value() in expected
+        assert "Jeburst" in holo.inner_text()
+        page.reload(wait_until="commit")
+        page.wait_for_function("document.querySelector('#creatures .creature')")
+        page.evaluate("closeDialog()")
+        if not page.locator("#items").is_visible():
+            page.locator("#tabs").get_by_role("button", name="Workshop", exact=True).click()
+        workshop.locator("summary").click()
+        assert gear.input_value() == "S2 sample"
+        season.select_option("1")
+        assert gear.input_value() == "S1 sample" and chip.input_value() == "Skill" and not core.is_visible()
+        assert not errors, errors
+        page.close()
+        print(f"{engine.name} {width}px: Workshop notes, held-item isolation and Holo-Battle presets passed")
+    browser.close()
+server.shutdown()

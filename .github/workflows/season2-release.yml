@@ -1,0 +1,33 @@
+name: Season 2 release checks
+on:
+  push:
+    branches: [main, season2-release-candidate]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0 pillow
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser regression tests
+        env:
+          ANIIMO_TEST_ENGINE: ${{ matrix.browser }}
+        run: |
+          python scripts/test-season2-release.py
+          python scripts/test-season2-combat.py
+          python scripts/test-codex-129.py
+      - name: Check deployable app size
+        run: python -c "from pathlib import Path; p=Path('.'); n=sum(f.stat().st_size for f in [p/'index.html',p/'sw.js',*(x for d in ('assets','data','scripts','styles') for x in (p/d).rglob('*') if x.is_file())]); print(n); assert n<25000000"
