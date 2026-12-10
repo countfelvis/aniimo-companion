@@ -1289,7 +1289,7 @@ function scheduleArtworkFraming(img){
  if(!img||!img.isConnected)return;
  if(img.dataset.creature==='Iris')return;
  const src=img.getAttribute('src');
- if(src?.startsWith('assets/portraits-hd/')||src?.startsWith('portrait-packs/'))return;
+ if(src?.startsWith('assets/portraits-hd/')||src?.startsWith('portrait-packs/')||src?.startsWith('https://aniidex.com/_ipx/q_75&fit_inside&s_544x544/images/aniimo/full-body-shadow/'))return;
  if(!src||framedArtworkURLs.has(src)||src.startsWith('blob:'))return;
  if(!('IntersectionObserver' in window)){frameScreenshot(img);return;}
  if(!artworkVisibilityObserver){artworkVisibilityObserver=new IntersectionObserver(entries=>{
@@ -2681,7 +2681,7 @@ function showcaseDevelopment(c,nextStep,nextAction){
   const action=premiumActionButton(c,'guided',`<span>${label} <small>· Pending</small></span><span aria-hidden="true">›</span>`,'showcase-setup-action',task.tab,task.label);
   return `<li>${action}</li>`;
  }).join('');
- return `<div class="showcase-development"><div class="showcase-summary">${rc3417Progress(c)}</div><div class="showcase-build-action">${nextAction}${rows?`<ul class="showcase-setup-list" aria-label="Remaining setup">${rows}</ul>`:''}</div></div>`;
+ return `<div class="showcase-development"><div class="showcase-summary">${rc3417Progress(c)}</div><div class="showcase-build-action">${nextAction}${rows?`<details class="showcase-checklist"><summary>Checklist</summary><ul class="showcase-setup-list" aria-label="Remaining setup">${rows}</ul></details>`:''}</div></div>`;
 }
 function premiumCard(c,mode,otherSection=false){
  if(mode==='large'&&profileFullyDone(c)&&speciesRules(c).buildEligible!==false)return battleProfile631(c,otherSection);
@@ -2765,7 +2765,7 @@ document.addEventListener('keydown',event=>{
  for(const detail of document.querySelectorAll('.premium-menu[open],.premium-hint[open]')){detail.open=false;detail.querySelector('summary')?.focus();}
 });
 
-function refreshCollectionSetupBanner(){const onboarding=document.getElementById("catchOnboarding");if(onboarding){const resume=rc485Read();onboarding.hidden=!resume&&(onboardingDone||data.creatures.some(c=>c.caught)||Object.values(data.items||{}).some(q=>Number(q)>0)||!window.collectionSetupReminderDue?.());onboarding.querySelector('.onboarding-copy strong').textContent=resume?'Continue your setup':'Ready to set up your collection?';onboarding.querySelector('.onboarding-copy span').textContent=resume?`Saved step: ${{collection:'Collection',equipment:'Equipment',bindings:'Bindings'}[resume.stage]}`:"Add your Aniimo and held items whenever you're ready.";onboarding.querySelector('.onboarding-actions .primary').textContent=resume?'Resume setup':'Set up collection';}}
+function refreshCollectionSetupBanner(){const onboarding=document.getElementById("catchOnboarding");if(onboarding){const resume=rc485Read();onboarding.hidden=!resume&&(onboardingDone||data.creatures.some(c=>c.caught)||Object.values(data.items||{}).some(q=>Number(q)>0)||!window.collectionSetupReminderDue?.());onboarding.classList.toggle("is-resume",!!resume);onboarding.querySelector('.onboarding-copy strong').textContent=resume?'Finish setting up':'Ready to set up your collection?';onboarding.querySelector('.onboarding-copy span').textContent=resume?`${{collection:'Collection',equipment:'Equipment',bindings:'Bindings'}[resume.stage]} · Progress saved`:"Add your Aniimo and held items whenever you're ready.";onboarding.querySelector('.onboarding-actions .primary').textContent=resume?'Resume setup':'Set up collection';}}
 function render(){const backupLabel=document.getElementById('backupStatus');if(backupLabel)backupLabel.innerHTML=backupStatusHTML();updateCollectionHeading();applyResearchDefaults();collectionPreferences();const collectionGrid=document.getElementById("creatures");if(collectionGrid)collectionGrid.dataset.layout=data.collectionView.layout;const layoutPicker=document.getElementById("layoutChoice");if(layoutPicker)layoutPicker.value=data.collectionView.layout;document.querySelectorAll('.layout-segments button').forEach(b=>{const on=b.dataset.view===data.collectionView.layout;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});refreshCollectionSetupBanner();const prismana=data.creatures.filter(c=>!isStarter(c)&&!isOptionalNova(c));const caught=prismana.filter(c=>c.caught).length,done=prismana.filter(c=>c.caught&&(speciesRules(c).buildEligible===false||profileChecklist(c).every(t=>t.done))).length,needs=caught-done;$("stats").innerHTML=`<button class="stat stat-action" type="button" onclick="clearMultiFilters('collection')" aria-label="Show all Prismana"><b>${caught}</b><span>Caught</span></button><button class="stat stat-action" type="button" onclick="multiFilters.collection=['complete'];render()" aria-label="Show configured Prismana"><b style="color:var(--green)">${done}</b><span>Configured</span></button><button class="stat stat-action" type="button" onclick="multiFilters.collection=['progress'];render()" aria-label="Show Prismana needing details"><b style="color:var(--yellow)">${needs}</b><span>Needs details</span></button>`;const completionPercent=caught?Math.round(100*done/caught):0;$("progress").style.width=completionPercent+"%";$("collectionProgressLabel").textContent=`${done} / ${caught} caught configured`;$("collectionProgressPercent").textContent=completionPercent+"%";$("progress").parentElement.setAttribute("aria-valuenow",String(completionPercent));
 const allCaught=prismana.filter(collectionAcquired).length;
 const eligibleCaught=prismana.filter(c=>c.caught&&speciesRules(c).buildEligible!==false);
@@ -3422,7 +3422,7 @@ function close(){
  const origin=collectionEditOrigin;
  collectionEditOrigin=null;
  restoreCollectionEdit(origin);
- companionReviewEdit=null;$("modal").classList.add("hide");const banner=$("catchOnboarding"),draft=rc485Read();if(banner&&draft){banner.hidden=false;banner.querySelector('.onboarding-copy strong').textContent='Continue your setup';banner.querySelector('.onboarding-copy span').textContent='Saved step: '+draft.stage;banner.querySelector('.onboarding-actions .primary').textContent='Resume setup';} }window.closeDialog=close;
+ companionReviewEdit=null;$("modal").classList.add("hide");refreshCollectionSetupBanner(); }window.closeDialog=close;
 window.editBinding=name=>{const c=data.creatures.find(x=>x.name===name),options=['',...Object.keys(data.items)].map(i=>`<option value="${esc(i)}" ${c.bound===i?"selected":""}>${esc(i||"None / unbound")}</option>`).join("");$("dialog").innerHTML=`<div class="row"><h2>${esc(displayName({name}))}</h2><button class="btn" onclick="closeDialog()">✕</button></div><p class="hint">Assign an item already bound to this Prismana. Available inventory is checked automatically.</p><label>Bound item</label><select id="bindingChoice">${options}</select><p class="hint">Ideal item: ${esc(c.ideal||"Not yet verified")}</p><div class="toolbar"><button class="btn primary" id="bindingSave">Save binding</button><button class="btn" onclick="closeDialog()">Cancel</button></div>`;$("modal").classList.remove("hide");$("bindingSave").onclick=()=>{const item=$("bindingChoice").value||null;if(item&&!c.caught){alert("Mark this Prismana caught first.");return}if(item&&item!==c.bound&&available(item)<1){alert("No available copies. Increase total owned in Items first.");return}c.bound=item;render();close()}}
 
 const attrs=["Attack","Regen","Break","P. DEF","M. DEF","HP"];
@@ -12106,12 +12106,14 @@ html:not([data-aniimo-theme="light"]):not([data-aniimo-theme="rainbow"])
    transform:none!important;scale:1!important;translate:none!important;clip-path:none!important;
    padding:6% 4% 5%!important;
   }
-  #collection article.creature.premium-card:is(.premium-compact,.premium-cards):is([data-species="Glameep"],[data-species="Glacy"],[data-species="Stellarys"]) .premium-art .art-window>img.creature-art{
+  #collection article.creature.premium-card:is(.premium-compact,.premium-cards):is([data-species="Glameep"],[data-species="Stellarys"]) .premium-art .art-window>img.creature-art{
    padding:8% 5% 7%!important;
   }
   #collection article.creature.premium-card:is(.premium-compact,.premium-cards):is([data-species="Cornet"],[data-species="Pouchwisp"]) .premium-art .art-window>img.creature-art{
    padding:3% 2% 3%!important;
   }
+  #collection article.creature.premium-card.premium-cards[data-species="Cornet"] .premium-art .art-window>img.creature-art{padding:7% 4% 1%!important;translate:0 5%!important;scale:1!important}
+  #collection article.creature.premium-card.premium-cards[data-species="Glacy"] .premium-art .art-window>img.creature-art{padding:1% 3% 1%!important;scale:1.1!important}
  }
 }
 </style>
@@ -13074,11 +13076,19 @@ html body #modal.modal #dialog.dialog:has(> [data-quick-start]) .rc484-row input
  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large .rc5430-incomplete>.premium-info{height:100%!important;align-self:stretch!important;justify-content:space-between!important}
  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large .rc5430-main :is(.rc5430-side,.premium-info){min-width:0!important}
  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large:not(.rc3420-developing):not(:has(.showcase-move-panel:not([hidden]))){height:calc(104px + max(176px,54cqw) + 43px)!important;min-height:0!important;max-height:none!important}
- /* The caught checklist, Skills, and Held Item need their natural height. */
- #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing{height:auto!important;min-height:calc(104px + max(176px,54cqw) + 43px)!important;max-height:none!important}
- #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .rc5430-main{height:auto!important;min-height:max(176px,54cqw)!important;max-height:none!important;grid-template-rows:auto!important}
- #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .rc5430-incomplete>.premium-info{height:auto!important;justify-content:flex-start!important;align-self:stretch!important;gap:8px!important}
+ /* Keep the two secondary actions side by side until the checklist opens. */
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .rc5430-incomplete>.premium-info{display:grid!important;grid-template-columns:1fr 1fr;align-items:center}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .showcase-development,
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .showcase-build-action{display:contents!important}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .premium-info :is(.showcase-summary,.premium-next-step,.rc5432-side-equipment,.showcase-checklist[open]){grid-column:1/-1}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .showcase-move-toggle{width:100%!important;min-height:36px!important;margin:0!important}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] .rc3420-developing .rc5432-side-equipment{margin-top:2px!important}
+ /* In-progress cards grow only when a player expands details. */
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing{height:auto!important;min-height:0!important;max-height:none!important}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .rc5430-main{height:auto!important;min-height:0!important;max-height:none!important;grid-template-rows:auto!important}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .rc5430-incomplete>.premium-info{height:auto!important;justify-content:flex-start!important;align-self:start!important;gap:5px!important}
  #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .premium-info>:is(.showcase-development,.showcase-move-toggle,.rc5432-side-equipment){flex-shrink:0!important}
+ #collection :is(#creatures,#otherFullCardGrid)[data-layout="large"] article.premium-large.rc3420-developing .rc5430-main .rc5431-portrait{height:clamp(145px,47cqw,195px)!important;min-height:0!important;align-self:start!important}
  }
 }
 </style>

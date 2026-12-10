@@ -33,3 +33,16 @@ html body #modal.modal #dialog.dialog#dialog:has(.first-setup-head) [data-quick-
 .scan-example-frame{margin:8px 0 0}
 .scan-example-frame img{display:block;width:min(100%,320px);height:auto;margin:auto;border:1px solid var(--line);border-radius:7px}
 .scan-example-frame figcaption{margin:6px 0 0;color:var(--muted);line-height:1.4}
+.showcase-checklist{margin:0;color:var(--muted)}
+.showcase-checklist>summary{cursor:pointer;font-size:12px;padding:5px 2px;min-height:28px}
+#collection #catchOnboarding.is-resume:not([hidden]){display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:9px!important;padding:8px 10px!important;margin:6px 0 10px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important}
+#collection #catchOnboarding.is-resume .onboarding-copy{flex:1 1 auto!important;width:auto!important;min-width:0;display:grid!important;gap:2px;margin:0!important}
+#collection #catchOnboarding.is-resume .onboarding-copy strong{font-size:13px;line-height:1.25}
+#collection #catchOnboarding.is-resume .onboarding-copy span{display:block!important;font-size:10px;color:var(--muted)}
+#collection #catchOnboarding.is-resume .onboarding-actions{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;width:auto!important;gap:4px!important;margin:0!important}
+#collection #catchOnboarding.is-resume .onboarding-actions .primary{flex:none!important;min-height:38px!important;padding:5px 8px!important;white-space:nowrap}
+#collection #catchOnboarding.is-resume .onboarding-skip{min-height:38px!important;padding:5px 6px!important;color:var(--muted)!important}
+.showcase-checklist>summary{display:flex;align-items:center;min-height:36px;gap:5px;list-style:none;font-size:11px}
+.showcase-checklist>summary::-webkit-details-marker{display:none}
+.showcase-checklist>summary::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}
+.showcase-checklist[open]>summary::before{transform:rotate(45deg)}
