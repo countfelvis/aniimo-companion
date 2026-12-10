@@ -164,7 +164,8 @@ try:
             }""")
         if not CANDIDATE:
             added = ("Scrubbit","Squashel","Eklue","Wavwal","Streap","Jartillary","Stashix","Stromp")
-            forms = ("Frostwingel", "Malevsera", *added)
+            basic = ("Frostwingel","Malevsera","Wavwal","Jartillary","Streap","Stromp","Stashix","Jargoyle","Tempelody")
+            forms = ("Frostwingel", "Malevsera", *added, *(name+"-basic" for name in basic))
             page.evaluate("""(forms)=>{
                 closeDialog();
                 const before=JSON.parse(JSON.stringify(data));
@@ -285,6 +286,29 @@ try:
             scrubbit_skills=page.get_by_role("dialog",name="Scrubbit · Prismana skill guide")
             expect(scrubbit_skills.get_by_text("Lumin Leaf Strike",exact=True)).to_be_visible()
             scrubbit_skills.get_by_role("button",name="Close").click()
+            assert page.evaluate("""names=>names.every(name=>{
+                const id=name+'-basic', c=data.creatures.find(x=>x.name===id), f=formFor(id);
+                return f?.stage==='Nova'&&f.label==='Basic'&&!f.prismana&&!shownInCollection(c)
+                    &&getFormGuideSkills6325(id).filter(x=>x.category==='Combat skill').length===3
+                    &&!!acquisitionFor(id)[0];
+            })""",list(basic))
+            other=page.locator("#hiddenStarters")
+            other.locator("summary").first.click()
+            search=other.get_by_role("searchbox",name="Filter Other Aniimo cards by name or form")
+            search.fill("Jargoyle")
+            jargoyle=other.locator('article[data-species="Jargoyle-basic"]')
+            expect(jargoyle).to_be_visible()
+            expect(jargoyle.locator("img.creature-art")).to_have_attribute("src","assets/portraits-hd/jargoyle-season2-basic.webp")
+            menu=jargoyle.locator("details.premium-menu")
+            menu.locator("summary").click()
+            menu.get_by_role("button",name="Skills",exact=True).click()
+            jargoyle_skills=page.get_by_role("dialog",name="Jargoyle · Basic skill guide")
+            expect(jargoyle_skills.get_by_text("Grapple and Go",exact=True)).to_be_visible()
+            jargoyle_skills.get_by_role("button",name="Close").click()
+            assert page.evaluate("""()=>getFormGuideSkills6325('Wavwal-basic').every(s=>s.name!=='Silence Falls')
+               &&getFormGuideSkills6325('Wavwal').some(s=>s.name==='Silence Falls')""")
+            search.fill("")
+            other.locator("summary").first.click()
             check_season2_gallery(browser,dev,mobile,engine)
             guide = page.locator("#season2Preview")
             page.clock.set_fixed_time(datetime.fromisoformat("2026-12-10T10:00:00+00:00"))
