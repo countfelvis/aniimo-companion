@@ -64,7 +64,19 @@ try:
         page.goto(dev, wait_until="commit", timeout=90000)
         page.wait_for_function("typeof openPrismanaMarkPlanner==='function' && !!document.querySelector('#creatures .creature')", timeout=90000)
         print(f"{engine}: dev rendered", flush=True)
-        page.evaluate("window.exploreWithoutSetup?.();closeDialog()")
+        if not CANDIDATE:
+            assert page.evaluate("""()=>{
+                const original=window.render;
+                let calls=0;
+                window.render=(...args)=>{calls++;return original(...args)};
+                try {
+                    window.exploreWithoutSetup();
+                    return calls===0 && document.getElementById("modal").classList.contains("hide")
+                      && !document.getElementById("catchOnboarding").hidden;
+                } finally { window.render=original }
+            }"""), "Skipping setup rerendered the collection or did not show the reminder"
+        else:
+            page.evaluate("closeDialog()")
         if beta:
             if CANDIDATE:
                 assert page.evaluate("SAVE_KEY==='aniimo-companion-v1' && returningBetaUser && !startupBlocked37")
