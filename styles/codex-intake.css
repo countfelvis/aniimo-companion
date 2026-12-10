@@ -30,7 +30,6 @@ html body #modal.modal #dialog.dialog:has(>[data-quick-start="1"]) #bulklist :is
 html body #modal.modal #dialog.dialog#dialog:has(.first-setup-head) [data-quick-upload].btn.primary small{color:inherit!important;-webkit-text-fill-color:currentColor!important}
 .scan-example{margin:6px 0 10px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px}
 .scan-example summary{cursor:pointer;font-weight:700}
-.scan-example p{margin:5px 0 0;color:var(--muted)}
-.scan-example-frame{margin-top:6px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 7px;border:1px solid #64778d;border-radius:5px;background:#223247;color:#e3edf8}
-.scan-example-frame b{grid-column:1/-1}
-.scan-example-frame span{line-height:1;color:#a0e6d7;letter-spacing:4px}
+.scan-example-frame{margin:8px 0 0}
+.scan-example-frame img{display:block;width:min(100%,320px);height:auto;margin:auto;border:1px solid var(--line);border-radius:7px}
+.scan-example-frame figcaption{margin:6px 0 0;color:var(--muted);line-height:1.4}

@@ -56,11 +56,20 @@ try:
       openFirstCollectionSetup();
     }""")
     upload=page.get_by_role('button',name='Start with screenshots',exact=False)
-    expect(page.locator('#dialog .scan-example')).to_contain_text('Capability Awakening')
+    guide=page.locator('#dialog .scan-example')
+    expect(guide).to_contain_text('Capability Awakening')
+    example=guide.locator('img[alt^=Fulmintis]')
+    expect(example).to_be_visible(timeout=25000)
+    page.wait_for_function("document.querySelector('.scan-example img')?.naturalWidth===800")
+    assert example.bounding_box()['width'] <= 320
+    expect(upload).to_be_in_viewport()
     with page.expect_file_chooser() as empty:
       upload.click()
     empty.value.set_files([])
     quick=page.get_by_role('dialog',name='Import screenshots')
+    expect(quick.locator('.scan-example img')).not_to_be_visible()
+    quick.get_by_text('Which screenshot should I use?',exact=True).click()
+    expect(quick.locator('.scan-example img[alt^=Fulmintis]')).to_be_visible(timeout=25000)
     quick.get_by_role('button',name='Close',exact=True).click()
     expect(upload).to_be_visible()
     page.get_by_role('button',name='Set up manually',exact=False).click()

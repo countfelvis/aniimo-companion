@@ -47,7 +47,7 @@
   return {appearance:appearanceMatch(row.profileText||row.identity,c),personality:personalityMatch(row.profileText||row.identity,c)};
  }
  const profileOnly=r=>r.kind==='profile';
- window.aniimoScreenshotGuide=(expanded=false)=>`<details class="scan-example"${expanded?' open':''}><summary>Which screenshot should I use?</summary><div class="scan-example-frame" aria-hidden="true"><b>Capability Awakening</b><span>◯ ◯ ◯<br>◯ ◯ ◯</span><small>Name · Level · CP</small></div><p>Use the full landscape Capability Awakening screen. Keep the Aniimo name and all six dials visible.</p></details>`;
+ window.aniimoScreenshotGuide=(expanded=false)=>`<details class="scan-example"${expanded?' open':''}><summary>Which screenshot should I use?</summary><figure class="scan-example-frame"><img src="assets/guides/capability-awakening.webp" width="800" height="450" loading="lazy" decoding="async" alt="Fulmintis on the in-game Capability Awakening tab, with six stat dials and the level and CP panel visible."><figcaption>Use the full <b>Capability Awakening</b> screen. Keep the Aniimo’s name, level, CP and all six stat dials in view.</figcaption></figure></details>`;
  function fields(r){return r.caughtOnly?[]:[...(!profileOnly(r)?['capabilities']:[]),...(r.appearance?['appearance']:[]),...(r.personality?['personality']:[])]}
  function conflict(rows){
   const seen=new Set();
