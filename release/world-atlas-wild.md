@@ -1,0 +1,13 @@
+# Wild encounters in the World Atlas
+
+The World Atlas keeps the existing [TH.GL terrain embed](https://www.th.gl/developers) and its attribution. The Companion lists exact-form habitat records in its own in-app browser. It uses the provider's documented `types`, `center`, and `zoom` parameters only when the provider has points for the exact form in the selected area. An unpinned encounter is labeled as a search area; travel markers are not reported as wild spawns. Published coordinates in a source's game coordinate system can be copied separately and are not transformed into invented map clicks.
+
+Initial verified mapped areas (not a claim that an Aniimo is currently spawned):
+- [Coraldune Tempelody](https://aniimo.th.gl/db/aniimo/aniimo_tempelody): Sunset Shoals, four map points. The Area Rewind trigger still applies.
+- [Springwater Sugarslime](https://aniimo.th.gl/db/aniimo/aniimo_sugarslime): Frostbound Reaches, three map points. Exact conditions are not documented in the catalog.
+- [Basic and Tempest Wavwal](https://aniimo.th.gl/db/aniimo/aniimo_wavwal): Icewind Coast.
+- [Basic, Nighttime and Coraldune Stashix](https://aniimo.th.gl/db/aniimo/aniimo_stashix): selected exact-form provider records in Sunset Shoals and Tidehaze Isle.
+- [Basic Gachapus](https://aniimo.th.gl/db/aniimo/aniimo_gachapus): Crescent Bay.
+- [Waterfall Dewple](https://aniimo.th.gl/db/aniimo/aniimo_dewple): Cloudreach Falls. Follow the rock/geyser trigger.
+
+Sources and alternative evolution routes remain available on the Acquisition sheet. They are collapsed instead of competing with the route and its primary action.

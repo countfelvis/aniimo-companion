@@ -1603,23 +1603,33 @@ function acquisitionWindowMarkup(r){
  const dateLabel=iso=>{const [year,month,day]=iso.split("-").map(Number);return new Date(Date.UTC(year,month-1,day)).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})};
  return `<div class="acq-window-list"><strong>Availability dates</strong>${r.windows.map(([start,end],index)=>`<div class="acq-window"><span>${index===0?"Original release":"Return"}</span><span>${acquisitionSafe(dateLabel(start))} – ${acquisitionSafe(dateLabel(end))}</span></div>`).join("")}<small>Published schedule; server dates may vary.</small></div>`;
 }
-function acquisitionSourceMarkup(r){
- const status=acquisitionLiveStatus(r);
+function acquisitionSourceMarkup(r,index,c,compact){
+ const status=acquisitionLiveStatus(r),route=window.aniimoAtlasRoute?.(c,r);
  const link=/^https:\/\/[^\s"'<>]+$/.test(r.source)?`<a href="${acquisitionSafe(r.source)}" target="_blank" rel="noopener noreferrer">View reference ↗</a>`:"";
- const kind=acquisitionBadgeKind(r);
- const detail=r.detail||"Exact requirements are not documented here.";
- const steps=r.kind==='permanent-bloom'&&detail==='Nurture the regional Bloom and trigger Prismana Flow; track the revealed Prismana spawn on the map.'?['Nurture the regional Bloom','Trigger Prismana Flow','Track the revealed Prismana spawn on the map.']:[];
- const method=({story:"Main Story",journey:"Legendary Journey",training:"Elite Training",rv:"RV Level Reward",battle:"Pathfinder Battle"}[kind]||acquisitionKinds[r.kind]||"Acquisition source");
+ const kind=acquisitionBadgeKind(r),detail=r.detail||(r.kind==='habitat'?'Spawn conditions aren’t documented.':'Details aren’t documented.');
+ const steps=window.aniimoEncounterSteps?.(detail,r.kind)||[];
+ const method=({habitat:'Wild encounter',story:"Main Story",journey:"Legendary Journey",training:"Elite Training",rv:"RV Level Reward",battle:"Pathfinder Battle"}[kind]||acquisitionKinds[r.kind]||"Acquisition source");
  const provenance=r.personal?"Personal note":r.verification==='community'?"Community source":r.verification==='official'?"Official reference":"Unverified source";
- return `<section class="acquisition-entry guide611-entry" data-acq-kind="${kind}"><div class="guide611-method">${acquisitionBadgeIcon(kind)}<strong>${acquisitionSafe(method)}</strong>${status==='permanent'&&r.kind==='permanent-bloom'?'':`<span class="acq-status acq-${status}">${acquisitionSafe(acqStatusLabel[status]||'Unverified')}</span>`}</div>${r.location||r.event?`<div class="guide611-location"><small>${r.location?'Habitat':'Region or event'}</small>${r.event?`<span>${acquisitionSafe(r.event)}</span>`:''}${r.location?`<strong>${acquisitionSafe(r.location)}</strong>`:''}</div>`:''}<div class="guide611-instructions"><small>How to obtain</small>${steps.length?`<ol>${steps.map(x=>`<li>${acquisitionSafe(x)}</li>`).join('')}</ol>`:`<p>${acquisitionSafe(detail)}</p>`}</div>${acquisitionWindowMarkup(r)}<div class="acq-provenance"><small>${acquisitionSafe(provenance)}</small>${link}</div></section>`;
+ const attrs=`class="acquisition-entry guide611-entry guide611-compact" data-acq-kind="${kind}"`;
+ const tag=status==='permanent'?'':`<span class="acq-status acq-${status}">${acquisitionSafe(acqStatusLabel[status]||'Unverified')}</span>`;
+ const header=`<span class="guide611-compact-icon" aria-hidden="true">${acquisitionBadgeIcon(kind)}</span><span class="guide611-route-title"><strong>${acquisitionSafe(route?.region||r.location||method)}</strong>${route||r.location?`<small>${acquisitionSafe(method)}</small>`:''}</span>${tag}`;
+ const pathRef=link?`<details class="guide611-source-details"><summary>Source</summary><div class="acq-provenance"><small>${acquisitionSafe(provenance)}</small>${link}</div></details>`:'';
+ const body=`<div class="guide611-route-copy${route?.trigger?' codex-spawn-trigger':''}">${route?.trigger?'<strong>Spawn trigger</strong>':''}${steps.length?`<ol>${steps.map(x=>`<li>${acquisitionSafe(x)}</li>`).join('')}</ol>`:`<p>${acquisitionSafe(detail)}</p>`}</div>${acquisitionWindowMarkup(r)}`;
+ if(!route&&compact)return `<details ${attrs}><summary class="guide611-route-head">${header}</summary>${body}${pathRef}</details>`;
+ const precision=route?.kind==='wild'?(route.pin?'Mapped spawn points':'Search area'):'';
+ return `<section ${attrs}><div class="guide611-route-head">${header}</div>${r.event&&(!route||r.kind==='event-bloom')?`<small class="guide611-event">${acquisitionSafe(r.event)}</small>`:''}${body}${route?`<div class="guide611-route-actions"><button type="button" class="btn guide611-atlas" data-acq-map="${index}">Show in World Atlas</button>${precision?`<small>${precision}</small>`:''}</div>`:''}${pathRef}</section>`;
 }
 window.openAcquisition=name=>{
  const c=data.creatures.find(x=>x.name===name);if(!c)return;
  const rows=acquisitionFor(name),form=formFor(name),region=catalogFor(c)[1];
  const src=activePortraitFor(c);
  const wish=!c.caught&&!isStarter(c);
- $('dialog').innerHTML=`<div class="guide611"><div class="guide611-header">${src?`<img src="${esc(artworkFrameCache.get(src)||src)}" alt="" class="guide611-portrait" loading="lazy" decoding="async">`:''}<div class="guide611-identity"><span class="acq-modal-eyebrow">ACQUISITION · ${acquisitionSafe(numberFor(c))}</span><h2>${acquisitionSafe(form?.species||displayName(c))}</h2><div class="guide611-tags">${formBadge(c,true)}<span class="guide611-region" data-region="${esc(region||'')}">${acquisitionSafe(region||'')}</span></div></div><button class="btn acq-modal-close" onclick="closeDialog()" aria-label="Close acquisition details">✕</button></div><div class="acquisition-list">${rows.length?rows.map(acquisitionSourceMarkup).join(''):'<div class="acquisition-empty">Acquisition information is not yet available for this Aniimo.</div>'}</div>${window.aniimoWildSpawnMarkup(c,rows)}${window.aniimoBloomAtlasMarkup(c,rows)}${wish?'<button type="button" class="btn guide611-wish" aria-pressed="false"></button>':''}</div>`;
+ $('dialog').innerHTML=`<div class="guide611"><div class="guide611-header">${src?`<img src="${esc(artworkFrameCache.get(src)||src)}" alt="" class="guide611-portrait" loading="lazy" decoding="async">`:''}<div class="guide611-identity"><span class="acq-modal-eyebrow">ACQUISITION · ${acquisitionSafe(numberFor(c))}</span><h2>${acquisitionSafe(form?.species||displayName(c))}</h2><div class="guide611-tags">${formBadge(c,true)}<span class="guide611-region" data-region="${esc(region||'')}">${acquisitionSafe(region||'')}</span></div></div><button class="btn acq-modal-close" onclick="closeDialog()" aria-label="Close acquisition details">✕</button></div><div class="acquisition-list">${rows.length?rows.map((r,i)=>acquisitionSourceMarkup(r,i,c,rows.some(x=>!!window.aniimoAtlasRoute?.(c,x)))).join(''):'<div class="acquisition-empty">Acquisition information is not yet available for this Aniimo.</div>'}</div>${wish?'<button type="button" class="btn guide611-wish" aria-pressed="false"></button>':''}</div>`;
  styleCompanionSheet($('dialog'),c,{header:$('dialog').querySelector('.guide611-header'),portrait:false});
+ for(const button of $('dialog').querySelectorAll('[data-acq-map]'))button.onclick=()=>{
+  const route=window.aniimoAtlasRoute?.(c,rows[Number(button.dataset.acqMap)]);if(!route)return;
+  window.openBloomAtlas(route.world,route.region,{route,fromAcquisition:true,onReturn:()=>button.focus({preventScroll:true}),onNavigate:()=>closeDialog()});
+ };
  const button=$('dialog').querySelector('.guide611-wish');
  if(button){const refresh=()=>{const active=plannerWish.has(name);button.textContent=active?'★  Saved to acquisition wishlist':'☆  Add to acquisition wishlist';button.setAttribute('aria-pressed',String(active))};refresh();button.onclick=()=>{const next=new Set(plannerWish);if(next.has(name))next.delete(name);else next.add(name);try{localStorage.setItem(plannerKey,JSON.stringify([...next]));plannerWish=next;refresh()}catch{alert('Wishlist could not be saved on this device.')}};}
  $('modal').classList.remove('hide');

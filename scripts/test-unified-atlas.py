@@ -31,7 +31,7 @@ with sync_playwright() as p:
  layer.select_option('flow')
  expect(plains).to_have_attribute('src',re.compile('center=821.55%2C-369.74.*types=prismana_flow'))
  plains.evaluate('e=>window.oldFrame=e')
- expect(atlas.get_by_text('Wild encounter guide',exact=False)).to_have_attribute('href',re.compile(r'aniimoguide\.com/interactive-map\?region=sea\+of\+flowers'))
+ expect(atlas.get_by_role('button',name='Find wild Aniimo')).to_be_visible()
  assert plains.evaluate('e=>e===window.oldFrame')
  atlas.get_by_role('button',name='Whisperwake Isles').click()
  expect(isles).to_be_visible();expect(plains).not_to_be_visible()
