@@ -1628,7 +1628,7 @@ window.openAcquisition=name=>{
  styleCompanionSheet($('dialog'),c,{header:$('dialog').querySelector('.guide611-header'),portrait:false});
  for(const button of $('dialog').querySelectorAll('[data-acq-map]'))button.onclick=()=>{
   const route=window.aniimoAtlasRoute?.(c,rows[Number(button.dataset.acqMap)]);if(!route)return;
-  window.openBloomAtlas(route.world,route.region,{route,fromAcquisition:true,onReturn:()=>button.focus({preventScroll:true}),onNavigate:()=>closeDialog()});
+  window.openBloomAtlas(route.world,route.region,{route,focused:true,fromAcquisition:true,onReturn:()=>button.focus({preventScroll:true}),onNavigate:()=>closeDialog()});
  };
  const button=$('dialog').querySelector('.guide611-wish');
  if(button){const refresh=()=>{const active=plannerWish.has(name);button.textContent=active?'★  Saved to acquisition wishlist':'☆  Add to acquisition wishlist';button.setAttribute('aria-pressed',String(active))};refresh();button.onclick=()=>{const next=new Set(plannerWish);if(next.has(name))next.delete(name);else next.add(name);try{localStorage.setItem(plannerKey,JSON.stringify([...next]));plannerWish=next;refresh()}catch{alert('Wishlist could not be saved on this device.')}};}
