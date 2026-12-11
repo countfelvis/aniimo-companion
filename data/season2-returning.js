@@ -14,7 +14,7 @@
   ["Coral Thicket","Plants a damaging coral patch that stacks Earth debuffs for five seconds.",null],
   ["Current Jet","Hits in a line, spending Water debuff stacks for extra damage.",null],
   ["Darktide Dewdrop","Pulls enemies into a Dark field that damages and reduces their outgoing damage.","Dark"],
-  ["Detect Weakness","Aim its sonar at a weak point to apply a mark and lower critical resistance.",null],
+  ["Detect Weakness","Hold the weak point in view for 0.8s to mark it and cut critical resistance by 12% for 20s.",null],
   ["Enhanced Bubble","Orange splashes, blue restores Energy, and purple boosts damage. Gold and rainbow combine them.",null],
   ["Enthusiastic Feeding","Rapidly throws Sweet Blobs. Recast to end early.",null],
   ["Fruit Shot","A flaming fruit bursts into three fragments and applies Fruit Mark.",null],
@@ -46,29 +46,29 @@
   ["Super Mega Spin-Bee","Spins with two Puffby to deal repeated damage and drop Honeydew.",null],
   ["Super Water Overload","Damages a wide area ahead and applies multiple Water debuff stacks.",null],
   ["Tactical Kick","Dashes in, kicks and retreats, slowing its target.",null],
-  ["Target Weakness","Marks visible enemies and lowers their Wind resistance.",null],
-  ["Tide Resonance","Boosts the team’s Water damage and applies Water debuffs to nearby enemies.",null],
+  ["Target Weakness","Marks enemies in view and cuts their Wind resistance by 20%, both for 30s.",null],
+  ["Tide Resonance","Raises party Water damage by 8% and applies one Water Debuff per second to nearby enemies for 15s.",null],
   ["Warning Bubble","A Water shot that sharply reduces healing received for ten seconds.",null],
   ["Water Arc Strike","A Water sweep that steals 10 Energy from marked targets.","Water"],
   ["Whirlpool Dewdrop","Pulls targets into a whirlpool that repeatedly damages and stacks Water debuffs.",null],
   ["Windfruit Toss","A Wind fruit marks targets and reduces shielding they receive for 20 seconds.","Wind"]];
  const traits={"Coraliz":["Coral Cluster Reef","Regains Energy on entry for each Earth Aniimo in its party."],"Jabster":["Knuckle Burst","Attack hits build Strike Points faster when charged. Six points unlock a short window for enhanced skills without charging."],"Eklue":["Judgment Storm","Landing a debuff grants the party a Wind damage boost for 20 seconds."],"Squashel":["Raging Fire","After a skill, the next basic attack skips to the stronger finishing hit."],"Sugarslime":["Sugary Sharing","Party Ice debuffs drop a Sweet Blob that restores Energy when collected."],"Buffby":["Honeydew Hauling","Skill hits drop Honeydew. Four pickups boost BREAK damage but make skills cost more Energy."],"Gachapus":["Bubble Gachapon","Basic attacks roll a bubble color; corresponding colors can trigger Jackpot effects."],"Pouchwisp":["The More, the Merrier","Dark allies increase the whole party’s Energy recovery rate."],"Dewple":["Dewtide Surge","Water attacks against heavily debuffed targets gain Water damage from their Water debuff stacks."]};
  const rows=[
-  ["Coraliz","Grotto",1038301,["Rock","Dark"],"REGEN","Rock",2,"Whisperwake Isles",[97,105,82,101,90,50],[["Sunset Shoals","Check the Sunset Shoals cavern."],["Tidehaze Isle","Check the Tidehaze Isle cavern at night."]],"Evolve Grotto Reefish at level 62 in Sunset Shoals.",[[9,10,null,false],[10,67,20,false],[26,28,20,false],[32,67,20,false],[8,70,null,true]]],
+  ["Coraliz","Grotto",1038301,["Rock","Dark"],"REGEN","Rock",2,"Whisperwake Isles",[97,105,82,101,90,50],[["Sunset Shoals","Check the Sunset Shoals cavern."],["Tidehaze Isle","Check the Tidehaze Isle cavern at night."]],"Evolve Grotto Reefish at level 62 in Sunset Shoals.",[[9,10,0,false],[10,67,20,false],[26,28,20,false],[32,67,20,false],[8,70,null,true]]],
   ["Jabster","Reefspire",1040301,["Ice","Rock"],"BREAK","Ice",26,"Whisperwake Isles",[99,88,92,86,70,107],[["Frostbound Reaches",""]],"Evolve Reefspire Prawnch at level 64 in Frostbound Reaches.",[[36,62,20,false],[35,66,20,false],[37,40,20,false],[29,30,10,false],[22,160,null,true]]],
-  ["Eklue","Snowfield",1044301,["Wind","Ice"],"SUPPORT","Wind",32,"Breezy Plains",[100,120,83,91,67,49],[["Sunset Shoals","Look in snowy terrain or weather."],["Icewind Coast","Look in snowy terrain or weather."]],"Evolve Snowfield Eko at level 25 in snowy weather.",[[0,20,10,false],[13,null,null,false],[44,45,20,false],[21,20,10,false],[45,null,null,true]]],
-  ["Eklue","Coastal",1044302,["Wind","Water"],"SUPPORT","Wind",32,"Breezy Plains",[100,120,83,91,67,49],[],"Evolve Coastal Eko at level 25 on Tidehaze Isle. The form guide also lists Sanctum: Soaring Glide.",[[0,20,10,false],[13,null,null,false],[44,45,20,false],[48,20,10,false],[45,null,null,true]]],
+  ["Eklue","Snowfield",1044301,["Wind","Ice"],"SUPPORT","Wind",32,"Breezy Plains",[100,120,83,91,67,49],[["Sunset Shoals","Look in snowy terrain or weather."],["Icewind Coast","Look in snowy terrain or weather."]],"Evolve Snowfield Eko at level 25 in snowy weather.",[[0,20,10,false],[13,0,0,false],[44,45,20,false],[21,20,10,false],[45,0,null,true]]],
+  ["Eklue","Coastal",1044302,["Wind","Water"],"SUPPORT","Wind",32,"Breezy Plains",[100,120,83,91,67,49],[],"Evolve Coastal Eko at level 25 on Tidehaze Isle. The form guide also lists Sanctum: Soaring Glide.",[[0,20,10,false],[13,0,0,false],[44,45,20,false],[48,20,10,false],[45,0,null,true]]],
   ["Squashel","Valley",1051201,["Fire","Dark"],"BREAK","Fire",48,"Breezy Plains",[110,82,80,88,80,108],[],"Evolve Valley Squarrel at level 47 in the Squarrel arena in Sunset Shoals.",[[16,38,15,false],[31,45,15,false],[20,40,20,false],[2,85,30,false],[3,209,null,true]]],
   ["Squashel","Coastal",1051202,["Fire","Wind"],"BREAK","Fire",48,"Breezy Plains",[110,82,80,88,80,108],[["Tidehaze Isle",""]],"Evolve Coastal Squarrel at level 47 in the Squarrel arena on Tidehaze Isle.",[[16,38,15,false],[50,45,15,false],[20,40,20,false],[2,85,30,false],[3,209,null,true]]],
-  ["Sugarslime","Mountain",1059301,["Ice","Rock"],"REGEN","Ice",14,"Whisperwake Isles",[90,109,70,115,81,56],[["Tidehaze Isle",""]],"Evolve Mountain Sugarfish at level 62 on Tidehaze Isle.",[[40,52,20,false],[34,52,20,false],[38,30,null,false],[15,48,null,false],[39,100,null,true]]],
-  ["Sugarslime","Springwater",1059302,["Ice"],"REGEN","Ice",14,"Whisperwake Isles",[90,109,70,115,81,56],[["Frostbound Reaches",""]],"Evolve Springwater Sugarfish at level 62 in Frostbound Reaches.",[[40,52,20,false],[38,30,null,false],[15,48,null,false],[30,null,20,false],[39,100,null,true]]],
+  ["Sugarslime","Mountain",1059301,["Ice","Rock"],"REGEN","Ice",14,"Whisperwake Isles",[90,109,70,115,81,56],[["Tidehaze Isle",""]],"Evolve Mountain Sugarfish at level 62 on Tidehaze Isle.",[[40,52,20,false],[34,52,20,false],[38,30,0,false],[15,48,0,false],[39,100,null,true]]],
+  ["Sugarslime","Springwater",1059302,["Ice"],"REGEN","Ice",14,"Whisperwake Isles",[90,109,70,115,81,56],[["Frostbound Reaches",""]],"Evolve Springwater Sugarfish at level 62 in Frostbound Reaches.",[[40,52,20,false],[38,30,0,false],[15,48,0,false],[30,0,20,false],[39,100,null,true]]],
   ["Buffby","Valley",1061301,["Wind"],"BREAK","Wind",21,"Whisperwake Isles",[126,88,75,73,77,103],[],"Evolve Valley Puffby at level 62 at Cloudrift Crater in Sunset Shoals.",[[25,95,30,false],[1,25,10,false],[17,20,10,false],[24,20,20,false],[42,150,null,true]]],
   ["Buffby","Springwater",1061302,["Wind","Water"],"BREAK","Wind",21,"Whisperwake Isles",[126,88,75,73,77,103],[["Frostbound Reaches",""]],"Evolve Springwater Puffby at level 62 at the Puffby nest in Steamfall Cliffs.",[[25,95,30,false],[1,25,10,false],[27,15,10,false],[24,20,20,false],[42,150,null,true]]],
-  ["Gachapus","Coastal",1062301,["Water"],"DPS","Water",12,"Whisperwake Isles",[96,124,68,95,72,51],[["Tidehaze Isle","At low tide after dark, once the fog has cleared."]],"Raise Coastal Popapus to level 62 and defeat an Aniimo from the Sparki family on Tidehaze Isle.",[[28,null,5,false],[5,140,40,false],[14,43,20,false],[47,15,10,false],[41,165,null,true]]],
-  ["Pouchwisp","Coraldune",1063301,["Dark","Rock"],"REGEN","Dark",8,"Whisperwake Isles",[101,110,80,109,70,50],[["Sunset Shoals","Use Area Rewind at a Vein Coral to visit the earlier Sunset Shoals."]],"Evolve Coraldune Coinwisp at level 57 with 1 Night Stone.",[[7,null,null,false],[33,24,10,false],[4,20,10,false],[18,33,20,false],[19,100,null,true]]],
-  ["Pouchwisp","Snowfield",1063302,["Dark","Ice"],"REGEN","Dark",8,"Whisperwake Isles",[101,110,80,109,70,50],[["Icewind Coast",""]],"Evolve Snowfield Coinwisp at level 57 on the Icewind Coast.",[[7,null,null,false],[33,24,10,false],[6,20,10,false],[18,33,20,false],[19,100,null,true]]],
-  ["Dewple","Snowfield",1065302,["Water","Ice"],"SUPPORT","Water",6,"Whisperwake Isles",[105,115,80,90,75,50],[["Frostbound Reaches",""]],"Evolve Snowfield Dewlop at level 57 in Frostbound Reaches.",[[46,null,null,false],[49,20,10,false],[11,25,10,false],[23,20,10,false],[43,100,null,true]]],
-  ["Dewple","Coastal",1065303,["Water","Dark"],"SUPPORT","Water",6,"Whisperwake Isles",[105,115,80,90,75,50],[["Tidehaze Isle","At low tide after dark, once the fog has cleared."]],"Evolve Coastal Dewlop at level 57 on Tidehaze Isle.",[[46,null,null,false],[49,20,10,false],[11,25,10,false],[12,20,10,false],[43,100,null,true]]],
+  ["Gachapus","Coastal",1062301,["Water"],"DPS","Water",12,"Whisperwake Isles",[96,124,68,95,72,51],[["Tidehaze Isle","At low tide after dark, once the fog has cleared."]],"Raise Coastal Popapus to level 62 and defeat an Aniimo from the Sparki family on Tidehaze Isle.",[[28,0,5,false],[5,140,40,false],[14,43,20,false],[47,15,10,false],[41,165,null,true]]],
+  ["Pouchwisp","Coraldune",1063301,["Dark","Rock"],"REGEN","Dark",8,"Whisperwake Isles",[101,110,80,109,70,50],[["Sunset Shoals","Use Area Rewind at a Vein Coral to visit the earlier Sunset Shoals."]],"Evolve Coraldune Coinwisp at level 57 with 1 Night Stone.",[[7,0,0,false],[33,24,10,false],[4,20,10,false],[18,33,20,false],[19,100,null,true]]],
+  ["Pouchwisp","Snowfield",1063302,["Dark","Ice"],"REGEN","Dark",8,"Whisperwake Isles",[101,110,80,109,70,50],[["Icewind Coast",""]],"Evolve Snowfield Coinwisp at level 57 on the Icewind Coast.",[[7,0,0,false],[33,24,10,false],[6,20,10,false],[18,33,20,false],[19,100,null,true]]],
+  ["Dewple","Snowfield",1065302,["Water","Ice"],"SUPPORT","Water",6,"Whisperwake Isles",[105,115,80,90,75,50],[["Frostbound Reaches",""]],"Evolve Snowfield Dewlop at level 57 in Frostbound Reaches.",[[46,0,0,false],[49,20,10,false],[11,25,10,false],[23,20,10,false],[43,100,null,true]]],
+  ["Dewple","Coastal",1065303,["Water","Dark"],"SUPPORT","Water",6,"Whisperwake Isles",[105,115,80,90,75,50],[["Tidehaze Isle","At low tide after dark, once the fog has cleared."]],"Evolve Coastal Dewlop at level 57 on Tidehaze Isle.",[[46,0,0,false],[49,20,10,false],[11,25,10,false],[12,20,10,false],[43,100,null,true]]],
  ];
  for(const [species,label,gameFormId,elements,combatRole,base,number,book,stats,areas,evolution,kit] of rows){
   const id=species+'-'+label.toLowerCase(), slug=id.toLowerCase();
@@ -83,7 +83,7 @@
   ];
   c.aniimoSkillDatabase.forms[id]={formId:id,source:reference,status:'published-form-reference',skills:[
    {id:slug+'-trait',name:traitName,category:'Passive trait',element:base,description:traitDescription},
-   {id:slug+'-attack',name:'ATK',category:'Basic attack',element:base,might:6,description:'Basic elemental attack.'},
+   {id:slug+'-attack',name:'ATK',category:'Basic attack',element:base,might:6,ep:0,description:'Basic elemental attack.'},
    ...kit.map(([key,might,ep,ultimate])=>{
     const [name,description,element]=moves[key];
     return {id:slug+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,category:ultimate?'Ultimate':'Combat skill',element:element||base,might,ep,description};

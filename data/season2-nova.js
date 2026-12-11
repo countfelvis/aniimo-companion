@@ -10,17 +10,17 @@
  const ult=(id,name,element,might,cooldown,description)=>({id,name,category:'Ultimate',element,might,cooldown,ultimateCost:100,description});
  const official='https://www.aniimo.com/newslist/detail/100386';
  const rows=[
-  ['Frostwingel',1042400,null,'Ice','DPS',[
+  ['Frostwingel',1042400,10008,'Ice','DPS',[
     {kind:'handbook',event:'Season 2 Part 1',detail:'Companion Handbook rewards include Frostwingel. The Advanced Handbook’s Perfect Potential Prismana is a separate form.', source:official, seasonEntryId:'frostwingel'},
     evolve('Raise Malangel to level 62 and obtain a Frostwingel Soul.')
    ],'chilling-light'],
-  ['Malevsera',1042300,113,'Ice','BREAK',[habitat('Tidehaze Isle'),evolve('Evolve Malangel at level 62 with 1 Freeze Stone.')],'halo'],
-  ['Wavwal',1046300,115,'Ice','REGEN',[habitat('Icewind Coast'),evolve('Raise Cheekie to level 62, defeat another Cheekie with it, and use 1 Freeze Stone.')],'silence'],
-  ['Jartillary',1066400,120,'Rock','DPS',[habitat('Tidehaze Isle','Look for it at low tide at night once the fog clears.'),evolve('Raise Jarley to level 62, defeat an Alpha Jartillary, and use 1 Loam Stone.')],'dark-pot'],
-  ['Streap',1067300,122,'Fire','SUPPORT',[habitat('Frostbound Reaches'),evolve('Raise Stroop to level 62, use Scalding Steam three times, and use 1 Blaze Stone.')],'dazzling'],
-  ['Stromp',1067400,123,'Fire','BREAK',[evolve('Raise Stroop to level 62 and defeat an Omega Stromp.')],'thunder'],
-  ['Stashix',1068300,125,'Rock','BREAK',[habitat('Sunset Shoals'),evolve('Raise Tressix to level 62 and defeat an Alpha Stashix.')],'full-speed'],
-  ['Jargoyle',1066300,119,'Rock','SUPPORT',[habitat('Tidehaze Isle'),evolve('Evolve Jarley at level 62 with 1 Loam Stone.')],null,stat(107,95,50,76,95,100),[
+  ['Malevsera',1042300,31,'Ice','BREAK',[habitat('Tidehaze Isle'),evolve('Evolve Malangel at level 62 with 1 Freeze Stone.')],'halo'],
+  ['Wavwal',1046300,33,'Ice','REGEN',[habitat('Icewind Coast'),evolve('Raise Cheekie to level 62, defeat another Cheekie with it, and use 1 Freeze Stone.')],'silence'],
+  ['Jartillary',1066400,38,'Rock','DPS',[habitat('Tidehaze Isle','Look for it at low tide at night once the fog clears.'),evolve('Raise Jarley to level 62, defeat an Alpha Jartillary, and use 1 Loam Stone.')],'dark-pot'],
+  ['Streap',1067300,40,'Fire','SUPPORT',[habitat('Frostbound Reaches'),evolve('Raise Stroop to level 62, use Scalding Steam three times, and use 1 Blaze Stone.')],'dazzling'],
+  ['Stromp',1067400,41,'Fire','BREAK',[evolve('Raise Stroop to level 62 and defeat an Omega Stromp.')],'thunder'],
+  ['Stashix',1068300,43,'Rock','BREAK',[habitat('Sunset Shoals'),evolve('Raise Tressix to level 62 and defeat an Alpha Stashix.')],'full-speed'],
+  ['Jargoyle',1066300,37,'Rock','SUPPORT',[habitat('Tidehaze Isle'),evolve('Evolve Jarley at level 62 with 1 Loam Stone.')],null,stat(107,95,50,76,95,100),[
     trait('shards','Shard by Shard','Rock','Alternating skills across the party builds Pottery Shards.'),
     attack('Rock','A close-range Earth strike.'),
     move('piece','Every Piece Counts','Rock',0,0,30,'Spends Pottery Shards to boost the active ally’s Earth damage.'),
@@ -28,10 +28,10 @@
     move('grapple','Grapple and Go','Rock',28,10,8,'Aim and grapple toward a target, striking enemies along the way.'),
     ult('cover','Got You Covered','Rock',50,30,'Builds a projectile-blocking barrier that knocks enemies back, grants max Pottery Shards, and boosts Earth damage for allies inside.')
    ]],
-  ['Tempelody',1064300,117,'Water','REGEN',[evolve('Raise Tempecho to level 62 and restore a Vein Coral as part of its evolution route.')],null,stat(101,100,50,88,90,100),[
+  ['Tempelody',1064300,35,'Water','REGEN',[evolve('Raise Tempecho to level 62 and restore a Vein Coral as part of its evolution route.')],null,stat(101,100,50,88,90,100),[
     trait('echo','Tidal Echo','Water','Water allies’ critical hits build Wavenotes; hitting enemies with skills spends notes to restore Energy.'),
     attack('Water','A ranged Water strike.'),
-    move('response','Call and Response','Water','30 / segment',0,18,'A bouncing note damages its target and heals Tempelody when it returns.'),
+    move('response','Call and Response','Water',20,0,18,'A note makes up to three round trips, damaging its target and returning 2% max HP to Tempelody.'),
     move('undertow','Undertow','Water',27,10,8,'Draws enemies toward the center of a damaging wave.'),
     move('riff','Rippling Riff','Water',38,15,12,'Places a note that deals area damage in repeated ripples.'),
     ult('old-times',"For Old Times' Sake",'Water',0,20,'Restores Energy and creates a Music Hall that boosts Energy Recharge.')
@@ -42,7 +42,7 @@
    if(Object.hasOwn(c.companionForms,id))throw Error('Duplicate Basic Nova form '+id);
    const sibling=c.companionForms[name];
    const baseline=name==='Stashix'?'https://aniimoguide.com/aniidex/stashix':'https://aniidex.com/aniimo/'+slug+'/';
-   const source=name==='Stashix'?baseline:baseline+'?tab=abilities';
+   const source=name==='Frostwingel'?'https://wiki.aniimo.com/item/10008/basic-form/1001':name==='Stashix'?baseline:baseline+'?tab=abilities';
    c.companionForms[id]={species:name,label:'Basic',prismana:false,stage:'Nova',alphaEligible:false,catalogAddedIn:2,elements:[element],gameFormId,combatRole,
     catalog:[number,name==='Frostwingel'?'Seasonal Keepsakes':'Whisperwake Isles'],baseStats:baseStats||sibling.baseStats};
    c.artManifest[id]={Basic:'assets/portraits-hd/'+slug+'-season2-basic.webp'};

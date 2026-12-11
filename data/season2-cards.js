@@ -8,18 +8,18 @@
  const move=(id,name,e,m,ep,cd,text)=>[id,name,'Combat skill',e,m,ep,cd,null,text];
  const ult=(id,name,e,m,cost,cd,text)=>[id,name,'Ultimate',e,m,null,cd,cost,text];
  const rows=[
-  {name:'Frostwingel',entryId:'frostwingel',formId:1042401,role:'DPS',number:null,region:'Seasonal Keepsakes',
+  {name:'Frostwingel',entryId:'frostwingel',formId:1042401,role:'DPS',number:10008,region:'Seasonal Keepsakes',
    stats:{ATK:129,REGEN:100,BREAK:50,'P.DEF':60,'M.DEF':89,HP:93},
    skills:[
-    ['ward','Glacial Ward','Passive trait','Ice',null,null,null,null,'Basic attacks stack Frostmark; detonating marks with skills grants a shield.'],
+    ['ward','Glacial Ward','Passive trait','Ice',null,null,null,null,'Each basic hit adds one Frostmark, up to 30. Detonating Frostmark with a skill gives an 8s shield worth 10% of ATK.'],
     ['attack','Attack','Basic attack','Ice',6,0,0.3,null,'A ranged Ice strike.'],
-    ['iceburst','Iceburst','Combat skill','Ice',67,20,1,null,'Creates an ice crystal that hits nearby enemies and can detonate Frostscar for extra damage.'],
-    ['barrage','Icicle Barrage','Combat skill','Ice',60,20,12,null,'Boosts Ice damage and sends out repeated volleys that apply Frostscar.'],
-    ['whiteout','Whiteout','Combat skill','Ice',110,20,15,null,'A blizzard slows enemies. Detonating Frostmark adds damage and can freeze targets.'],
-    ['chilling-light','Chilling Light','Combat skill','Light',10,10,25,null,'Fires three radiant spikes that apply Lockdown.'],
-    ['squall','Biting Squall','Ultimate','Ice',170,null,10,100,'A damaging squall slows nearby enemies and stacks Frostmark.']
+    ['iceburst','Iceburst','Combat skill','Ice',67,20,1,null,'Hits an area with an ice crystal. If the target has at least 10 Frostscar, spends 10 stacks for an extra area hit worth 50% Might.'],
+    ['barrage','Icicle Barrage','Combat skill','Ice',60,20,12,null,'Gains 25% Ice Boost for 12s and fires three spikes every 2s. Each spike that hits adds Frostscar.'],
+    ['whiteout','Whiteout','Combat skill','Ice',110,20,15,null,'Creates a 4s blizzard that damages enemies each second and slows movement by 25% for 5s. Its first hit freezes for 2.5s.'],
+    ['chilling-light','Chilling Light','Combat skill','Light',30,10,25,null,'Fires three radiant spikes and applies Lockdown for 12s. The official guide lists 30 Might.'],
+    ['squall','Biting Squall','Ultimate','Ice',170,null,10,100,'Creates a 2s squall that slows movement by 50% for 5s. Each hit adds one Frostmark, up to 10.']
    ]},
-  {name:'Malevsera',entryId:'malevsera-prismana',formId:1042302,role:'BREAK',number:113,region:'Whisperwake Isles',
+  {name:'Malevsera',entryId:'malevsera-prismana',formId:1042302,role:'BREAK',number:31,region:'Whisperwake Isles',
    stats:{ATK:84,REGEN:89,BREAK:106,'P.DEF':70,'M.DEF':98,HP:99},
    skills:[
     ['streak','Vicious Streak','Passive trait','Ice',null,null,null,null,'Break Efficiency rises as HP falls, peaking at half health.'],
@@ -41,38 +41,38 @@
    trait('raging','Raging Fire','Fire','Squashel’s passive trait; see the source for the current effect.'),
    attack('Fire'),move('fruit','Fruit Shot','Fire',38,15,1,'Throws a flaming fruit that scatters fragments and marks targets.'),
    move('tail','Heavy Tail Strike','Fire',40,20,12,'Consumes a Fruit mark for a stronger hit that launches and stuns.'),
-   move('fists','Blazing Fist Barrage','Fire',[42,42],[30,0],1,'Two punches can consume a Fruit mark and turn the next basic attack into Punch Rush.'),
+   move('fists','Blazing Fist Barrage','Fire',85,30,1,'Two punches can consume a Fruit mark to turn the next basic attack into a 60-Might Punch Rush. The official guide lists 85 Might for the barrage.'),
    move('emberfruit','Emberfruit Toss','Fire',65,15,8,'Marks nearby enemies on impact and leaves a burning area.'),
    ult('rush','Blazing Rush','Fire',209,100,8,'A heavy strike erupts into waves of flame.')]},
   {name:'Eklue',entryId:'eklue-prismana',formId:1044303,role:'SUPPORT',number:32,region:'Breezy Plains',stats:stat(120,91,49,83,67,100),skills:[
    trait('storm','Judgment Storm','Wind','Applying a debuff with a skill increases the party’s Wind boost.'),
    attack('Wind'),move('arc','Arc Strike','Wind',20,10,15,'Sweeps in an arc and stuns marked targets.'),
-   move('detect','Detect Weakness','Wind',0,0,15,'Keep a weak point centered to mark the target and reduce its critical resistance.'),
+   move('detect','Detect Weakness','Wind',0,0,15,'Keep the weak point centered for 0.8s to mark it and cut critical resistance by 12% for 20s.'),
    move('tactical','Tactical Kick','Wind',45,20,1,'A jumping kick slows the target before Eklue retreats to its starting point.'),
    move('shadow','Swift Shadow Kick','Dark',45,20,18,'Dashes in, kicks, then retreats, draining Energy from the target.'),
-   ult('target','Target Weakness','Wind',0,100,8,'Marks targets in view and lowers Wind resistance.')]},
-  {name:'Wavwal',entryId:'wavwal-prismana',formId:1046302,role:'REGEN',number:115,region:'Whisperwake Isles',stats:stat(88,105,50,100,89,110),skills:[
+   ult('target','Target Weakness','Wind',0,100,8,'Marks enemies in view and cuts their Wind resistance by 20%, both for 30s.')]},
+  {name:'Wavwal',entryId:'wavwal-prismana',formId:1046302,role:'REGEN',number:33,region:'Whisperwake Isles',stats:stat(88,105,50,100,89,110),skills:[
    trait('current','Cold Current','Ice','Shielded Ice allies regenerate Energy faster.'),
-   ['attack','ATK','Basic attack','Ice',null,0,null,null,'A basic Ice strike.'],move('slam','Slam Shut','Ice',40,15,5,'An area slam traps the target in ice during Wave Surge; recast to dispel it.'),
+   ['attack','ATK','Basic attack','Ice',6,0,null,null,'A basic Ice strike.'],move('slam','Slam Shut','Ice',40,15,5,'An area slam traps the target in ice during Wave Surge; recast to dispel it.'),
    move('tusks','Tusks First','Ice',30,0,18,'A knockback charge that grants Wave Surge.'),
    move('snap','Cold Snap','Ice',30,15,1,'Shatters a ring of ice. Wave Surge adds a shield and restores Energy.'),
    move('silence','Silence Falls','Ice',30,15,5,'Leaps and slams; with Wave Surge active, the hit also silences.'),
    ult('weather','Weather the Storm','Ice',0,100,20,'Shields allies and immediately restores Energy.')]},
-  {name:'Streap',entryId:'streap-prismana',formId:1067301,role:'SUPPORT',number:122,region:'Whisperwake Isles',stats:stat(108,90,50,88,83,103),skills:[
+  {name:'Streap',entryId:'streap-prismana',formId:1067301,role:'SUPPORT',number:40,region:'Whisperwake Isles',stats:stat(108,90,50,88,83,103),skills:[
    trait('furnace','Steam Furnace','Fire','Fire Debuff applied by teammates gives Streap Thermal Pressure stacks.'),
    attack('Fire'),move('cinder','Cinderflame Charge','Fire',20,20,20,'A Fire charge grants a shield when it hits a sufficiently Fire-debuffed target.'),
    move('orb','Searing Orb','Fire',10,10,1,'A rolling Fire orb hits along its path, applies Fire Debuff and builds Thermal Pressure.'),
    move('trail','Flaming Trail','Fire',30,0,20,'Pulls enemies into a Fire burst and spends pressure stacks to boost the party’s Fire damage over time.'),
    move('dazzling','Dazzling Charge','Fire',20,20,20,'A charge stuns targets with enough stacks of Fire Debuff.'),
    ult('rush','Scorching Rush','Fire',100,100,40,'Draws targets along a blazing advance, then explodes, applies Fire Debuff and boosts team Fire damage.')]},
-  {name:'Jartillary',entryId:'jartillary-prismana',formId:1066401,role:'DPS',number:120,region:'Whisperwake Isles',stats:stat(121,90,50,60,90,98),skills:[
-   trait('assembly','Flexible Assembly','Rock','Changing combat mode grants a temporary damage boost.'),
-   attack('Rock'),move('shards','Shards of Fury','Rock',60,20,1,'Suppression Mode: whirling pottery shards hit nearby enemies and reduce Earth resistance.'),
-   move('mudfist','Mudfist Flurry','Rock',20,10,5,'Suppression Mode: a spinning attack switches to Bombardment and boosts damage against Broken targets.'),
-   move('pottery','Pottery Onslaught','Rock',20,10,5,'Suppression Mode: a stomp switches to Bombardment and boosts damage.'),
-   move('dark-pot','Dark Pot Assault','Dark',18,10,12,'Suppression Mode: a Dark stomp switches to Bombardment and grants brief Super Armor.'),
+  {name:'Jartillary',entryId:'jartillary-prismana',formId:1066401,role:'DPS',number:38,region:'Whisperwake Isles',stats:stat(121,90,50,60,90,98),skills:[
+   trait('assembly','Flexible Assembly','Rock','Switching modes boosts damage by 25% for 10s.'),
+   attack('Rock'),move('shards','Shards of Fury','Rock',60,20,1,'Suppression: shards orbit for 5s and lower Earth resistance by 15% for 15s on hit. Bombardment: fires an area shot at 25% Might.'),
+   move('mudfist','Mudfist Flurry','Rock',20,10,5,'Suppression: spins into Bombardment and gains 15% damage against Broken targets for 15s. Bombardment: detonates its barrels, returns to Suppression, and gains a 15s shield worth 5% max HP.'),
+   move('pottery','Pottery Onslaught','Rock',20,10,5,'Suppression: stomps into Bombardment and gains 15% damage for 15s. Bombardment: detonates its barrels, returns to Suppression, and gains 20% movement speed for 15s.'),
+   move('dark-pot','Dark Pot Assault','Dark',18,10,12,'Suppression: a Dark stomp enters Bombardment and gives 2s of Super Armor. Bombardment: detonates its barrels, returns to Suppression, and stuns for 2s.'),
    ult('cannon','Overcharged Pot Cannon','Rock',185,100,8,'Enters Bombardment Mode and fires repeated heavy shots.')]},
-  {name:'Stashix',entryId:'stashix-prismana',formId:1068303,role:'BREAK',number:125,region:'Whisperwake Isles',alternateSource:true,stats:stat(85,85,105,80,80,110),skills:[
+  {name:'Stashix',entryId:'stashix-prismana',formId:1068303,role:'BREAK',number:43,region:'Whisperwake Isles',alternateSource:true,stats:stat(85,85,105,80,80,110),skills:[
    trait('gold','Gold Rush','Rock','Alternating skills drops coins; picking them up builds Break Efficiency.'),
    ['attack','ATK','Basic attack','Rock',6,0,null,null,'A close-range Earth strike.'],
    move('coin','Coin Swipe','Rock',25,10,null,'A charging flurry causes targets to drop coins.'),
@@ -80,12 +80,12 @@
    move('quarter','No Quarter','Rock',60,20,null,'Sweeps nearby enemies twice or spends Gold Rush stacks to fire coins at a distant target.'),
    move('full-speed','Full Speed Ahead!','Fire',20,20,null,'A ground slam grants a movement and damage boost.'),
    ult('all-hands','All Hands on Deck','Rock',12,null,null,'Summons Tressix that attack and collect coins to increase Break Efficiency.')]},
-  {name:'Stromp',entryId:'stromp-prismana',formId:1067401,role:'BREAK',number:123,region:'Whisperwake Isles',alternateSource:true,stats:stat(83,83,106,105,70,100),skills:[
+  {name:'Stromp',entryId:'stromp-prismana',formId:1067401,role:'BREAK',number:41,region:'Whisperwake Isles',alternateSource:true,stats:stat(83,83,106,105,70,100),skills:[
    trait('spin','Blazing Spin','Fire','Skills can start Spin, which damages nearby enemies with Fire.'),
    ['attack','ATK','Basic attack','Fire',6,0,null,null,'A close-range Fire strike.'],
    move('waves','Scorching Wave Surge','Fire',60,20,null,'Sends out heat waves and consumes Spin stacks for extra Break damage.'),
    move('ram','Blazing Ram','Fire',38,15,null,'Charges through targets and can add a Spin stack.'),
-   move('fountain','Lava Fountain','Fire',null,20,null,'Grants a Fire shield.'),
+   move('fountain','Lava Fountain','Fire',0,20,null,'Grants a Fire shield worth 12% of max HP for 15s.'),
    move('thunder','Thunderous Charge','Lightning',38,15,null,'A Lightning charge changes the next Spin hit’s element and can paralyze.'),
    ult('eruption','Molten Eruption','Fire',80,null,null,'Damages nearby enemies and leaves magma pools around Stromp.')]}
  ];
@@ -93,7 +93,7 @@
    const e=season.entries.find(entry=>entry.id===entryId&&entry.status==='verified'&&entry.collectionId===name);
    if(!e)continue; // Preview-only records must not become catchable by accident.
    const slug=name.toLowerCase();
-   const source=alternateSource?'https://aniimoguide.com/aniidex/'+slug+'-prismana':'https://aniidex.com/aniimo/'+slug+'/?form='+formId+'&tab=abilities';
+   const source=name==='Frostwingel'?'https://wiki.aniimo.com/item/10008/prismana-form/1001':name==='Jartillary'?'https://wiki.aniimo.com/item/120/prismana-form/1001':alternateSource?'https://aniimoguide.com/aniidex/'+slug+'-prismana':'https://aniidex.com/aniimo/'+slug+'/?form='+formId+'&tab=abilities';
    c.base.push([name,null,0]);
    c.companionForms[name]={species:name,label:'Prismana',prismana:true,stage:'Nova',alphaEligible:false,catalogAddedIn:2,elements:[...e.elements],gameFormId:formId,combatRole:role,catalog:[number,region],baseStats:stats};
    c.aniilogCatalog[name]??=[number,region];

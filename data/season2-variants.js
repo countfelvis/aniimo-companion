@@ -3,17 +3,17 @@
  const c=globalThis.ANIIMO_CATALOG;
  const stat=(HP,ATK,REGEN,BREAK,pdef,mdef)=>({HP,ATK,REGEN,BREAK,'P.DEF':pdef,'M.DEF':mdef});
  const rows=[
-  ['Malevsera','Seacliff',1042301,['Ice','Lightning'],'BREAK',113,'Frostbound Reaches','',
+  ['Malevsera','Seacliff',1042301,['Ice','Lightning'],'BREAK',31,'Frostbound Reaches','',
    'Evolve Seacliff Malangel on the Icewind Coast at level 62 with 1 Freeze Stone.'],
-  ['Wavwal','Tempest',1046301,['Ice','Rock'],'REGEN',115,'Icewind Coast','Look for it during a windstorm.',
+  ['Wavwal','Tempest',1046301,['Ice','Rock'],'REGEN',33,'Icewind Coast','Look for it during a windstorm.',
    'Raise Tempest Cheekie to level 62, use Cheekie to defeat another Cheekie, and evolve during stormy weather with 1 Freeze Stone.'],
-  ['Tempelody','Coraldune',1064301,['Water'],'REGEN',117,'Sunset Shoals','Use Area Rewind at a Vein Coral to return to the earlier Sunset Shoals.',
+  ['Tempelody','Coraldune',1064301,['Water'],'REGEN',35,'Sunset Shoals','Use Area Rewind at a Vein Coral to return to the earlier Sunset Shoals.',
    'Raise Coraldune Tempecho to level 62, restore a Vein Coral, and use 1 Wave Stone.'],
-  ['Jargoyle','Snowfield',1066301,['Rock','Ice'],'SUPPORT',119,'Tidehaze Isle','Look for it in snowy weather or snowy terrain.',
+  ['Jargoyle','Snowfield',1066301,['Rock','Ice'],'SUPPORT',37,'Tidehaze Isle','Look for it in snowy weather or snowy terrain.',
    'Evolve Snowfield Jarley in snowy weather at level 62 with 1 Loam Stone.'],
-  ['Stashix','Coraldune',1068301,['Water','Rock'],'BREAK',125,'Sunset Shoals','Use Area Rewind at a Vein Coral to return to the earlier Sunset Shoals.',
+  ['Stashix','Coraldune',1068301,['Water','Rock'],'BREAK',43,'Sunset Shoals','Use Area Rewind at a Vein Coral to return to the earlier Sunset Shoals.',
    'Raise Coraldune Tressix to level 62, defeat an Alpha Stashix, and use 1 Loam Stone.'],
-  ['Stashix','Nighttime',1068302,['Dark','Rock'],'BREAK',125,'Sunset Shoals','Look for it at night.',
+  ['Stashix','Nighttime',1068302,['Dark','Rock'],'BREAK',43,'Sunset Shoals','Look for it at night.',
    'Raise Nighttime Tressix to level 62, defeat an Alpha Stashix, and evolve at night with 1 Loam Stone.'],
  ];
  const trait=(name,element,description)=>['trait',name,'Passive trait',element,null,null,null,null,description];
@@ -50,11 +50,11 @@
   1064301:[[100,101,100,50,88,90],[
    trait('Tidal Echo','Water','Water allies’ critical hits build Wavenotes. Tempelody spends notes through skill hits to recover Energy.'),
    attack('Water',null),
-   move('call-and-response','Call and Response','Water',20,null,null,'A musical note can bounce up to three times, damaging the target and healing Tempelody on its return.'),
+   move('call-and-response','Call and Response','Water',20,0,null,'A musical note can bounce up to three times, damaging the target and healing Tempelody on its return.'),
    move('undertow','Undertow','Water',27,10,8,'Pulls targets toward the center of a damaging wave.'),
    move('rippling-riff','Rippling Riff','Water',38,15,12,'Places a note that repeatedly damages nearby enemies.'),
    move('breaking-wave','Breaking Wave','Water',27,10,null,'Slams the ground, sending out a wave that knocks enemies back and leaves a pool of water.'),
-   ult("For Old Times' Sake",'Water',null,20,'Restores Energy and creates a Music Hall that boosts Energy Recharge.')
+   ult("For Old Times' Sake",'Water',0,20,'Restores Energy and creates a Music Hall that boosts Energy Recharge.')
   ]],
   1066301:[[100,107,95,50,76,95],[
    trait('Shard by Shard','Rock','Using a different skill from the previous cast builds Pottery Shards, up to six.'),
@@ -68,12 +68,12 @@
   1068301:[[110,85,85,105,80,80],[
    ...stashixCommon,
    move('rock-the-reef','Rock the Reef','Water',20,20,null,'Leaps into a ground slam that slows nearby enemies by 30% for 10 seconds.'),
-   ult('All Hands on Deck','Rock',null,8,stashixUlt)
+   ult('All Hands on Deck','Rock',12,8,stashixUlt)
   ]],
   1068302:[[110,85,85,105,80,80],[
    ...stashixCommon,
    move('youve-been-warned',"You've Been Warned",'Dark',20,20,18,'Leaps into a ground slam that cuts nearby enemies’ damage by 40% for 6 seconds.'),
-   ult('All Hands on Deck','Rock',null,8,stashixUlt)
+   ult('All Hands on Deck','Rock',12,8,stashixUlt)
   ]],
  };
  for(const [species,label,gameFormId,elements,combatRole,number,location,condition,evolution] of rows){
