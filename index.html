@@ -12986,22 +12986,39 @@ html body #modal.modal #dialog.dialog:has(> [data-quick-start]) .rc484-row input
    flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;
   }
   #collection .premium-desktop .rc5420-identity .premium-index{overflow:hidden;text-overflow:ellipsis}
-  /* These transparent portraits have different amounts of empty canvas around the Aniimo. */
-  #collection .premium-desktop[data-species="Scorchhowl"]{--desktop-portrait-x:1.7%;--desktop-portrait-y:2.8%;--desktop-portrait-scale:0.965;}
-  #collection .premium-desktop[data-species="Inferlupa"]{--desktop-portrait-x:5.2%;--desktop-portrait-y:5.1%;--desktop-portrait-scale:1.010;}
-  #collection .premium-desktop[data-species="Stellarys"]{--desktop-portrait-x:2.4%;--desktop-portrait-y:4.2%;--desktop-portrait-scale:0.983;}
-  #collection .premium-desktop[data-species="Pouchwisp"]{--desktop-portrait-x:5.7%;--desktop-portrait-y:4.0%;--desktop-portrait-scale:1.120;}
-  #collection .premium-desktop[data-species="Cornet"]{--desktop-portrait-x:3.2%;--desktop-portrait-y:4.0%;--desktop-portrait-scale:1.120;}
-  #collection .premium-desktop[data-species="Glameep"]{--desktop-portrait-x:1.6%;--desktop-portrait-y:5.7%;--desktop-portrait-scale:1.015;}
-  #collection .premium-desktop[data-species="Iris"]{--desktop-portrait-x:4.6%;--desktop-portrait-y:11.6%;--desktop-portrait-scale:1.120;}
-  #collection .premium-desktop[data-species="Irisal"]{--desktop-portrait-x:0.0%;--desktop-portrait-y:9.4%;--desktop-portrait-scale:1.090;}
-  #collection .premium-desktop:is(
-   [data-species="Scorchhowl"],[data-species="Inferlupa"],[data-species="Stellarys"],[data-species="Pouchwisp"],
-   [data-species="Cornet"],[data-species="Glameep"],[data-species="Iris"],[data-species="Irisal"]
-  )>.premium-art[data-built-in-basic] .art-window>img.creature-art{
-   padding:0!important;object-fit:contain!important;object-position:center!important;
-   transform:translate(var(--desktop-portrait-x),var(--desktop-portrait-y)) scale(var(--desktop-portrait-scale))!important;
+  /* Fit the rendered canvas to the four-card viewport, not to its intrinsic image width.
+     Use the same safe frame for the selected Default, Sparkling and uploaded portraits. */
+  #collection#collection .premium-desktop>.premium-art>.art-window{
+   position:absolute!important;inset:0!important;display:block!important;
+   width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+   max-width:none!important;max-height:none!important;overflow:hidden!important;
   }
+  #collection#collection .premium-desktop>.premium-art>.art-window>img.creature-art{
+   position:absolute!important;inset:0!important;display:block!important;
+   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+   max-width:100%!important;max-height:100%!important;box-sizing:border-box!important;
+   object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important;
+   padding:clamp(9px,.75vw,15px) clamp(10px,1vw,18px)!important;margin:0!important;
+   clip-path:none!important;transform:none!important;translate:none!important;scale:none!important;
+  }
+  #collection#collection .premium-desktop>.premium-info{
+   display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+  }
+  #collection#collection .premium-desktop>.premium-info>.premium-equipment:last-child{
+   margin-block-start:auto!important;
+  }
+  #collection#collection .premium-desktop>.premium-info>.premium-equipment:not(:first-child){
+   padding-block-start:6px!important;
+  }
+  #collection#collection #pcRecentEdits{
+   background:transparent!important;border:0!important;box-shadow:none!important;
+   padding:0 4px!important;margin:0 0 8px!important;
+  }
+  #collection#collection #pcRecentEdits>summary{
+   font-size:11px!important;min-height:27px!important;color:var(--muted)!important;
+  }
+  #collection#collection #pcRecentEdits .pc-recent-body{margin-top:3px!important;padding-bottom:3px!important}
+  #collection#collection #pcRecentEdits .pc-recent-entry{padding:4px 7px!important}
   #collection .premium-desktop .rc5420-divider{margin:0!important}
   #collection .premium-desktop .premium-info{padding-inline:2px!important}
   #collection .premium-desktop .premium-location :is(.origin-world,.origin-bloom){
