@@ -36,7 +36,7 @@ def build(beta_ref, output):
         raise ValueError("Use a new output directory; existing builds won't be overwritten.")
     beta = subprocess.check_output(["git", "-C", str(beta_ref), "show", f"{BETA_REF}:index.html"]).decode("utf-8")
     raw_dev = (DEV/"index.html").read_text(encoding="utf-8")
-    raw_dev, changed = re.subn(r"DEV 7\.1\.0 RC54\.\d+", "BETA 0.9.45", raw_dev)
+    raw_dev, changed = re.subn(r"DEV 7\.1\.0 RC54\.\d+", "BETA 0.9.46", raw_dev)
     if changed != 6:
         raise ValueError("Expected six version labels in the dev build")
     raw_dev = once(raw_dev, '<title>Aniimo Companion — Collection</title>', '<title>Aniimo Companion: Season 2</title>')

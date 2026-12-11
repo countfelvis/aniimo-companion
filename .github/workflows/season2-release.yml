@@ -31,6 +31,7 @@ jobs:
           python release/test-collection-firstlook.py
           python release/test-portrait-cache.py
           python release/test-portrait-choice.py
+          python release/test-regional-portraits.py
           python scripts/test-spawn-triggers.py
           python scripts/test-season2-combat.py
           python scripts/test-season2-build-suggestions.py
