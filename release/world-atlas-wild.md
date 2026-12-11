@@ -13,3 +13,7 @@ Initial verified mapped areas (not a claim that an Aniimo is currently spawned):
 Sources and alternative evolution routes remain available on the Acquisition sheet. They are collapsed instead of competing with the route and its primary action.
 
 Card acquisition links open an exact-form encounter sheet with the region and known conditions above the map. The same map URLs retain their exact-form layers and provider attribution. “Open full Atlas” preserves the location and opens the browsing controls in-app. The normal World Atlas entry is unchanged.
+
+The focused hunt uses the unique regional `bloom_nurture` marker (not the generic travel “Bloom” category) and a centered terrain-only preview with its own zoom controls. No other provider marker layer is shown at any zoom. The full Atlas remains interactive and retains its normal filters. Focused wild routes use a real exact-form point inside the provider's named-region polygon; known region-only habitats retain an honest search-area label.
+
+Snapshot: [TH.GL English embed](https://aniimo.th.gl/embed/maps/Idyll), [Idyll CBOR markers](https://cdn.th.gl/aniimo/nodes/idyll.6e0baa496c4d5b879d6da3f21bd1f744.raw), [English labels](https://cdn.th.gl/aniimo/dicts/en.json?v=81652fac42297fd108b100db79806a32). `build-atlas-focused-points.py` picks one confirmed center and a count per type/region, rather than bundling provider tiles or the raw map database. Marker-world coordinate order is the provider embed's x,y order.
