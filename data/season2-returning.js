@@ -163,13 +163,13 @@
   return `--look-x:${(50-z*(left+right)*50).toFixed(2)}%;--look-y:${(87-z*bottom*100).toFixed(2)}%;--look-scale:${z.toFixed(4)}`;
  };
 })();
-/* Exact Season 2 Nova forms. Unknown timings and unverified art are deliberately omitted. */
+/* Exact Season 2 Nova forms. Only the publisher’s displayed Wiki portraits are used here. */
 (()=>{
  const c=globalThis.ANIIMO_CATALOG, season=globalThis.ANIIMO_SEASONS.seasons.find(s=>s.id==='season-2');
  const move=(key,name,category,might,ep,description)=>({key,name,category,might,ep,description});
  const stats=(HP,ATK,REGEN,BREAK,pdef,mdef)=>({HP,ATK,REGEN,BREAK,'P.DEF':pdef,'M.DEF':mdef});
  const rows=[
-  {id:'Tempestra',entry:'tempestra',label:'Prismana',element:'Water',role:'DPS',number:10010,stats:stats(110,130,103,60,60,77),
+  {id:'Tempestra',entry:'tempestra',label:'Prismana',element:'Water',role:'DPS',number:10010,portrait:10644,stats:stats(110,130,103,60,60,77),
    source:'https://wiki.aniimo.com/item/10010/prismana-form/1001',
    route:'Reach Student I, craft the Tempestra Legendary Aniipod, then enter its Rift Realm and Twine with Tempestra. The seasonal Sparkling pod is separate.',
    kit:[
@@ -179,7 +179,7 @@
     move('waves','Cue the Waves / Slow the Tempo','Combat skill',[35,70],30,'Cue the Waves grants 2 Notes and empowers two basic attacks. Each empowered hit adds 1 Note. At 4 Notes it becomes Slow the Tempo, a guaranteed critical area hit that costs 0 EP.'),
     move('hold','Hold the Note','Ultimate',180,0,'Stops nearby targets for 2s and pauses each current Break timer once. Ends with a guaranteed Water crit and extends On the Record by 2s if active.')
    ]},
-  {id:'Conchkid-basic',entry:'conchkid',label:'Basic',element:'Ice',role:'SUPPORT',number:10009,stats:stats(118,107,79,50,86,83),
+  {id:'Conchkid-basic',entry:'conchkid',label:'Basic',element:'Ice',role:'SUPPORT',number:10009,portrait:10464,stats:stats(118,107,79,50,86,83),
    source:'https://wiki.aniimo.com/item/10009/basic-form/1001',
    route:'Obtain the Shining Conchkid Egg from the Starfrost Wishes shop. This event route is not a wild spawn.',
    kit:[
@@ -205,9 +205,9 @@
   const catalog=[r.number,'Seasonal Keepsakes'];
   c.companionForms[r.id]={species:e.name,label:r.label,prismana:r.label==='Prismana',stage:'Nova',
     alphaEligible:false,catalogAddedIn:2,elements:[r.element],combatRole:r.role,catalog,baseStats:r.stats,
-    artworkPending:true};
+    skillArtworkPending:true};
   c.aniilogCatalog[r.id]=catalog;
-  c.artManifest[r.id]={}; // Use the app’s neutral artwork-pending state, never a sibling portrait.
+  c.artManifest[r.id]={Basic:`https://worldx-website-cdn.aniimo.com/official-website/worldx/wiki_stage/init/Wiki_Aniimo_${r.portrait}.png`};
   c.acquisitionReference[r.id]=[{kind:r.entry==='tempestra'?'achievement':e.acquisitionKind,event:r.entry==='tempestra'?'Season 2 · Legendary Journey':e.label,detail:r.route,
     source:r.entry==='conchkid'?'https://aniimo.com/en/':e.source,verification:'official',seasonEntryId:r.entry}];
   c.aniimoSkillDatabase.forms[r.id]={formId:r.id,source:r.source,status:'published-form-reference',skills:r.kit.map(
