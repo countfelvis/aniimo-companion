@@ -17,6 +17,8 @@
  add('Wavwal',ring,'ISFJ','Compare one Ring wearer for team utility. Use Feather if the priority is Wavwal’s own rotation.',feather);
  add('Wavwal-basic Wavwal-tempest',feather,'ISFJ','Build around reliable Cold Current and energy or shield support. Compare one Ring wearer if the form qualifies.',ring);
  add('Streap Streap-basic',feather,'ISFJ','Prioritize repeat Fire support casts. One shield window does not establish Waveguard uptime.');
+ add('Tempestra',"Ocean's Call",'ESFJ','Compare guaranteed Water crit follow-ups with a general damage setup. Ocean’s Call is Tempestra’s bonded item; the documented trigger is not a tested rotation.',fang);
+ add('Conchkid-basic',feather,'ISFJ','Start with energy for team heals and buffs. Shield access supports its kit but does not by itself establish Waveguard uptime.');
  add('Tempelody-basic Tempelody-coraldune',feather,'ISFJ','Support energy and sustain around Wavenotes. Normal Water crits do not establish a reliable Ocean’s Call trigger.',ring);
  add('Jargoyle-basic Jargoyle-snowfield',feather,'ISTJ','Keep Pottery Shard support and control available. Its projectile barrier does not prove a shield proc.');
  add('Jartillary-basic',fang,'ESTP','Use unconditional damage through Flexible Assembly and the Bombardment payoff.');

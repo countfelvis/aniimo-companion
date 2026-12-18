@@ -163,3 +163,54 @@
   return `--look-x:${(50-z*(left+right)*50).toFixed(2)}%;--look-y:${(87-z*bottom*100).toFixed(2)}%;--look-scale:${z.toFixed(4)}`;
  };
 })();
+/* Exact Season 2 Nova forms. Unknown timings and unverified art are deliberately omitted. */
+(()=>{
+ const c=globalThis.ANIIMO_CATALOG, season=globalThis.ANIIMO_SEASONS.seasons.find(s=>s.id==='season-2');
+ const move=(key,name,category,might,ep,description)=>({key,name,category,might,ep,description});
+ const stats=(HP,ATK,REGEN,BREAK,pdef,mdef)=>({HP,ATK,REGEN,BREAK,'P.DEF':pdef,'M.DEF':mdef});
+ const rows=[
+  {id:'Tempestra',entry:'tempestra',label:'Prismana',element:'Water',role:'DPS',number:10010,stats:stats(110,130,103,60,60,77),
+   source:'https://wiki.aniimo.com/item/10010/prismana-form/1001',
+   route:'Reach Student I, craft the Tempestra Legendary Aniipod, then enter its Rift Realm and Twine with Tempestra. The seasonal Sparkling pod is separate.',
+   kit:[
+    move('rhythm','Tidal Rhythm','Passive trait',null,null,'Crit Rate stays at 20%; critical hits gain 40% bonus Crit Damage.'),
+    move('atk','ATK','Basic attack',6,0,'A ranged Water attack.'),
+    move('solo','A Solo to Remember','Combat skill',60,20,'Groups nearby enemies and records skill and Ultimate damage for 6s. When the window ends, each target takes 35% of its recorded damage as true damage.'),
+    move('waves','Cue the Waves / Slow the Tempo','Combat skill',[35,70],30,'Cue the Waves grants 2 Notes and empowers two basic attacks. Each empowered hit adds 1 Note. At 4 Notes it becomes Slow the Tempo, a guaranteed critical area hit that costs 0 EP.'),
+    move('hold','Hold the Note','Ultimate',180,0,'Stops nearby targets for 2s and pauses each current Break timer once. Ends with a guaranteed Water crit and extends On the Record by 2s if active.')
+   ]},
+  {id:'Conchkid-basic',entry:'conchkid',label:'Basic',element:'Ice',role:'SUPPORT',number:10009,stats:stats(118,107,79,50,86,83),
+   source:'https://wiki.aniimo.com/item/10009/basic-form/1001',
+   route:'Obtain the Shining Conchkid Egg from the Starfrost Wishes shop. This event route is not a wild spawn.',
+   kit:[
+    move('victory','Victory Cry','Passive trait',null,null,'Every 10 instances of allied HP loss grant 1 Fervor, up to 2. Casting consumes one to strengthen the skill and gain an 8% max-HP shield for 20s.'),
+    move('rally','Rallying Call','Passive trait',null,null,'Starts with 2 Momentum. Ally shields add 1 Momentum at most once per second, up to 2; certain skills spend both for an enhanced effect.'),
+    move('atk','ATK','Basic attack',6,0,'A close-range Ice attack.'),
+    move('relief','Sound of Relief','Combat skill',0,20,'Heals the team for 8% of Conchkid’s max HP, or 13% by spending 2 Momentum.'),
+    move('frost','Frost Shield','Combat skill',25,10,'Deals damage with a frost stream and grants an 8% max-HP shield for 20s.'),
+    move('charge','Sound the Charge','Combat skill',30,0,'Ice spikes grant the team 20% Damage Amp for 20s. Spending 2 Momentum widens the attack and grants allies 16% Ice Boost.'),
+    move('howl',"Winter’s Howl",'Ultimate',80,0,'An Ice tornado grants allies 16% Ice Boost for 30s. Shielded allies gain another 8%.')
+   ]}
+ ];
+ for(const r of rows){
+  const e=season.entries.find(x=>x.id===r.entry);
+  if(!e||Object.hasOwn(c.companionForms,r.id))throw Error('Conflicting event form: '+r.id);
+  e.status='verified';
+  e.collectionEligibility='available-in-collection';
+  e.collectionId=r.id;
+  e.role=r.role==='SUPPORT'?'Support':r.role;
+  e.elements=[r.element];
+  e.detail=r.route;
+  if(r.label==='Prismana')c.base.push([r.id,null,0]);
+  const catalog=[r.number,'Seasonal Keepsakes'];
+  c.companionForms[r.id]={species:e.name,label:r.label,prismana:r.label==='Prismana',stage:'Nova',
+    alphaEligible:false,catalogAddedIn:2,elements:[r.element],combatRole:r.role,catalog,baseStats:r.stats,
+    artworkPending:true};
+  c.aniilogCatalog[r.id]=catalog;
+  c.artManifest[r.id]={}; // Use the app’s neutral artwork-pending state, never a sibling portrait.
+  c.acquisitionReference[r.id]=[{kind:r.entry==='tempestra'?'achievement':e.acquisitionKind,event:r.entry==='tempestra'?'Season 2 · Legendary Journey':e.label,detail:r.route,
+    source:r.entry==='conchkid'?'https://aniimo.com/en/':e.source,verification:'official',seasonEntryId:r.entry}];
+  c.aniimoSkillDatabase.forms[r.id]={formId:r.id,source:r.source,status:'published-form-reference',skills:r.kit.map(
+    ({key,...skill})=>({...skill,id:r.id.toLowerCase()+'-'+key,element:r.element}))};
+ }
+})();

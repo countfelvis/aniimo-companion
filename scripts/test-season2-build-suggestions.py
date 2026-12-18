@@ -24,12 +24,32 @@ with sync_playwright() as p:
  page.evaluate("exploreWithoutSetup();closeDialog();setCollectionLayout('large')")
  page.evaluate("document.getElementById('search').value='Frostwingel';render()")
  assert page.evaluate("""()=>{const c=ANIIMO_CATALOG, keys=Object.entries(c.companionForms).filter(([n,f])=>f.catalogAddedIn===2&&f.stage==='Nova').map(([n])=>n);
-  return keys.length===40&&keys.every(k=>{const p=season2BuildSuggestions[k];return p&&c.personalityTypes.includes(p.type)&&Object.hasOwn(c.initialItems,p.item)&&p.source})&&
-  Object.values(season2BuildSuggestions).filter(p=>p.preview).length===4&&!season2BuildSuggestions.Tempestra&&!season2BuildSuggestions.Conchkid}""")
+  return keys.length===42&&keys.every(k=>{const p=season2BuildSuggestions[k];return p&&c.personalityTypes.includes(p.type)&&Object.hasOwn(c.initialItems,p.item)&&p.source})&&
+  Object.values(season2BuildSuggestions).filter(p=>p.preview).length===4&&season2BuildSuggestions.Tempestra?.item==="Ocean's Call"&&!!season2BuildSuggestions['Conchkid-basic']}""")
+ # Exercise the same card menu and skill disclosure a player uses.
+ page.clock.install(time=__import__('datetime').datetime.fromisoformat('2026-12-18T15:11:00+00:00'))
+ for name, form, number, move in (
+     ('Tempestra','Tempestra',10010,'Hold the Note'),
+     ('Conchkid','Conchkid-basic',10009,'Sound of Relief')):
+  assert page.evaluate("""([id,n])=>data.creatures.filter(c=>c.name===id).length===1
+      && formFor(id).catalog[0]===n && acquisitionFor(id).some(r=>acquisitionLiveStatus(r)==='active')""",[form,number])
+  if form.endswith('-basic'):
+   page.evaluate("id=>setNovaCollectionVisibility(id,true)",form)
+  page.evaluate("n=>{document.getElementById('search').value=n;render()}",name)
+  card=page.locator(f'#creatures article[data-species="{form}"]')
+  expect(card).to_have_count(1)
+  card.locator('details.premium-menu summary').click()
+  card.get_by_role('button',name='Skills',exact=True).click()
+  guide=page.locator('dialog.skill-guide6315[open]')
+  row=guide.locator('details.sg-skill').filter(has=page.locator('summary',has_text=move)).first
+  row.locator('summary').click()
+  expect(row.locator('.sg-description')).to_be_visible()
+  guide.get_by_role('button',name='Close').click()
  assert page.evaluate("""()=>personalityRecommendations['Eklue-basic']?.type==='INTJ'&&personalityRecommendations['Squashel-basic']?.type==='ENTP'""")
  assert page.evaluate("""()=>{const matches=Object.entries(season2BuildSuggestions).filter(([,p])=>p.inherits);
  return matches.length===18&&matches.every(([id,p])=>p.item===(all.find(c=>c.name===p.inherits)?.ideal||newPrismanaInfo[p.inherits]?.item)&&personalityRecommend(id)===personalityRecommend(p.inherits)&&!p.alternate)}""")
 
+ page.evaluate("document.getElementById('search').value='Frostwingel';render()")
  page.evaluate("""()=>{const c=data.creatures.find(x=>x.name==='Eklue');c.caught=true;c.personality='ISFJ';c.bound='Spirited Feather';c.boundItems=['Spirited Feather'];data.items['Spirited Feather']=1;save();render();window.beforeTrial=JSON.stringify({c,items:data.items})}""")
  expect(page.locator('#creatures article[data-species=Frostwingel] .premium-item-button').first).to_contain_text('Suggested to try')
  page.locator('#creatures article[data-species=Frostwingel] .premium-item-button').first.click()
@@ -53,5 +73,5 @@ with sync_playwright() as p:
  expect(w.locator('.workshop-compare-card').nth(1)).to_contain_text('Omenbone Flute')
  assert page.evaluate("""()=>window.beforeTrial===JSON.stringify({c:data.creatures.find(c=>c.name==='Eklue'),items:data.items})""")
  assert page.evaluate("""()=>{const f=data.creatures.find(c=>c.name==='Frostwingel');return !f.bound&&!f.ideal&&!f.personality&&personalityGet('Frostwingel')===''}""")
- print(engine,'40 exact suggestions, 4 provisional, current values preserved and no auto-binding passed',flush=True)
+ print(engine,'42 exact suggestions, 4 provisional, current values preserved and no auto-binding passed',flush=True)
  browser.close()
