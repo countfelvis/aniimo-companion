@@ -149,6 +149,7 @@
  const looks=['I','II','III','IV','V','VI','VII','VIII','IX','X','Dazzling','Shadow','Umbral'];
  const frames={"1038301":"BC5-QPvr","1040301":"EF_-MKzw","1042300":"ODtySIty","1042302":"MDv1QDz1","1042400":"EDwtNLyv","1042401":"DK5uDK5uKDK5v","1044301":"MP19QGv0","1044302":"MP09SIty","1044303":"RFu1RFu1","1046300":"DJ7vJN2rLJN2sMJO2r","1046301":"KK8vKO1s","1046302":"DD8yLN0tLMNzt","1051203":"DD05KF21HKF11IJF21JKF11KJF11","1054304":"KH1zKB1z","1059301":"LE4_QIwy","1059302":"ME4_QIvy","1062301":"cEw5WIry","1063301":"HK2nLQ0q","1063302":"IJ3oLQ0q","1064300":"DE44JH2z","1064301":"DF32IH3z","1065302":"WErzXKqw","1065303":"VEq0XKpw","1066300":"DJ2uKO1s","1066301":"EK3tIN3t","1066400":"JDw0OGx0","1066401":"JDu0OGx0","1067300":"ED12LH0z","1067301":"CE92CE92","1067400":"ID21LG00","1067401":"ID32JE22","1068300":"DQ8vKR1p","1068301":"DN8yKP1r","1068302":"JO8sNRyp","1068303":"DQ8vLS0o"};
  globalThis.aniimoAppearanceBounds=(name,look)=>{
+  if(name==='Conchkid-basic'&&look!=='Basic'&&catalog.artManifest[name]?.[look])return [80/544,78/544,463/544,472/544];
   const f=frames[catalog.companionForms[name]?.gameFormId];
   if(!f||!catalog.artManifest[name]?.[look])return null;
   let b=f.slice(look==='Basic'?0:4,look==='Basic'?4:8);
@@ -208,6 +209,13 @@
     skillArtworkPending:true};
   c.aniilogCatalog[r.id]=catalog;
   c.artManifest[r.id]={Basic:`https://worldx-website-cdn.aniimo.com/official-website/worldx/wiki_stage/init/Wiki_Aniimo_${r.portrait}.png`};
+  if(r.entry==='conchkid'){
+   // Exact labels from https://aniidex.com/aniimo/sparkling/conchkid/; do not substitute Umbral.
+   const hashes='7085e115037dcf26388a5ee2cfa6e81354654e303f1390cd592dd1d80f942dfdab192cc4c63bdc600c7b476eca6dfd0fc7f877b20ff91c6649862d690138470224f13a1c8e590a6f'.match(/.{12}/g);
+   ['I','II','III','IV','V','VI','VII','VIII','IX','X','Dazzling','Shadow'].forEach((look,i)=>{
+    c.artManifest[r.id][look]=`https://aniidex.com/_ipx/q_75&fit_inside&s_544x544/images/aniimo/full-body-shadow/1046400/sparkling-${String(i+1).padStart(2,'0')}.${hashes[i]}.webp`;
+   });
+  }
   c.acquisitionReference[r.id]=[{kind:r.entry==='tempestra'?'achievement':e.acquisitionKind,event:r.entry==='tempestra'?'Season 2 · Legendary Journey':e.label,detail:r.route,
     source:r.entry==='conchkid'?'https://aniimo.com/en/':e.source,verification:'official',seasonEntryId:r.entry}];
   c.aniimoSkillDatabase.forms[r.id]={formId:r.id,source:r.source,status:'published-form-reference',skills:r.kit.map(

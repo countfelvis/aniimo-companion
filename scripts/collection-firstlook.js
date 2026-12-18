@@ -1,7 +1,7 @@
 /* One-time discovery, independent of caught status and cloud saves. */
 (()=>{
  const about=document.querySelector('.build-about');
- if(about)about.insertAdjacentHTML('beforeend','<p class="muted">Tempestra and Conchkid portraits: <a href="https://wiki.aniimo.com/" target="_blank" rel="noopener noreferrer">official Aniimo Wiki</a>. © Pawprint Interactive Entertainment Pte. Ltd., fan-made, not official.</p>');
+ if(about)about.insertAdjacentHTML('beforeend','<p class="muted">Tempestra and Conchkid portraits: <a href="https://wiki.aniimo.com/" target="_blank" rel="noopener noreferrer">official Aniimo Wiki</a>; Conchkid Sparkling portraits: <a href="https://aniidex.com/aniimo/sparkling/conchkid/" target="_blank" rel="noopener noreferrer">Aniidex</a>. © Pawprint Interactive Entertainment Pte. Ltd., fan-made, not official.</p>');
  const key='aniimo-companion:seen-season-2-forms:v1:'+location.pathname.replace(/(?:index\.html)?$/,'');
  const seen=new Set();
  try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))for(const id of saved)if(typeof id==='string')seen.add(id)}catch{}
